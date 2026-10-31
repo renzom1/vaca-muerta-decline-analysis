@@ -1,0 +1,66 @@
+# Vaca Muerta Decline Analysis
+
+Decline curve analysis of horizontal shale-oil wells in Vaca Muerta (Neuquén Basin, Argentina) using public, well-level monthly production data.
+
+> **Status:** ingest and load done (snapshot 2026-10-31, loaded into DuckDB with control totals and diagnostics); profiling next. Findings will appear here.
+
+## Question
+
+How much oil does a typical horizontal Vaca Muerta oil-window well recover (EUR, P10/P50/P90, per 1,000 m of lateral), how does it vary by concession area, and how accurate is that EUR when the last 12 months of history are hidden and forecast?
+
+Public dashboards already show where the wells are and how much they produce. This project adds what a map cannot: a physical decline model fitted per well, EUR distributions with their uncertainty, and an out-of-sample test of the forecasts.
+
+## Method (planned)
+
+1. **Ingest:** download the official datasets and record each snapshot (date, SHA-256).
+2. **Load:** load into DuckDB; clean and join production with fracture data in SQL.
+3. **Profile:** coverage, control totals, data-quality rules (duplicates, zero laterals, shut-ins).
+4. **Fit:** modified hyperbolic Arps per well (bounded `b`, terminal exponential decline), on rates per effective producing day.
+5. **Type curves:** EUR per 1,000 m of lateral and P10/P50/P90 type curves by concession area.
+6. **Hindcast:** hide the last 12 months, forecast them, measure error and bias.
+7. **Report:** figures and findings, separating observations, inferences, hypotheses and uncertainty.
+
+Percentiles follow the petroleum convention: P10 = high case, P90 = low case.
+
+## Limitations
+
+A production-data analysis, not a reservoir study: no pressure or PVT data, and fracture data is preliminary. EUR figures are statistical forecasts, not reserves.
+
+## Repository layout
+
+```
+data/raw/          downloaded CSVs (not versioned)
+data/processed/    DuckDB database (not versioned)
+data/manifest.csv  snapshot record of each download
+requirements.txt   pinned Python dependencies
+sql/               cleaning and aggregation views
+src/               Python: fitting, statistics, figures
+notebooks/         narrative notebooks calling src/
+reports/figures/   saved figures
+reports/findings.md
+reports/stage2_load_diagnostics.csv  grain, join and data-quality measurements of the loaded snapshot
+docs/decisions.md  scope and method decisions
+docs/plans/        approved stage plans
+```
+
+## Data
+
+Source: Secretaría de Energía de la Nación (Argentina), open-data portal [datos.energia.gob.ar](https://datos.energia.gob.ar), also listed on [datos.gob.ar](https://datos.gob.ar). Licensed [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+- [Producción de petróleo y gas por pozo (Capítulo IV)](https://datos.energia.gob.ar/dataset/produccion-de-petroleo-y-gas-por-pozo), resource "Producción de Pozos de Gas y Petróleo No Convencional". Field dictionary: [datosenergia/produccion-de-petroleo-y-gas-por-pozo](https://github.com/datosenergia/produccion-de-petroleo-y-gas-por-pozo).
+- [Datos de fractura de pozos de hidrocarburos (Adjunto IV)](https://datos.energia.gob.ar/dataset/datos-de-fractura-de-pozos-adjunto-iv), daily-updated, preliminary.
+
+Every result refers to a specific snapshot. [`data/manifest.csv`](data/manifest.csv) records, for each downloaded file, the download URL, the source's last-modified date, the download time, the size, the SHA-256 and the row count.
+
+## Reproduce
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python src\ingest.py     # stage 1: download today's snapshot into data/raw/
+.venv\Scripts\python src\load.py       # stage 2: build data/processed/vaca_muerta.duckdb
+```
+
+## Stack
+
+Python (pandas, scipy, matplotlib) · DuckDB (SQL)
