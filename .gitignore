@@ -1,0 +1,24 @@
+# Data (sources change and are large; snapshots are recorded in data/manifest.csv)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.duckdb
+*.duckdb.wal
+
+# Prompts used to start execution sessions (kept local, not part of the repository)
+docs/prompts/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
