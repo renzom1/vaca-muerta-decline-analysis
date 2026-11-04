@@ -39,6 +39,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = REPO_ROOT / "data" / "raw"
 MANIFEST_PATH = REPO_ROOT / "data" / "manifest.csv"
 SQL_DIR = REPO_ROOT / "sql"
+PARAMS_PATH = REPO_ROOT / "config" / "analysis_params.csv"
+PARAMS_COLUMNS = ["decision", "name", "value", "unit", "status", "description"]
 DB_PATH = REPO_ROOT / "data" / "processed" / "vaca_muerta.duckdb"
 DIAGNOSTICS_CSV = REPO_ROOT / "reports" / "stage2_load_diagnostics.csv"
 
@@ -172,6 +174,30 @@ def create_snapshot_log(con: duckdb.DuckDBPyConnection, snapshots: dict[str, Sna
              scalar(con, f"SELECT count(*) FROM {RAW_TABLES[s.source]}"), loaded_at, duckdb.__version__])
 
 
+def create_params_table(con: duckdb.DuckDBPyConnection) -> int:
+    """Load config/analysis_params.csv: the single home of every rule threshold."""
+    with open(PARAMS_PATH, encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != PARAMS_COLUMNS:
+            raise CheckFailed(f"{PARAMS_PATH.name} columns {reader.fieldnames} != {PARAMS_COLUMNS}")
+        rows = list(reader)
+    keys = [(r["decision"].strip(), r["name"].strip()) for r in rows]
+    duplicated = sorted({k for k in keys if keys.count(k) > 1})
+    if duplicated:
+        raise CheckFailed(f"{PARAMS_PATH.name}: duplicated (decision, name): {duplicated}")
+    empty = [k for k, r in zip(keys, rows) if not r["value"].strip()]
+    if empty:
+        raise CheckFailed(f"{PARAMS_PATH.name}: empty value for {empty}")
+    con.execute("""
+        CREATE OR REPLACE TABLE analysis_params (
+            decision VARCHAR, name VARCHAR, value VARCHAR, unit VARCHAR,
+            status VARCHAR, description VARCHAR, PRIMARY KEY (decision, name))""")
+    for r in rows:
+        con.execute("INSERT INTO analysis_params VALUES (?, ?, ?, ?, ?, ?)",
+                    [r[c].strip() for c in PARAMS_COLUMNS])
+    return len(rows)
+
+
 def check(condition: bool, ok: str, fail: str) -> None:
     if not condition:
         raise CheckFailed(fail)
@@ -213,6 +239,18 @@ def check_typed_and_join(con: duckdb.DuckDBPyConnection, snapshots: dict[str, Sn
     check(after == before, f"production_fracture join: {before:,} rows before = {after:,} after (no fan-out)",
           f"production_fracture join fan-out: {before:,} rows before, {after:,} after")
 
+    # Stage 3 evidence views: same grain as their sources.
+    n_month = scalar(con, "SELECT count(*) FROM well_month")
+    check(n_month == before, f"well_month: {n_month:,} rows = production",
+          f"well_month: {n_month:,} rows != production {before:,}")
+    n_summary, n_summary_distinct = con.execute(
+        "SELECT count(*), count(DISTINCT idpozo) FROM well_summary").fetchone()
+    n_prod_wells = scalar(con, "SELECT count(DISTINCT idpozo) FROM production")
+    check(n_summary == n_summary_distinct == n_prod_wells,
+          f"well_summary: {n_summary:,} rows, one per production idpozo",
+          f"well_summary: {n_summary:,} rows, {n_summary_distinct:,} distinct, "
+          f"{n_prod_wells:,} idpozo in production")
+
     s = snapshots["production"]
     for c in VOLUME_COLUMNS:
         if s.py_unparseable[c]:
@@ -242,11 +280,11 @@ def format_value(value) -> str:
     return f"{value}"
 
 
-def export_diagnostics(con: duckdb.DuckDBPyConnection) -> list[tuple]:
+def export_diagnostics(con: duckdb.DuckDBPyConnection, path: Path) -> list[tuple]:
     rows = con.execute("SELECT section, metric, value, detail, production_sha256, fracture_sha256 "
                        "FROM load_diagnostics").fetchall()
-    DIAGNOSTICS_CSV.parent.mkdir(parents=True, exist_ok=True)
-    with open(DIAGNOSTICS_CSV, "w", encoding="utf-8", newline="") as f:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["section", "metric", "value", "detail", "production_sha256", "fracture_sha256"])
         for r in rows:
@@ -278,7 +316,8 @@ def build(snapshot: str | None) -> None:
 
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = DB_PATH.with_name(DB_PATH.name + ".tmp")
-    for stale in (tmp_path, tmp_path.with_name(tmp_path.name + ".wal")):
+    csv_tmp_path = DIAGNOSTICS_CSV.with_name(DIAGNOSTICS_CSV.name + ".tmp")
+    for stale in (tmp_path, tmp_path.with_name(tmp_path.name + ".wal"), csv_tmp_path):
         stale.unlink(missing_ok=True)  # derived leftovers of an interrupted run
 
     sql_files = sorted(SQL_DIR.glob("[0-9][0-9]_*.sql"))
@@ -290,6 +329,10 @@ def build(snapshot: str | None) -> None:
     try:
         for source, var in SOURCES.items():
             con.execute(f"SET VARIABLE {var} = ?", [snapshots[source].file_path.as_posix()])
+
+        n_params = create_params_table(con)
+        print(f"\nParameters: {n_params} rows from {PARAMS_PATH.relative_to(REPO_ROOT).as_posix()} "
+              "-> table analysis_params")
 
         print("\nRaw layer:")
         run_sql_files(con, first_two)
@@ -305,20 +348,28 @@ def build(snapshot: str | None) -> None:
         print("\nCast failures (non-NULL raw value that became NULL):")
         print_cast_failures(con)
 
+        # Export from the temporary database BEFORE publishing it, to a temporary
+        # CSV: if the export fails, nothing is replaced, so a new database never
+        # sits next to a stale diagnostics CSV.
+        rows = export_diagnostics(con, csv_tmp_path)
         con.execute("CHECKPOINT")
     except BaseException:
         con.close()
         tmp_path.unlink(missing_ok=True)
+        csv_tmp_path.unlink(missing_ok=True)
         raise
     con.close()
 
-    # Every check passed: publish the database, then the diagnostics read from it.
-    os.replace(tmp_path, DB_PATH)
-    con = duckdb.connect(str(DB_PATH), read_only=True)
+    # Every check passed and the diagnostics are written: publish both. Each
+    # os.replace is atomic; the database goes first so that if it fails (e.g. the
+    # file is open elsewhere) the published CSV still describes the published DB.
     try:
-        rows = export_diagnostics(con)
-    finally:
-        con.close()
+        os.replace(tmp_path, DB_PATH)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        csv_tmp_path.unlink(missing_ok=True)
+        raise
+    os.replace(csv_tmp_path, DIAGNOSTICS_CSV)
     print("\nLoad diagnostics (table load_diagnostics, exported to "
           f"{DIAGNOSTICS_CSV.relative_to(REPO_ROOT).as_posix()}):")
     print_diagnostics(rows)

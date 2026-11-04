@@ -18,8 +18,9 @@
 --
 -- Flags carried so stage 3 can see what the rule hides:
 -- * n_fracture_rows: job rows for this idpozo in Adjunto IV;
--- * has_later_job: another job starts more than 180 days after the first
---   (possible re-frac, which can also change the decline shape);
+-- * has_later_job: another job starts more than later_job_gap_days (decision
+--   5.1, config/analysis_params.csv; provisional) after the first (possible
+--   re-frac, which can also change the decline shape);
 -- * lateral_differs: the idpozo's rows report more than one distinct lateral.
 -- Laterals of 0 are passed through unchanged: the valid-lateral rule is stage 3.
 
@@ -37,7 +38,7 @@ WITH ranked AS (
 SELECT
     r.* EXCLUDE (job_rank),
     d.n_rows                                       AS n_fracture_rows,
-    coalesce(d.days_first_to_last_start > 180, FALSE) AS has_later_job,
+    coalesce(d.days_first_to_last_start > param_num('5.1', 'later_job_gap_days'), FALSE) AS has_later_job,
     d.n_distinct_laterals > 1                      AS lateral_differs
 FROM ranked AS r
 JOIN fracture_well_diagnostics AS d USING (idpozo)

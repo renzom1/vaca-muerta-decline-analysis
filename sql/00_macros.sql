@@ -29,3 +29,15 @@ CREATE OR REPLACE MACRO strict_timestamp(x) AS TRY_CAST(trim(x) AS TIMESTAMP);
 -- Text normalized for filtering: trimmed and lowercased, accents kept
 -- (author's decision, stage 2 plan). The original column stays alongside.
 CREATE OR REPLACE MACRO norm_text(x) AS lower(trim(x));
+
+-- Rule parameters. Every rule threshold lives once in config/analysis_params.csv
+-- (keyed by decision number), loaded by src/load.py into analysis_params before
+-- any SQL runs; SQL never hardcodes a rule threshold. A missing parameter is an
+-- error, not a silent NULL that would make a filter drop or keep everything.
+CREATE OR REPLACE MACRO param_text(p_decision, p_name) AS
+    coalesce(
+        (SELECT value FROM analysis_params WHERE decision = p_decision AND name = p_name),
+        error('missing analysis parameter ' || p_decision || ' / ' || p_name)
+    );
+CREATE OR REPLACE MACRO param_num(p_decision, p_name) AS
+    CAST(param_text(p_decision, p_name) AS DOUBLE);

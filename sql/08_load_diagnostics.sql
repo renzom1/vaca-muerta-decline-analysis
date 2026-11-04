@@ -140,7 +140,8 @@ metrics AS (
 
     -- ---------------------------------------------------------------- fracture per well (provisional rule C)
     UNION ALL SELECT 'fracture per well', 'wells', count(*), 'provisional rule C: earliest job wins' FROM fracture_per_well
-    UNION ALL SELECT 'fracture per well', 'wells with has_later_job', count(*), 'another job starts > 180 days after the first'
+    UNION ALL SELECT 'fracture per well', 'wells with has_later_job', count(*),
+        'another job starts > ' || param_text('5.1', 'later_job_gap_days') || ' days after the first'
         FROM fracture_per_well WHERE has_later_job
     UNION ALL SELECT 'fracture per well', 'wells with lateral_differs', count(*), 'rows report more than one distinct lateral'
         FROM fracture_per_well WHERE lateral_differs

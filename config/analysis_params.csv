@@ -1,0 +1,9 @@
+decision,name,value,unit,status,description
+1,formation_norm,vaca muerta,,agreed (decision 1),Universe: production formacion_norm must equal this value
+1,sub_tipo_recurso_norm,shale,,agreed (decision 1),Universe: sub_tipo_recurso_norm must equal this value
+1,first_producing_month_min,2013-01-01,date,agreed (decision 1),Universe: first producing month (tef > 0 and prod_pet > 0) on or after this date
+1,min_producing_months_fit,12,months,agreed (decision 1),Minimum producing months (tef > 0 and prod_pet > 0) up to T to fit a well
+1,min_history_months_hindcast,36,months,agreed (decision 1; definition per stage 3 plan adjustment 3c),Minimum months of history up to T to enter the hindcast
+1,hindcast_fit_months,24,months,agreed (stage 3 plan adjustment 3c),Hindcast: fit on the first months of the hindcast history
+1,hindcast_holdout_months,12,months,agreed (decision 1),Hindcast: months hidden and forecast (T-11 .. T)
+5.1,later_job_gap_days,180,days,provisional (stage 2 rule C),A fracture job starting more than this many days after the well's first job sets has_later_job (possible re-frac)
