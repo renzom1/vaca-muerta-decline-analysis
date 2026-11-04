@@ -1,0 +1,7 @@
+timing_bucket,wells,wells_lateral_gt0,wells_has_later_job
+0 no fracture record,218,0,0
+1 job > 12 months after first production,1,0,0
+2 job 1-12 months after first production,13,11,0
+3 job 0-3 months before first production,2306,1894,4
+4 job 4-12 months before first production,465,450,0
+5 job > 12 months before first production,113,110,0

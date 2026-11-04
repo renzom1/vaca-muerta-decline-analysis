@@ -1,0 +1,44 @@
+idpozo,sigla,sigla_suffix,areapermisoconcesion_norm,first_producing_month,longitud_rama_horizontal_m,n_fracture_rows,has_later_job,lateral_differs,frac_n_exact_duplicate_rows,frac_has_end_before_start,frac_has_date_after_snapshot,fecha_inicio_fractura,fecha_fin_fractura,months_frac_start_to_first_production
+159864,PTRE.MdN.CDM-3007,,puesto rojas,2019-01-01,0.0,1,False,False,0.0,True,False,2018-08-23,2018-08-22,5
+160207, TPT.Nq.FP-1322(h),h,fortin de piedra,2019-02-01,2530.0,2,False,False,0.0,False,False,2018-12-03,2018-12-17,2
+160306,TPT.Nq.FP-1241(h),h,fortin de piedra,2019-03-01,2533.0,2,False,False,0.0,False,False,2018-12-27,2018-12-31,3
+160307,TPT.Nq.FP-1242(h),h,fortin de piedra,2019-03-01,2546.0,2,False,False,0.0,False,False,2018-12-29,2018-12-31,3
+160308, TPT.Nq.FP-1243(h),h,fortin de piedra,2019-03-01,2553.0,2,False,True,0.0,False,False,2018-12-27,2018-12-30,3
+161308,PLU.Nq.LCa-3084(h),h,la calera,2020-06-01,2060.0,2,False,False,1.0,False,False,2019-08-13,2019-09-08,10
+161998,VIS.Nq.BPO-2391(h),h,bajada del palo oeste,2021-02-01,2708.3,2,True,True,0.0,False,False,2020-12-10,2021-01-08,2
+161999,VIS.Nq.BPO-2392(h),h,bajada del palo oeste,2021-02-01,2611.3,2,True,True,0.0,False,False,2020-12-11,2021-01-08,2
+162000,VIS.Nq.BPO-2393(h),h,bajada del palo oeste,2021-02-01,2708.3,2,True,True,0.0,False,False,2020-12-10,2021-01-08,2
+162001,VIS.Nq.BPO-2394(h),h,bajada del palo oeste,2021-02-01,2756.8,2,True,True,0.0,False,False,2020-12-10,2021-01-07,2
+162243,XOM.Nq.BdC-13(h),h,bajo del choique - la invernada,2021-10-01,3063.0,2,False,True,0.0,False,False,2021-01-19,2021-03-03,9
+162357,TPT.Nq.FP-1257(h),h,fortin de piedra,2021-06-01,0.0,2,False,False,0.0,False,False,2020-10-19,2020-10-26,8
+163246,WIN.Nq.AF-102(h),h,aguada federal,2022-06-01,2760.3,1,False,False,0.0,True,False,2022-05-08,2021-05-21,1
+163247,WIN.Nq.AF-202(h),h,aguada federal,2022-06-01,2469.3,1,False,False,0.0,True,False,2022-05-08,2021-05-21,1
+164146,TAU.Nq.AP-1055(h),h,aguada pichana este,2023-03-01,2978.2,1,False,False,0.0,True,False,2022-12-21,2022-01-11,3
+164147,TAU.Nq.AP-1056(h),h,aguada pichana este,2023-03-01,2964.4,1,False,False,0.0,True,False,2022-12-24,2022-01-12,3
+164375,KIL.Nq.MMo-1058(h),h,mata mora norte,2023-06-01,3050.0,1,False,False,0.0,True,False,2023-06-04,2023-04-30,0
+164376,KIL.Nq.MMo-1059(h),h,mata mora norte,2023-06-01,2840.0,1,False,False,0.0,True,False,2023-06-04,2023-04-30,0
+164378,KIL.Nq.MMo-1060(h),h,mata mora norte,2023-06-01,2980.0,1,False,False,0.0,True,False,2023-06-04,2023-04-30,0
+164380,KIL.Nq.MMo-1061(h),h,mata mora norte,2023-06-01,2940.0,1,False,False,0.0,True,False,2023-06-04,2023-04-30,0
+165091,PET.Nq.MMo-2221(h),h,mata mora norte,2024-02-01,1787.0,1,False,False,0.0,True,False,2024-03-01,2024-01-17,-1
+165092,PET.Nq.MMo-2222(h),h,mata mora norte,2024-02-01,2198.0,1,False,False,0.0,True,False,2024-03-01,2024-01-17,-1
+165093,PET.Nq.MMo-2223(h),h,mata mora norte,2024-02-01,2203.0,1,False,False,0.0,True,False,2024-03-01,2024-01-17,-1
+165481,PET.Nq.MMo-2042(h),h,mata mora norte,2024-07-01,2686.0,1,False,False,0.0,True,False,2024-05-13,2024-05-06,2
+165482,PET.Nq.MMo-2043(h),h,mata mora norte,2024-07-01,2771.0,1,False,False,0.0,True,False,2024-05-13,2024-05-06,2
+165483,PET.Nq.MMo-2044(h),h,mata mora norte,2024-07-01,2631.0,1,False,False,0.0,True,False,2024-05-13,2024-05-06,2
+165484,PET.Nq.MMo-2041(h),h,mata mora norte,2024-07-01,2623.0,1,False,False,0.0,True,False,2024-05-13,2024-05-06,2
+165604,SHE.Nq.CASO-29(h),h,coiron amargo sur oeste,2024-08-01,2560.0,1,False,False,0.0,True,False,2024-10-03,2024-04-11,-2
+166224,VIS.Nq.BPO-2573(h),h,bajada del palo oeste,2025-03-01,2915.0,1,False,False,0.0,True,False,2025-06-02,2025-02-25,-3
+166853,PET.RN.CoS.x-2(st),st,confluencia sur,2025-11-01,2625.0,1,False,False,0.0,True,False,2025-09-09,2025-02-10,2
+166855,PET.RN.CoS.x-4(h),h,confluencia sur,2025-10-01,2848.0,1,False,False,0.0,True,False,2025-09-09,2025-02-10,1
+166856,PET.RN.CoS.x-5(h),h,confluencia sur,2025-11-01,2639.0,1,False,False,0.0,True,False,2025-09-09,2025-02-10,2
+166862,PET.RN.CoS.x-3(h)v,,confluencia norte,2025-10-01,2939.0,1,False,False,0.0,True,False,2025-09-09,2025-02-10,1
+167248,VIS.Nq.BPE-2322(h),h,bajada del palo este,2026-06-01,3055.0,1,False,False,0.0,True,True,2026-11-05,2026-05-28,-5
+167249,VIS.Nq.BPE-2323(h),h,bajada del palo este,2026-06-01,2598.0,1,False,False,0.0,True,True,2026-12-05,2026-05-28,-6
+167250,VIS.Nq.BPE-2324(h),h,bajada del palo este,2026-06-01,3180.4,1,False,False,0.0,True,False,2026-10-05,2026-05-28,-4
+167301,PET.Nq.MMo-2251(h),h,mata mora norte,2026-05-01,2288.0,1,False,False,0.0,True,False,2026-04-18,2026-01-05,1
+167302,PET.Nq.MMo-2252(h),h,mata mora norte,2026-05-01,2722.0,1,False,False,0.0,True,False,2026-04-18,2026-01-05,1
+167303,PET.Nq.MMo-2253(h),h,mata mora norte,2026-05-01,2834.0,1,False,False,0.0,True,False,2026-04-18,2026-01-05,1
+167523,PCN.Nq.BdC-1037(h),h,bajo del choique - la invernada,2026-08-01,3566.2,1,False,False,0.0,True,False,2026-06-06,2026-05-07,2
+167524,PCN.Nq.BdC-1038(h),h,bajo del choique - la invernada,2026-08-01,3669.8,1,False,False,0.0,True,False,2026-06-06,2026-05-07,2
+167525,PCN.Nq.BdC-1039(h),h,bajo del choique - la invernada,2026-08-01,3655.0,1,False,False,0.0,True,False,2026-06-06,2026-05-07,2
+167526,PCN.Nq.BdC-1040(h),h,bajo del choique - la invernada,2026-08-01,3677.0,1,False,False,0.0,True,False,2026-07-06,2026-05-07,1

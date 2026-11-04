@@ -1,0 +1,6 @@
+flag,rows_flagged,rows_flagged_months_1_12,wells_flagged,rows_total,wells_total
+flag_negative_volume,0,0,0,192310,3116
+flag_oil_without_tef,60,2,21,192310,3116
+flag_tef_above_days,15,1,14,192310,3116
+flag_tef_without_oil,5382,545,428,192310,3116
+flag_tef_zero_inside_life,11712,631,1109,192310,3116

@@ -2,7 +2,7 @@
 
 Decline curve analysis of horizontal shale-oil wells in Vaca Muerta (Neuquén Basin, Argentina) using public, well-level monthly production data.
 
-> **Status:** ingest and load done (snapshot 2026-10-31, loaded into DuckDB with control totals and diagnostics); profiling next. Findings will appear here.
+> **Status:** ingest and load done (snapshot 2026-10-31); profiling in progress: evidence collected, data-quality rules awaiting approval. Findings will appear here.
 
 ## Question
 
@@ -59,6 +59,7 @@ py -3.13 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python src\ingest.py     # stage 1: download today's snapshot into data/raw/
 .venv\Scripts\python src\load.py       # stage 2: build data/processed/vaca_muerta.duckdb
+.venv\Scripts\python src\profile_data.py  # stage 3: profile evidence and figures (read-only)
 ```
 
 ## Stack

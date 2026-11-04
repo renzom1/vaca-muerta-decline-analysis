@@ -35,7 +35,19 @@ Update this section at the end of every task, so the next session starts from he
     - 3,453 Vaca Muerta `idpozo` in production, 329 of them with no Adjunto IV record;
     - 4,015 of 5,164 production `idpozo` have a fracture record;
     - 457 Vaca Muerta wells have lateral 0 after rule C.
-- **Next:** stage 3 (profile), which must fix the rules marked *TBD* in [Analytical conventions](#analytical-conventions-mandatory) before any fitting starts. It must also decide, with evidence, the items stage 2 only measured: the collapse rule (rule C is provisional), re-fracs (`has_later_job`), swapped coordinates, `tef` anomalies, NULL `sub_tipo_recurso`, and operator changes. Present a short plan and wait for the author's OK.
+- **Stage 3 (profile): phase A done (2026-11-03); waiting at gate 2.** Plan with the author's adjustments: [`docs/plans/stage-3-plan.md`](docs/plans/stage-3-plan.md).
+  - **Built by `load.py`:**
+    - the parameter table `analysis_params` from [`config/analysis_params.csv`](config/analysis_params.csv), the single home of every rule threshold. Decision-1 values and the provisional 5.1 gap are in it; TBD rules are added after gate 2.
+    - evidence views [`sql/09–11`](sql/): `well_month`, `well_summary`, `ev_*`.
+  - **Read-only evidence and figures:** [`src/profile_data.py`](src/profile_data.py) writes 30 CSVs to [`reports/profile/`](reports/profile/) and 10 figures `reports/figures/stage3_*.png`. Both are reproducible byte for byte.
+  - **Evidence population:** 3,116 candidate wells (Vaca Muerta, SHALE, first producing month from 2013).
+  - **Proposed rules 5.1–5.8 with their evidence:** [`docs/plans/stage-3-gate2-proposals.md`](docs/plans/stage-3-gate2-proposals.md). **None is approved yet.**
+  - **Stage 2 cleanup done:** `load.py` writes the diagnostics CSV from the temporary database before publishing, and promotes both files together.
+- **Next: gate 2.** The author approves 5.1–5.8 item by item, plus the two hindcast definitions at the end of the proposals file. Then phase B:
+  - write `docs/decisions.md` 5.1+ and the parameters;
+  - add the SQL views `12+` (rules, `well_universe`, `universe_funnel`) and their control totals in `load.py`;
+  - export the funnel and write `reports/findings.md`;
+  - update this file and the README.
 
 ## Pipeline
 
@@ -74,6 +86,15 @@ py -3.13 -m venv .venv
 .venv\Scripts\python src\load.py                          # latest manifest snapshot
 .venv\Scripts\python src\load.py --snapshot 2026-10-31    # a specific snapshot (download date)
 ```
+
+```powershell
+# Stage 3: profile (after load.py). Read-only: exports evidence to reports/profile/ and draws
+# reports/figures/stage3_*.png. Rule thresholds are NOT here: they live in config/analysis_params.csv,
+# which load.py loads into the table analysis_params (re-run load.py after editing it).
+.venv\Scripts\python src\profile_data.py
+```
+
+The script is named `profile_data.py`, not `profile.py`: a `profile.py` in `src/` would shadow Python's standard-library `profile` module (imported by `cProfile`) when run from that folder.
 
 `requirements.txt` pins the full decision-2 stack (direct and transitive dependencies) as frozen on 2026-10-31.
 
@@ -143,6 +164,12 @@ A new convention that affects how data is interpreted goes into decision 5 befor
 - A later fracture job (`has_later_job`: start more than 180 days after the first job; 113 wells overall, 4 in Vaca Muerta) may be a re-frac. A re-frac resets the decline, so a single Arps fit across it would be wrong. Stage 3 decides how to treat these wells.
 - A fracture job can postdate a well's first production. For example, `idpozo` 136085 has produced since 2011, but its only Adjunto IV job is from 2017, with lateral 0 and 3 stages. Old wells re-stimulated later appear in Adjunto IV with the later job, so compare the fracture date with the first production month before using a fracture record as the well's completion.
 - `TRY_CAST('17.85' AS INTEGER)` in DuckDB returns 18: it **rounds** instead of failing. Integer casts must check that the value is integral first; `sql/00_macros.sql` (`strict_int`) does.
+- DuckDB returns rows in **no guaranteed order** without `ORDER BY`, even from the same view twice. Seeded sampling, line plots and exported CSVs must sort explicitly, with a tie-breaker.
+  - Stage 3 found this through a "random" sample that changed between runs, and line plots that jumped across months.
+- **Reporting artefact in 2026-07:** about 150 non-Vaca Muerta gas `idpozo` that had reported zero oil for years report oil from 2026-07, almost all filed on 2026-08-14. Their oil-based first producing month (2026-07) is not a real start.
+  - For gas wells the oil-based time axis can start years late. 54 Vaca Muerta candidate wells produced gas for more than 12 months before their first oil month (`ev_gas_before_oil`).
+- **Operator names include renames of the same company** (e.g. Vista Energy Argentina SAU / Vista Oil & Gas Argentina SAU / SA). Counting distinct `empresa` overstates operator changes and operators per area; never treat two legal names as two operators without checking.
+- **Adjunto IV dates contain typos:** 32 candidate wells have a job ending before it starts, some with day and month apparently swapped (two dated after the snapshot). Use fracture dates only as flags, never to include or exclude a well, unless a decision says otherwise.
 - Early-life choke management, shut-ins and gas-takeaway limits distort decline shape; `tef` corrects shut-ins only partially. Inspect fits by eye for a sample of wells before trusting aggregates.
 - Young wells have short histories and very uncertain forecasts; type curves dominated by young wells inherit that uncertainty. Report the history-length distribution of each group.
 - Survivorship: wells with long histories are older wells and may differ systematically from new ones (completion design changed a lot after 2016).
