@@ -8,7 +8,7 @@ Decline curve analysis of horizontal shale-oil wells in Vaca Muerta (Neuquén Ba
 
 How much oil does a typical horizontal Vaca Muerta oil-window well recover (EUR, P10/P50/P90, per 1,000 m of lateral), how does it vary by concession area, and how accurate is that EUR when the last 12 months of history are hidden and forecast?
 
-Public dashboards already show where the wells are and how much they produce. This project adds what a map cannot: a physical decline model fitted per well, EUR distributions with their uncertainty, and an out-of-sample test of the forecasts.
+Public dashboards already show where the wells are and how much they produce. This project adds a physical decline model fitted per well, EUR distributions with their uncertainty, and an out-of-sample test of the forecasts.
 
 ## Method (planned)
 
@@ -24,7 +24,7 @@ Percentiles follow the petroleum convention: P10 = high case, P90 = low case.
 
 ## Limitations
 
-A production-data analysis, not a reservoir study: no pressure or PVT data, and fracture data is preliminary. EUR figures are statistical forecasts, not reserves.
+It's a production-data analysis, not a reservoir study. That means no pressure or PVT data, and fracture data is preliminary. EUR figures are statistical forecasts, they are not reserves.
 
 ## Repository layout
 
