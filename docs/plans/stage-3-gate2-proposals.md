@@ -211,6 +211,97 @@ The ±25% band (441–735) holds 151 wells, mostly Loma Campana. These counts ar
 
 ---
 
+## Gate 2b (2026-11-04): long shut-ins and the hindcast minimum
+
+At gate 2 the author approved 5.1, 5.2, 5.4–5.8 and the hindcast definitions. 5.3 was approved with two additions: (a) cumulative effective time is the fit axis; (b) evidence and a rule for long shut-ins.
+
+The universe and funnel are built through step 6: **1,590 wells in the fit universe** (`universe_funnel.csv`).
+
+### Evidence: long shut-ins
+
+**Sources:** `ev_shutin_length.csv`, `shutin_restart_ratios.csv`, `shutin_long_wells_summary.csv`, `shutin_example_wells.csv`, `shutin_rule_options.csv`, `stage3_shutin_restart_ratio.png`, `stage3_shutin_examples.png`.
+
+**Definition:** a shut-in episode is the run of calendar months between two consecutive producing months. It covers months with `tef = 0`, months with no oil, and missing rows.
+
+**Length distribution (candidate wells):**
+
+| Length | Episodes | Wells |
+|---|---|---|
+| 1 month | 1,485 | 906 |
+| 2 months | 527 | 400 |
+| 3–5 months | 519 | 411 |
+| 6–11 months | 257 | 216 |
+| 12–23 months | 128 | 116 |
+| 24+ months | 111 | 108 |
+
+**Restart vs before.** The ratio is the median rate of the first 3 producing months after restart, over the median rate of the last 3 before.
+
+| Shut-in length | Median ratio (1–3 after) | Share > 1 | Share > 1.5 | Share < 0.5 | Median ratio (7–12 after) |
+|---|---|---|---|---|---|
+| 1–2 months (control) | 0.99 | 49% | 19% | 13% | 0.82 |
+| 3–5 | 1.02 | 53% | 22% | 11% | 0.90 |
+| 6–11 | 1.06 | 60% | 28% | 14% | 1.03 |
+| 12–23 | 1.01 | 51% | 23% | 14% | 0.83 |
+| 24+ | 1.09 | 58% | 34% | 24% | 0.65 |
+
+- **Up to 11 months, a shut-in behaves like the control.** The restart continues the trend on the cumulative-effective-time axis, which needs no special rule. The slight excess at 6–11 months (60% higher) is consistent with mild pressure build-up and fades by months 7–12 (1.03).
+- **From 12 months, the spread widens and the later rate falls below trend.** At 24+ months, 34% of restarts are more than 1.5× higher and 24% less than half; by months 7–12 the median is 0.65.
+- **The author's examples** (`stage3_shutin_examples.png`) look like regime changes, not continuations:
+  - 160473: 9 producing months, a 65-month shut-in, then a 3.1× restart and a new decline;
+  - 157552: 73 months, 3.0×;
+  - 157733: 47 then 14 months, 1.9× and 12.1×;
+  - 160557: 14 months, 3.7×;
+  - 146712: 65 and 17 months, 0.58× and 0.56×, i.e. lower.
+  - These may be re-completions or re-fracs not reported in Adjunto IV; the data cannot tell.
+- **Count:** 376 candidate wells have at least one shut-in of 6 months or more, and 236 of them have at least one restart with a higher rate. In the fit universe (1,590 wells), 161 have a shut-in of 6+ months, **71 of 12+ months**, and 26 of 24+ months.
+
+### Options (`shutin_rule_options.csv`; fit universe, 12 producing months needed to fit)
+
+| "Long" from | Wells affected | A: cut usable history before the first long shut-in | B: fit only after the last long shut-in | C: exclude the well |
+|---|---|---|---|---|
+| 6 months | 161 | 147 kept, 14 lost | 105 kept, 56 lost | 161 lost |
+| **12 months** | **71** | **67 kept, 4 lost** | 32 kept, 39 lost | 71 lost |
+| 24 months | 26 | 23 kept, 3 lost | 9 kept, 17 lost | 26 lost |
+
+### Proposed long shut-in rule (to be part of 5.3)
+
+**A long shut-in is 12 or more calendar months without a producing month.** The usable history ends at the last producing month before the well's **first** long shut-in, the same treatment as a re-frac (5.1).
+- Wells left with fewer than 12 producing months fail step 6: 4 wells.
+- Wells with a long shut-in in their usable history are **excluded from the hindcast**: their holdout would be compared against a decline that was cut off.
+- Shut-ins shorter than 12 months need no rule: the cumulative-effective-time axis handles them.
+- **Why A and not B:** A keeps the original completion's decline, which is what the type curve describes, and it keeps 67 of 71 wells against 32. B would describe a post-restart regime whose cause is unknown.
+
+### Hindcast minimum (5.9)
+
+**Sources:** `hindcast_eligibility_options.csv`, `hindcast_usable_months_distribution.csv`.
+
+**Usable months** are producing months before the holdout (before 2025-09) that the 5.3 items approved at gate 2 don't exclude: tef ≥ 50% of the month, tef not above the days in the month, and not before the peak month. Re-frac wells and wells with a long shut-in (12+ months) are excluded.
+
+| Minimum usable months before T−11 | Eligible wells | With shut-in months in the holdout | With zero holdout production |
+|---|---|---|---|
+| 18 | 906 | 189 | 28 |
+| **24** | **769** | **165** | **21** |
+| 30 | 656 | 141 | 14 |
+| 36 | 541 | 126 | 12 |
+
+**Proposed:** **24 usable producing months** before T−11 (`hindcast_min_usable_months_before_holdout`). It keeps the intent of "fit on at least 24 months", and 769 wells is a large enough sample to split by area and history length.
+- 165 of them have at least one non-producing month in the holdout, and 21 produce nothing in it. Stage 6 shows results with and without them, as agreed.
+
+**Open point for the fit minimum (step 6):** step 6 counts producing months, as in decision 1 and adjustment 3a, not usable months. A well can pass with 12 producing months but fewer usable ones (pre-peak and low-`tef` months excluded). I propose keeping step 6 as is and letting stage 4's fit-quality flags reject fits with too few points; the alternative is counting usable months at step 6 too.
+
+### Author's decisions at gate 2b (2026-11-04)
+
+1. **Long shut-in threshold: 24 months, not the proposed 12.**
+   - Distinct restart behaviour appears only from 24 months; the 12–23 month group is indistinguishable from the 1–2 month control.
+   - 12 months stays as a stage 4 sensitivity parameter.
+   - Rule A is approved: usable history ends before the first long shut-in, and those wells are excluded from the hindcast.
+2. **Hindcast minimum: 24 usable months before T−11, approved.** Recomputed with the 24-month threshold: **811** eligible wells (`hindcast_eligibility.csv`). The 769 above was computed with a 12-month threshold.
+3. **Funnel step 6 counts usable months, not producing months.** 116 wells have 12+ producing months but fewer than 12 usable ones (`fit_minimum_producing_vs_usable.csv`).
+
+These are written in `docs/decisions.md` (5.3, 5.9) and `config/analysis_params.csv`. The tables above are kept reproducible "as presented" by `gate2b_evidence()` in `src/profile_data.py`.
+
+---
+
 ## Definitions to confirm (plan adjustment 3c)
 
 "36 months of history up to T, fit on the first 24" is read as follows:

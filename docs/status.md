@@ -1,0 +1,72 @@
+# Project status log
+
+Detailed record of what each finished stage built and measured. [`CLAUDE.md`](../CLAUDE.md) keeps only the short current status; the numbers here belong to the **2026-10-31 snapshot** and come from saved outputs ([`reports/stage2_load_diagnostics.csv`](../reports/stage2_load_diagnostics.csv), [`reports/profile/`](../reports/profile/)). Update this file when a stage closes.
+
+## Planning (done 2026-10-30)
+
+Question, scope, pipeline and deliverables agreed with the author ([decisions 1–4](decisions.md)).
+
+## Stage 1: ingest (done 2026-10-31)
+
+- [`src/ingest.py`](../src/ingest.py) downloads production, Adjunto IV and the production field dictionary into `data/raw/` and records them in [`data/manifest.csv`](../data/manifest.csv).
+- First snapshot is 2026-10-31: production has 431,322 rows covering 2006-01 to 2026-09 (source last modified 2026-10-22); Adjunto IV has 5,062 rows.
+- Both files are UTF-8 with BOM and comma-delimited, and all key columns are present.
+- Failure paths were tested: missing column, ragged row, non-UTF-8, same-day skip, `--force` naming.
+
+## Stage 2: load (done 2026-10-31)
+
+[`src/load.py`](../src/load.py) builds `data/processed/vaca_muerta.duckdb` from the latest manifest snapshot by running [`sql/`](../sql/) in order. Plan and the author's answers: [`plans/stage-2-plan.md`](plans/stage-2-plan.md). Diagnostics: [`reports/stage2_load_diagnostics.csv`](../reports/stage2_load_diagnostics.csv), also the `load_diagnostics` table.
+
+- **Database contents:**
+  - raw tables `raw_production` and `raw_fracture` (all VARCHAR, as published);
+  - typed views `production` and `fracture_job`;
+  - `fracture_well_diagnostics`;
+  - `fracture_per_well`, one row per `idpozo` with rule C (earliest job wins, confirmed in 5.1);
+  - `production_fracture`, a left join with no filtering;
+  - tables `cast_failures` and `snapshot_log`.
+- **Checks, all passed:**
+  - raw rows equal the manifest and the csv-module count (431,322 / 5,062);
+  - typed rows equal raw rows;
+  - 0 cast failures in 41 cast columns;
+  - `fracture_per_well` has 4,818 rows with unique `idpozo`;
+  - the join keeps 431,322 rows before and after;
+  - `prod_pet`, `prod_gas` and `prod_agua` sums equal an independent Decimal sum (relative difference below 1e-13).
+- The second run gave identical diagnostics. A forced fan-out failure exited 1 and left the existing database untouched.
+- **Key numbers:**
+  - 5,164 `idpozo` and 4,979 `sigla`; 0 duplicated `(idpozo, anio, mes)`;
+  - 3,453 Vaca Muerta `idpozo` in production, 329 of them with no Adjunto IV record;
+  - 4,015 of 5,164 production `idpozo` have a fracture record;
+  - 457 Vaca Muerta wells have lateral 0 after rule C.
+- **Measured here, decided in stage 3:** `tef = 0` in 83,657 rows; `tef` above the days in the month in 71 rows (maximum 79.34); `sub_tipo_recurso` NULL in 460 production rows (116 Vaca Muerta, 2 `idpozo`); 1,006 `idpozo` change `empresa`; 70 rows of one well (`idpozo` 162058, not Vaca Muerta) with x and y swapped.
+
+## Stage 3: profile (done 2026-11-04, closed 2026-11-05)
+
+- **Records:** plan [`plans/stage-3-plan.md`](plans/stage-3-plan.md); evidence and gate records [`plans/stage-3-gate2-proposals.md`](plans/stage-3-gate2-proposals.md).
+- **Decisions 5.1–5.9** are in [`decisions.md`](decisions.md), with every threshold in [`config/analysis_params.csv`](../config/analysis_params.csv) (table `analysis_params`).
+- **Built by `load.py`:**
+  - evidence views `sql/09–12`: `well_month`, `well_summary`, `ev_*`, `well_shutin_episode`;
+  - rule tables and views `sql/13–16`: `well_history` (usable history, fit start), `well_month_fit` (fit-usable months, `t_eff_months`), `well_universe`, `universe_funnel`, `universe_exclusion_overlap`.
+  - `load.py` checks the grain of each object, that the funnel reconciles at every step, that step 0 equals the stage 2 totals, and that step 3 equals the 3,116 evidence candidates.
+- **Read-only outputs:** `src/profile_data.py` writes the evidence CSVs to [`reports/profile/`](../reports/profile/) and the figures `reports/figures/stage3_*.png`, reproducible byte for byte. Results are in [`reports/findings.md`](../reports/findings.md).
+- **Funnel (first failing step; full table in `reports/profile/universe_funnel.csv`):**
+
+  | Step | Wells left |
+  |---|---|
+  | All production `idpozo` | 5,164 |
+  | Vaca Muerta | 3,453 |
+  | SHALE | 3,448 |
+  | From 2013 | 3,116 |
+  | Lateral ≥ 500 m | 2,454 |
+  | Oil window | 1,764 |
+  | 12 usable months = **fit universe** | **1,471** (82,886 production rows) |
+  | 24 usable months before the holdout, no re-frac or long shut-in = **hindcast set** | **811** |
+
+- 15 areas reach 20 wells and get their own type curve (1,334 wells); 23 areas with 137 wells are pooled as "Other".
+- **Committed sensitivities** for later stages: GOR 356 and 900 (stages 5–6), long shut-in 12 months (stage 4), hindcast minimum 18 usable months (stage 6, 949 wells).
+
+## Stage 4: fit (not started)
+
+Present a plan first. It must:
+- decide `b` bounds, `Dmin`, the EUR horizon and the economic limit with sample fits;
+- fit on `well_month_fit` (`is_fit_usable`, `t_eff_months`);
+- repeat the fits with a long shut-in threshold of 12 months.

@@ -2,7 +2,7 @@
 
 Decline curve analysis of horizontal shale-oil wells in Vaca Muerta (Neuquén Basin, Argentina) using public, well-level monthly production data.
 
-> **Status:** ingest and load done (snapshot 2026-10-31); profiling in progress: evidence collected, data-quality rules awaiting approval. Findings will appear here.
+> **Status:** ingest, load and profiling done (snapshot 2026-10-31). Data-quality rules decided; the well universe has **1,471** oil-window horizontal wells with enough usable history to fit, **811** of them with enough history for the hindcast. Decline fitting is next. Profiling results: [reports/findings.md](reports/findings.md).
 
 ## Question
 
@@ -33,14 +33,17 @@ data/raw/          downloaded CSVs (not versioned)
 data/processed/    DuckDB database (not versioned)
 data/manifest.csv  snapshot record of each download
 requirements.txt   pinned Python dependencies
+config/            analysis_params.csv: every rule threshold, keyed by decision
 sql/               cleaning and aggregation views
 src/               Python: fitting, statistics, figures
 notebooks/         narrative notebooks calling src/
 reports/figures/   saved figures
+reports/profile/   stage 3 evidence tables (CSV), incl. the exclusion funnel
 reports/findings.md
 reports/stage2_load_diagnostics.csv  grain, join and data-quality measurements of the loaded snapshot
 docs/decisions.md  scope and method decisions
 docs/plans/        approved stage plans
+docs/status.md     what each finished stage built and measured
 ```
 
 ## Data
