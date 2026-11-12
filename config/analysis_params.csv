@@ -1,9 +1,21 @@
 decision,name,value,unit,status,description
 1,formation_norm,vaca muerta,,agreed (decision 1),Universe: production formacion_norm must equal this value
-1,sub_tipo_recurso_norm,shale,,agreed (decision 1),Universe: sub_tipo_recurso_norm must equal this value
-1,first_producing_month_min,2013-01-01,date,agreed (decision 1),Universe: first producing month (tef > 0 and prod_pet > 0) on or after this date
-1,min_producing_months_fit,12,months,agreed (decision 1),Minimum producing months (tef > 0 and prod_pet > 0) up to T to fit a well
-1,min_history_months_hindcast,36,months,agreed (decision 1; definition per stage 3 plan adjustment 3c),Minimum months of history up to T to enter the hindcast
-1,hindcast_fit_months,24,months,agreed (stage 3 plan adjustment 3c),Hindcast: fit on the first months of the hindcast history
-1,hindcast_holdout_months,12,months,agreed (decision 1),Hindcast: months hidden and forecast (T-11 .. T)
-5.1,later_job_gap_days,180,days,provisional (stage 2 rule C),A fracture job starting more than this many days after the well's first job sets has_later_job (possible re-frac)
+1,sub_tipo_recurso_norm,shale,,agreed (decision 1; NULL handling in 5.7),Universe: every row's sub_tipo_recurso_norm must equal this value (no Vaca Muerta well mixes values; all-NULL wells fail)
+1,first_producing_month_min,2013-01-01,date,agreed (decision 1; 5.4),Universe: first producing month (tef > 0 and prod_pet > 0) on or after this date
+1,min_usable_months_fit,12,months,agreed (decision 1; counted in usable months per gate 2b),Funnel step 6: minimum fit-usable months (5.3) in the usable history to fit a well
+1,hindcast_holdout_months,12,months,agreed (decision 1; 5.9),Hindcast: calendar months hidden and forecast (T-11 .. T)
+5.1,lateral_min_m,500,m,approved 2026-11-04,Valid lateral: longitud_rama_horizontal_m of the rule C job must be at least this (no upper bound)
+5.1,later_job_gap_days,180,days,approved 2026-11-04,A fracture job starting more than this many days after the well's first job marks a re-frac: usable history ends the month before it
+5.2,gor_threshold_m3_per_m3,588,m3/m3,approved 2026-11-04,Oil window: cumulative GOR over the window at most this (about 3300 scf/bbl)
+5.2,gor_window_producing_months,6,months,approved 2026-11-04,Oil window: GOR over the first N producing months; fewer than N producing months in usable history = undetermined
+5.2,gor_sensitivity_low_m3_per_m3,356,m3/m3,approved 2026-11-04 (sensitivity only),Stages 5 and 6 repeat type curves and hindcast with this threshold (about 2000 scf/bbl)
+5.2,gor_sensitivity_high_m3_per_m3,900,m3/m3,approved 2026-11-04 (sensitivity only),Stages 5 and 6 repeat type curves and hindcast with this threshold
+5.3,days_per_month,30.4375,days,approved 2026-11-04,Converts cumulative effective days (sum of tef) to months on the fit time axis
+5.3,min_tef_fraction_fit,0.5,fraction,approved 2026-11-04,Months with tef / days in month below this are excluded from fits (kept in volumes)
+5.3,peak_search_producing_months,12,months,approved 2026-11-04,The fit starts at the peak oil rate within the first N producing months of usable history
+5.3,long_shutin_months,24,months,approved 2026-11-04,A gap of at least this many calendar months between producing months ends usable history at the last producing month before the first such gap
+5.3,long_shutin_sensitivity_months,12,months,approved 2026-11-04 (sensitivity only),Stage 4 repeats fits with this long shut-in threshold
+5.5,last_complete_month,2026-08-01,date,approved 2026-11-04,T: last complete reported month of the 2026-10-31 snapshot; usable history ends here
+5.6,min_wells_per_area,20,wells,approved 2026-11-04 (provisional until stage 5),Areas with fewer universe wells are pooled as Other
+5.9,hindcast_min_usable_months_before_holdout,24,months,approved 2026-11-04,Hindcast eligibility: fit-usable months (5.3) before T-11
+5.9,hindcast_sensitivity_min_usable_months_before_holdout,18,months,committed sensitivity (2026-11-05),Stage 6 also runs the hindcast with this minimum and reports the 18-24 month stratum separately

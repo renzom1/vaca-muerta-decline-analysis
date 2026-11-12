@@ -1,0 +1,6 @@
+min_usable_months_before_holdout,approved_minimum,fit_universe_wells,eligible_wells,with_full_holdout_12_producing,with_shutin_in_holdout,with_zero_holdout_production
+12,False,1471,1110,873,237,36
+18,False,1471,949,737,212,32
+24,True,1471,811,624,187,25
+30,False,1471,696,534,162,17
+36,False,1471,581,434,147,15

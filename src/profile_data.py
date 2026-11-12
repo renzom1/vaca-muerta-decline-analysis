@@ -469,6 +469,335 @@ def plot_wells(sample: pd.DataFrame, months: pd.DataFrame, name: str, title: str
            "12 producing months.")
 
 
+# --------------------------------------------------------------------------- 5.3 long shut-ins
+
+
+SHUTIN_EXAMPLE_WELLS = (146712, 157552, 160473, 157733, 160557, 160472)  # chosen by the author at gate 2
+LONG_SHUTIN_MONTHS = 6   # evidence split requested by the author (">= 6 months"), not a rule
+
+
+def cumulative_effective_months(m: pd.DataFrame) -> pd.Series:
+    """Mid-month cumulative effective time, sum(tef) / 30.4375, per well (rows sorted)."""
+    tef = m.tef.clip(lower=0).fillna(0)
+    cum = tef.groupby(m.idpozo).cumsum()
+    return (cum - tef / 2) / 30.4375
+
+
+def shutin_evidence(con, months: pd.DataFrame, attribution: str) -> None:
+    ep = df(con, """SELECT * FROM well_shutin_episode
+                    WHERE idpozo IN (SELECT idpozo FROM ev_candidate_wells)
+                    ORDER BY idpozo, restart_month""")
+    ep["length_group"] = pd.cut(ep.shutin_months, [0, 2, 5, 11, 23, np.inf],
+                                labels=["1-2 (control)", "3-5", "6-11", "12-23", "24+"])
+    ep["is_long"] = ep.shutin_months >= LONG_SHUTIN_MONTHS
+
+    def summarize(g: pd.DataFrame) -> pd.Series:
+        r = g.ratio_after_1_3_to_before.dropna()
+        r7 = g.ratio_after_7_12_to_before.dropna()
+        return pd.Series({
+            "episodes": len(g), "wells": g.idpozo.nunique(),
+            "with_ratio": len(r),
+            "ratio_1_3_q25": r.quantile(0.25), "ratio_1_3_median": r.median(), "ratio_1_3_q75": r.quantile(0.75),
+            "share_ratio_1_3_gt_1": (r > 1).mean(), "share_ratio_1_3_gt_1p5": (r > 1.5).mean(),
+            "share_ratio_1_3_lt_0p5": (r < 0.5).mean(),
+            "with_ratio_7_12": len(r7), "ratio_7_12_median": r7.median(),
+            "share_ratio_7_12_gt_1": (r7 > 1).mean(),
+            "median_producing_months_before": g.producing_months_before.median(),
+        })
+
+    by_len = ep.groupby("length_group", observed=True).apply(summarize, include_groups=False).reset_index()
+    long_all = summarize(ep.loc[ep.is_long]).to_frame().T
+    long_all.insert(0, "length_group", f">= {LONG_SHUTIN_MONTHS} (all long)")
+    save_csv(pd.concat([by_len, long_all], ignore_index=True), "shutin_restart_ratios")
+
+    # Wells with at least one long shut-in: how many, how many restart higher.
+    long_wells = ep.loc[ep.is_long].groupby("idpozo").agg(
+        long_episodes=("is_long", "sum"), longest_months=("shutin_months", "max"),
+        last_long_restart=("restart_month", "max"),
+        any_restart_higher=("ratio_after_1_3_to_before", lambda s: bool((s > 1).any())))
+    cand_ids = set(df(con, "SELECT idpozo FROM ev_candidate_wells").idpozo)
+    lat_ok = set(df(con, "SELECT idpozo FROM ev_candidate_wells WHERE longitud_rama_horizontal_m >= 500").idpozo)
+    save_csv(pd.DataFrame([{
+        "candidate_wells": len(cand_ids),
+        f"wells_with_shutin_ge_{LONG_SHUTIN_MONTHS}": len(long_wells),
+        "of_which_lateral_ge_500": int(long_wells.index.isin(lat_ok).sum()),
+        "of_which_more_than_one_long_shutin": int((long_wells.long_episodes > 1).sum()),
+        "of_which_any_restart_rate_higher": int(long_wells.any_restart_higher.sum()),
+    }]), "shutin_long_wells_summary")
+
+    ex = ep.loc[ep.idpozo.isin(SHUTIN_EXAMPLE_WELLS) & (ep.shutin_months >= 3)]
+    save_csv(ex[["idpozo", "last_month_before", "restart_month", "shutin_months", "producing_months_before",
+                 "rate_before", "rate_after_first", "rate_after_1_3", "rate_after_7_12",
+                 "ratio_after_1_3_to_before", "ratio_after_7_12_to_before"]], "shutin_example_wells")
+
+    # Figure 1: restart ratio by shut-in length (dots, median tick), log scale.
+    groups = list(by_len.length_group)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    rng = np.random.default_rng(SEED)
+    for ax, col, lab in zip(axes, ["ratio_after_1_3_to_before", "ratio_after_7_12_to_before"],
+                            ["first 3 producing months after restart", "producing months 7-12 after restart"]):
+        for i, g in enumerate(groups):
+            v = ep.loc[ep.length_group == g, col].dropna()
+            v = v[v > 0]
+            ax.scatter(i + rng.uniform(-0.2, 0.2, len(v)), v, s=6, alpha=0.35, color=SERIES[0], linewidths=0)
+            if len(v):
+                ax.plot([i - 0.3, i + 0.3], [v.median()] * 2, color=INK, linewidth=2)
+        ax.axhline(1, color=INK_2, linestyle="--", linewidth=1)
+        ax.set_yscale("log")
+        ax.set_ylim(0.01, 100)
+        plain_log_ticks(ax)
+        ax.set_xticks(range(len(groups)), [f"{g}\nn={int(by_len.loc[by_len.length_group == g, 'episodes'].iloc[0])}"
+                                           for g in groups], fontsize=7)
+        ax.set_xlabel("Shut-in length (calendar months without a producing month)")
+        ax.set_title(f"Rate {lab} / rate in the last 3 before", loc="left", fontsize=9)
+        ax.grid(axis="x", visible=False)
+    axes[0].set_ylabel("Rate ratio (log); black tick = median")
+    finish(fig, "stage3_shutin_restart_ratio", "Oil rate after a shut-in vs before", attribution,
+           "Candidate wells; rate = prod_pet / tef (m³ per effective day), medians over 3 (or 6) producing months. "
+           "1-2 month gaps are the control group.")
+
+    # Figure 2: the six example wells on the cumulative effective time axis.
+    m = months.loc[months.idpozo.isin(SHUTIN_EXAMPLE_WELLS) & (months.month_on_production >= 1)].copy()
+    m = m.sort_values(["idpozo", "period_month"])
+    m["t_eff_months"] = cumulative_effective_months(m)
+    fig, axes = plt.subplots(2, 3, figsize=(11, 6), squeeze=False)
+    for ax, well in zip(axes.flat, SHUTIN_EXAMPLE_WELLS):
+        w = m.loc[m.idpozo == well]
+        prod = w.loc[w.is_producing]
+        ax.plot(prod.t_eff_months, prod.oil_rate_m3_per_day, color=SERIES[0], linewidth=1, alpha=0.6)
+        ax.scatter(prod.t_eff_months, prod.oil_rate_m3_per_day, s=9, color=SERIES[0], zorder=3)
+        for _, e in ep.loc[(ep.idpozo == well) & ep.is_long].iterrows():
+            t_restart = w.loc[w.period_month == e.restart_month, "t_eff_months"]
+            if len(t_restart):
+                ax.axvline(t_restart.iloc[0], color=SERIES[7], linewidth=1.2)
+                ax.text(t_restart.iloc[0], ax.get_ylim()[1] if False else prod.oil_rate_m3_per_day.max(),
+                        f" {int(e.shutin_months)} mo", color=SERIES[7], fontsize=7, va="top")
+        ax.set_yscale("log")
+        plain_log_ticks(ax)
+        area = df(con, "SELECT areapermisoconcesion_norm FROM well_summary WHERE idpozo = ?", [well]).iloc[0, 0]
+        ax.set_title(f"{well} · {area}", loc="left", fontsize=8)
+        ax.tick_params(labelsize=7)
+    fig.supxlabel("Cumulative effective time, sum(tef) / 30.4375 (months)", fontsize=8, color=INK_2)
+    fig.supylabel("Oil rate, prod_pet / tef (m³ per effective day, log)", fontsize=8, color=INK_2, x=-0.005)
+    finish(fig, "stage3_shutin_examples", "Long shut-ins on the cumulative effective time axis", attribution,
+           f"Red lines: restart after a shut-in of at least {LONG_SHUTIN_MONTHS} months (length in months). "
+           "Wells chosen by the author from the anomalous inspection sample.")
+
+
+# --------------------------------------------------------------------------- gate 2b: options
+
+
+LONG_SHUTIN_OPTIONS = (6, 12, 24)        # months: candidate definitions of a "long" shut-in
+HINDCAST_MIN_OPTIONS = (12, 18, 24, 30, 36)  # usable producing months before the holdout
+
+
+def gate2b_evidence(con, attribution: str) -> None:
+    """Evidence for the long shut-in rule (5.3) and the hindcast minimum (5.9),
+    reproduced exactly AS PRESENTED AT GATE 2B (2026-11-04).
+
+    At gate 2b the long shut-in rule did not exist yet, so this function
+    rebuilds that day's population on purpose: usable history ended at T or a
+    re-frac only, the oil window was evaluated on that history, and the fit
+    minimum counted PRODUCING months. It applies the 5.3 month exclusions as
+    they were proposed then (tef/days < 0.5, tef > days, months before the
+    peak). The final rules are applied in SQL (13-16) and summarized by
+    final_universe_evidence(); this function only keeps the gate 2b tables
+    reproducible.
+    """
+    t_month = pd.Timestamp(df(con, "SELECT param_text('5.5', 'last_complete_month')").iloc[0, 0])
+    holdout = int(df(con, "SELECT param_num('1', 'hindcast_holdout_months')").iloc[0, 0])
+    holdout_start = t_month - pd.DateOffset(months=holdout - 1)
+    min_fit = int(df(con, "SELECT param_num('1', 'min_usable_months_fit')").iloc[0, 0])
+
+    # Gate 2b population: passed steps 1-4, oil window on the T/re-frac history.
+    u = df(con, """
+        WITH h AS (SELECT idpozo, end_before_shutin_rule_month AS end_m, refrac_cut FROM well_history),
+        s AS (SELECT idpozo FROM well_universe
+              WHERE pass_formation AND pass_shale AND pass_start AND pass_lateral),
+        g AS (
+            SELECT m.idpozo,
+                   count(*) FILTER (WHERE m.is_producing) AS n_prod,
+                   sum(m.prod_pet) FILTER (WHERE m.producing_month_number <= param_num('5.2', 'gor_window_producing_months')) AS oil_w,
+                   sum(m.prod_gas) FILTER (WHERE m.producing_month_number <= param_num('5.2', 'gor_window_producing_months')) AS gas_w,
+                   count(*) FILTER (WHERE m.producing_month_number <= param_num('5.2', 'gor_window_producing_months')) AS n_w
+            FROM well_month AS m JOIN h USING (idpozo)
+            WHERE m.period_month <= h.end_m AND m.idpozo IN (SELECT idpozo FROM s)
+            GROUP BY m.idpozo)
+        SELECT g.idpozo, h.end_m AS usable_history_end_month, h.refrac_cut,
+               g.n_prod >= param_num('1', 'min_usable_months_fit') AS in_fit_universe,
+               w.peak12_producing_month_number
+        FROM g JOIN h USING (idpozo) JOIN well_summary AS w USING (idpozo)
+        WHERE g.n_w >= param_num('5.2', 'gor_window_producing_months')
+          AND g.gas_w * 1000 / g.oil_w <= param_num('5.2', 'gor_threshold_m3_per_m3')
+        ORDER BY g.idpozo""")
+    ids = tuple(int(i) for i in u.idpozo)
+    m = df(con, f"""SELECT idpozo, period_month, is_producing, producing_month_number, tef_fraction,
+                           flag_tef_above_days
+                    FROM well_month WHERE idpozo IN {ids} ORDER BY idpozo, period_month""")
+    m = m.merge(u[["idpozo", "usable_history_end_month", "peak12_producing_month_number"]], on="idpozo")
+    m = m.loc[m.period_month <= m.usable_history_end_month]
+    ep = df(con, f"SELECT * FROM well_shutin_episode WHERE idpozo IN {ids} ORDER BY idpozo, restart_month")
+    ep = ep.merge(u[["idpozo", "usable_history_end_month"]], on="idpozo")
+    ep = ep.loc[ep.restart_month <= ep.usable_history_end_month]
+
+    prod = m.loc[m.is_producing]
+    fit_universe = set(u.loc[u.in_fit_universe, "idpozo"])
+
+    # Options for the long shut-in rule, per definition of "long".
+    rows = []
+    for L in LONG_SHUTIN_OPTIONS:
+        long_ep = ep.loc[ep.shutin_months >= L]
+        wells = sorted(set(long_ep.idpozo) & fit_universe)
+        first_break = long_ep.groupby("idpozo").last_month_before.min()
+        last_restart = long_ep.groupby("idpozo").restart_month.max()
+        a_kept = b_kept = 0
+        for w in wells:
+            pw = prod.loc[prod.idpozo == w]
+            if (pw.period_month <= first_break[w]).sum() >= min_fit:
+                a_kept += 1
+            if (pw.period_month >= last_restart[w]).sum() >= min_fit:
+                b_kept += 1
+        rows.append({
+            "long_shutin_min_months": L, "fit_universe_wells": len(fit_universe),
+            "wells_with_long_shutin": len(wells),
+            "share_of_fit_universe": round(len(wells) / len(fit_universe), 4),
+            "with_more_than_one": int((long_ep.loc[long_ep.idpozo.isin(wells)]
+                                       .groupby("idpozo").size() > 1).sum()),
+            "A_cut_before_first_long_shutin_kept": a_kept,
+            "A_lost_fewer_than_min_before": len(wells) - a_kept,
+            "B_fit_after_last_long_shutin_kept": b_kept,
+            "B_lost_fewer_than_min_after": len(wells) - b_kept,
+            "C_exclude_well_lost": len(wells),
+        })
+    save_csv(pd.DataFrame(rows), "shutin_rule_options")
+
+    # Hindcast eligibility: usable producing months before the holdout, by
+    # long shut-in option A at 12 months (the proposal) and with no shut-in rule.
+    pre = prod.loc[prod.period_month < holdout_start].copy()
+    pre["fit_usable"] = ((pre.tef_fraction >= 0.5) & ~pre.flag_tef_above_days
+                         & (pre.producing_month_number >= pre.peak12_producing_month_number))
+    long12 = ep.loc[ep.shutin_months >= 12].groupby("idpozo").last_month_before.min()
+    brk = pre.idpozo.map(long12)
+    pre["before_long12"] = brk.isna() | (pre.period_month <= brk)
+    counts = pd.DataFrame({
+        "producing_before_holdout": pre.groupby("idpozo").size(),
+        "usable_no_shutin_rule": pre.loc[pre.fit_usable].groupby("idpozo").size(),
+        "usable_with_shutin_rule_A12": pre.loc[pre.fit_usable & pre.before_long12].groupby("idpozo").size(),
+    }).reindex(sorted(fit_universe)).fillna(0).astype(int)
+    hold = prod.loc[(prod.period_month >= holdout_start) & (prod.period_month <= t_month)]
+    counts["producing_months_in_holdout"] = hold.groupby("idpozo").size().reindex(counts.index).fillna(0).astype(int)
+    refrac = set(u.loc[u.refrac_cut, "idpozo"])
+    has_long12 = set(long12.index)
+
+    elig = []
+    for k in HINDCAST_MIN_OPTIONS:
+        for col in ("usable_no_shutin_rule", "usable_with_shutin_rule_A12"):
+            ok = counts[col] >= k
+            ok &= ~counts.index.isin(refrac)
+            if col == "usable_with_shutin_rule_A12":
+                # Option A: history after a long shut-in is not used; a well whose
+                # break falls before the holdout cannot be compared on the holdout.
+                ok &= ~counts.index.isin(has_long12)
+            elig.append({
+                "min_usable_months_before_holdout": k, "usable_months_definition": col,
+                "fit_universe_wells": len(counts), "eligible_wells": int(ok.sum()),
+                "eligible_with_full_holdout_12_producing": int((ok & (counts.producing_months_in_holdout == 12)).sum()),
+                "eligible_with_shutin_in_holdout": int((ok & (counts.producing_months_in_holdout < 12)).sum()),
+                "eligible_with_zero_holdout_production": int((ok & (counts.producing_months_in_holdout == 0)).sum()),
+            })
+    save_csv(pd.DataFrame(elig), "hindcast_eligibility_options")
+    q = counts.describe(percentiles=[0.1, 0.25, 0.5, 0.75, 0.9]).T.reset_index().rename(columns={"index": "measure"})
+    q.insert(1, "holdout", f"{holdout_start:%Y-%m}..{t_month:%Y-%m}")
+    save_csv(q, "hindcast_usable_months_distribution")
+
+
+def final_universe_evidence(con) -> None:
+    """Summaries of the universe built with the FINAL rules (sql/13-16), cited by findings.md."""
+    min_hc = int(df(con, "SELECT param_num('5.9', 'hindcast_min_usable_months_before_holdout')").iloc[0, 0])
+
+    # Step 6: producing vs usable months (gate 2b asked for both and the difference).
+    save_csv(df(con, """
+        SELECT count(*) AS wells_passing_steps_1_5,
+               count(*) FILTER (WHERE producing_meets_fit_minimum)                     AS producing_months_ge_min,
+               count(*) FILTER (WHERE pass_fit_minimum)                                 AS usable_months_ge_min,
+               count(*) FILTER (WHERE producing_meets_fit_minimum AND NOT pass_fit_minimum) AS differ_producing_ok_usable_not,
+               count(*) FILTER (WHERE NOT producing_meets_fit_minimum AND pass_fit_minimum) AS differ_usable_ok_producing_not
+        FROM well_universe
+        WHERE pass_formation AND pass_shale AND pass_start AND pass_lateral AND pass_oil_window"""),
+        "fit_minimum_producing_vs_usable")
+
+    # Why months are not fit-usable, in the fit universe (rows).
+    save_csv(df(con, """
+        SELECT coalesce(f.fit_exclusion_reason, 'fit-usable') AS month_status,
+               count(*) AS rows,
+               count(DISTINCT f.idpozo) AS wells,
+               round(count(*) / sum(count(*)) OVER (), 4) AS share_of_rows
+        FROM well_month_fit AS f
+        WHERE f.idpozo IN (SELECT idpozo FROM well_universe WHERE in_fit_universe)
+          AND f.period_month >= f.first_producing_month
+        GROUP BY ALL ORDER BY rows DESC, month_status"""), "fit_month_status")
+
+    # Where usable history ends, fit universe and hindcast set.
+    save_csv(df(con, """
+        SELECT usable_history_end_reason,
+               count(*) FILTER (WHERE in_fit_universe) AS fit_universe_wells,
+               count(*) FILTER (WHERE in_hindcast)     AS hindcast_wells
+        FROM well_universe GROUP BY ALL ORDER BY fit_universe_wells DESC, usable_history_end_reason"""),
+        "usable_history_end_reasons")
+
+    # Hindcast eligibility under the final rules, for a grid of minimums, and
+    # holdout completeness (shut-ins in the holdout count actual volume, 5.9).
+    grid = df(con, """
+        WITH holdout AS (
+            SELECT idpozo,
+                   count(*) FILTER (WHERE is_producing) AS producing_months_in_holdout
+            FROM well_month_fit
+            WHERE NOT before_holdout AND period_month <= CAST(param_text('5.5', 'last_complete_month') AS DATE)
+            GROUP BY idpozo)
+        SELECT u.idpozo, u.refrac_cut, u.has_long_shutin, u.n_fit_usable_months_before_holdout,
+               coalesce(h.producing_months_in_holdout, 0) AS producing_months_in_holdout
+        FROM well_universe AS u LEFT JOIN holdout AS h USING (idpozo)
+        WHERE u.in_fit_universe ORDER BY u.idpozo""")
+    rows = []
+    for k in HINDCAST_MIN_OPTIONS:
+        ok = (~grid.refrac_cut) & (~grid.has_long_shutin) & (grid.n_fit_usable_months_before_holdout >= k)
+        rows.append({
+            "min_usable_months_before_holdout": k, "approved_minimum": k == min_hc,
+            "fit_universe_wells": len(grid), "eligible_wells": int(ok.sum()),
+            "with_full_holdout_12_producing": int((ok & (grid.producing_months_in_holdout == 12)).sum()),
+            "with_shutin_in_holdout": int((ok & (grid.producing_months_in_holdout < 12)).sum()),
+            "with_zero_holdout_production": int((ok & (grid.producing_months_in_holdout == 0)).sum()),
+        })
+    save_csv(pd.DataFrame(rows), "hindcast_eligibility")
+
+    # Fit universe and hindcast set by area, with usable-history length; areas
+    # below the 5.6 minimum are marked as pooled into "Other".
+    save_csv(df(con, """
+        WITH m AS (SELECT CAST(param_num('5.6', 'min_wells_per_area') AS INTEGER) AS min_wells)
+        SELECT u.areapermisoconcesion_norm,
+               count(*) FILTER (WHERE u.in_fit_universe)                       AS fit_universe_wells,
+               count(*) FILTER (WHERE u.in_hindcast)                           AS hindcast_wells,
+               count(*) FILTER (WHERE u.in_fit_universe) < any_value(m.min_wells) AS pooled_as_other,
+               quantile_cont(u.n_fit_usable_months, 0.1) FILTER (WHERE u.in_fit_universe) AS usable_months_q10,
+               median(u.n_fit_usable_months) FILTER (WHERE u.in_fit_universe)             AS usable_months_median,
+               quantile_cont(u.n_fit_usable_months, 0.9) FILTER (WHERE u.in_fit_universe) AS usable_months_q90,
+               min(year(u.first_producing_month)) FILTER (WHERE u.in_fit_universe)        AS first_year_min,
+               max(year(u.first_producing_month)) FILTER (WHERE u.in_fit_universe)        AS first_year_max
+        FROM well_universe AS u CROSS JOIN m
+        WHERE u.in_fit_universe
+        GROUP BY u.areapermisoconcesion_norm
+        ORDER BY fit_universe_wells DESC, u.areapermisoconcesion_norm"""), "universe_by_area")
+
+    # Fit universe by first producing year (young wells dominate? survivorship?).
+    save_csv(df(con, """
+        SELECT year(first_producing_month) AS first_producing_year,
+               count(*) FILTER (WHERE in_fit_universe) AS fit_universe_wells,
+               count(*) FILTER (WHERE in_hindcast)     AS hindcast_wells,
+               median(n_fit_usable_months) FILTER (WHERE in_fit_universe) AS usable_months_median
+        FROM well_universe WHERE in_fit_universe
+        GROUP BY ALL ORDER BY first_producing_year"""), "universe_by_start_year")
+
+
 # --------------------------------------------------------------------------- 6. recent months
 
 
@@ -624,6 +953,12 @@ def main() -> int:
         plot_wells(sample.loc[sample.selection != "random"], months, "stage3_sample_anomalous",
                    "Visual inspection: most-flagged and latest-peak wells", 4, attribution)
 
+        shutin_evidence(con, months, attribution)
+        gate2b_evidence(con, attribution)
+        final_universe_evidence(con)
+        save_csv(df(con, "SELECT * FROM universe_funnel ORDER BY step_number"), "universe_funnel")
+        save_csv(df(con, "SELECT * FROM universe_exclusion_overlap ORDER BY wells DESC, counted_at_step"),
+                 "universe_exclusion_overlap")
         recent_months_figure(con, attribution)
         proxy_pop = stability_evidence(cand, attribution)
         area_operator_evidence(proxy_pop, cand, attribution)

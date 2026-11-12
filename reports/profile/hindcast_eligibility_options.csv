@@ -1,0 +1,11 @@
+min_usable_months_before_holdout,usable_months_definition,fit_universe_wells,eligible_wells,eligible_with_full_holdout_12_producing,eligible_with_shutin_in_holdout,eligible_with_zero_holdout_production
+12,usable_no_shutin_rule,1590,1136,878,258,44
+12,usable_with_shutin_rule_A12,1590,1066,853,213,32
+18,usable_no_shutin_rule,1590,973,742,231,39
+18,usable_with_shutin_rule_A12,1590,906,717,189,28
+24,usable_no_shutin_rule,1590,828,629,199,27
+24,usable_with_shutin_rule_A12,1590,769,604,165,21
+30,usable_no_shutin_rule,1590,712,538,174,19
+30,usable_with_shutin_rule_A12,1590,656,515,141,14
+36,usable_no_shutin_rule,1590,595,438,157,17
+36,usable_with_shutin_rule_A12,1590,541,415,126,12

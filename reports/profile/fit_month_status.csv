@@ -1,0 +1,7 @@
+month_status,rows,wells,share_of_rows
+fit-usable,65773,1471,0.8011
+not producing (tef = 0 or no oil),5058,599,0.0616
+tef below minimum fraction,4916,1187,0.0599
+before fit start (ramp-up),3458,1413,0.0421
+outside usable history,2890,1471,0.0352
+tef above days in month,6,6,0.0001

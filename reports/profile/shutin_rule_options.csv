@@ -1,0 +1,4 @@
+long_shutin_min_months,fit_universe_wells,wells_with_long_shutin,share_of_fit_universe,with_more_than_one,A_cut_before_first_long_shutin_kept,A_lost_fewer_than_min_before,B_fit_after_last_long_shutin_kept,B_lost_fewer_than_min_after,C_exclude_well_lost
+6,1590,161,0.1013,28,147,14,105,56,161
+12,1590,71,0.0447,6,67,4,32,39,71
+24,1590,26,0.0164,0,23,3,9,17,26

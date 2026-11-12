@@ -1,0 +1,9 @@
+step_number,step_name,wells_in,wells_excluded,wells_out,rows_out_all,rows_out_usable,exclusion_reasons
+0,all production idpozo,5164,0,5164,431322,395111,
+1,Vaca Muerta,5164,1711,3453,223327,209753,not Vaca Muerta: 1711
+2,SHALE,3453,5,3448,222951,209381,not SHALE: 3; sub_tipo_recurso NULL: 2
+3,first producing month from 2013,3448,332,3116,192310,181016,never produced oil (tef > 0): 259; first producing month before 2013: 73
+4,valid lateral (5.1),3116,662,2454,118539,112363,lateral = 0: 433; no Adjunto IV record: 218; lateral below minimum: 11
+5,oil window (5.2),2454,690,1764,86836,83458,gas window (GOR above threshold): 447; GOR undetermined (fewer than 6 producing months in usable history): 243
+6,usable months for a fit (5.3) = fit universe,1764,293,1471,82886,79996,"fewer than 12 usable months (and fewer than 12 producing): 177; fewer than 12 usable months, though 12+ producing months: 116"
+7,hindcast eligibility (5.9) = hindcast set,1471,660,811,62023,61212,fewer than 24 usable months before the holdout: 633; long shut-in in usable history (5.3): 23; re-frac (5.1): 4

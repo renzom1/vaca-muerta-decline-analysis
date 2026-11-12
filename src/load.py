@@ -1,4 +1,8 @@
-"""Stage 2 (load): build data/processed/vaca_muerta.duckdb from a manifest snapshot.
+"""Build data/processed/vaca_muerta.duckdb from a manifest snapshot.
+
+Stage 2 (load) and the database objects of stage 3 (profile): SQL is the
+pipeline, and this script builds every table and view in sql/. The stage 3
+script src/profile_data.py only reads the database.
 
 Run from the repository root:
 
@@ -11,10 +15,21 @@ Steps:
 2. stream each CSV once with Python's csv module to get the header, the row
    count and, for production, exact Decimal sums of prod_pet / prod_gas /
    prod_agua (independent of DuckDB's parser);
-3. build the database in a temporary file by running sql/*.sql in name order
-   (raw tables, typed views, diagnostics);
-4. check control totals and fail loudly on any mismatch;
-5. only then replace vaca_muerta.duckdb and write reports/stage2_load_diagnostics.csv.
+3. in a temporary database file:
+   a. load config/analysis_params.csv into the table analysis_params, the
+      single home of every rule threshold (docs/decisions.md);
+   b. run sql/NN_*.sql in name order: raw tables (00-01), typed views and
+      stage 2 diagnostics (02-08), stage 3 evidence views (09-12), and the
+      stage 3 rule tables and views: usable history, fit-usable months,
+      well universe and exclusion funnel (13-16);
+4. check control totals and fail loudly on any mismatch: raw rows against
+   the manifest, typed views against raw tables, no fan-out in joins, volume
+   sums against the Decimal sums, and the grain and reconciliation of the
+   stage 3 objects (one row per idpozo, funnel steps reconcile with stage 2);
+5. write the diagnostics to a temporary CSV from the temporary database;
+6. only after all of that, publish: replace vaca_muerta.duckdb, then
+   reports/stage2_load_diagnostics.csv. On any failure both temporary files
+   are removed and the previous database and CSV are left untouched.
 
 Nothing in data/raw/ is ever modified. The DuckDB file is derived and is
 rebuilt from scratch on every run, so the run is idempotent.
@@ -29,7 +44,7 @@ import math
 import os
 import sys
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -163,15 +178,18 @@ def create_snapshot_log(con: duckdb.DuckDBPyConnection, snapshots: dict[str, Sna
             source VARCHAR, file_name VARCHAR, sha256 VARCHAR, size_bytes BIGINT,
             source_last_modified VARCHAR, downloaded_at VARCHAR, snapshot_date DATE,
             manifest_row_count BIGINT, loaded_row_count BIGINT,
-            loaded_at TIMESTAMPTZ, duckdb_version VARCHAR)""")
-    loaded_at = datetime.now().astimezone()
+            loaded_at_utc TIMESTAMP, duckdb_version VARCHAR)""")
+    # Plain TIMESTAMP in UTC, not TIMESTAMPTZ: DuckDB's Python client needs the
+    # pytz package (not in requirements.txt) to fetch TIMESTAMPTZ values, so a
+    # TIMESTAMPTZ column could not be read from Python. UTC loses nothing.
+    loaded_at_utc = datetime.now(timezone.utc).replace(tzinfo=None)
     for s in snapshots.values():
         m = s.manifest
         con.execute(
             "INSERT INTO snapshot_log VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [s.source, m["file_name"], m["sha256"], int(m["size_bytes"]), m["source_last_modified"],
              m["downloaded_at"], s.snapshot_date, int(m["row_count"]),
-             scalar(con, f"SELECT count(*) FROM {RAW_TABLES[s.source]}"), loaded_at, duckdb.__version__])
+             scalar(con, f"SELECT count(*) FROM {RAW_TABLES[s.source]}"), loaded_at_utc, duckdb.__version__])
 
 
 def create_params_table(con: duckdb.DuckDBPyConnection) -> int:
@@ -263,6 +281,80 @@ def check_typed_and_join(con: duckdb.DuckDBPyConnection, snapshots: dict[str, Sn
               f"sum({c}) DuckDB {duck!r} != Decimal {exact} (rel. diff {float(rel):.3e})")
 
 
+def check_universe(con: duckdb.DuckDBPyConnection) -> None:
+    """Stage 3 funnel: one row per idpozo, steps reconcile, totals match stage 2."""
+    n_wells = scalar(con, "SELECT count(DISTINCT idpozo) FROM production")
+    n_rows = scalar(con, "SELECT count(*) FROM production")
+    n_u, n_u_distinct = con.execute("SELECT count(*), count(DISTINCT idpozo) FROM well_universe").fetchone()
+    check(n_u == n_u_distinct == n_wells, f"well_universe: {n_u:,} rows, one per production idpozo",
+          f"well_universe: {n_u:,} rows, {n_u_distinct:,} distinct, {n_wells:,} idpozo in production")
+
+    # 5.3 views: same grain as their sources.
+    n_hist = scalar(con, "SELECT count(DISTINCT idpozo) FROM well_history")
+    n_hist_rows = scalar(con, "SELECT count(*) FROM well_history")
+    check(n_hist == n_hist_rows == n_wells, f"well_history: {n_hist_rows:,} rows, one per production idpozo",
+          f"well_history: {n_hist_rows:,} rows, {n_hist:,} distinct, {n_wells:,} idpozo")
+    n_fit_rows = scalar(con, "SELECT count(*) FROM well_month_fit")
+    check(n_fit_rows == n_rows, f"well_month_fit: {n_fit_rows:,} rows = production",
+          f"well_month_fit: {n_fit_rows:,} rows != production {n_rows:,}")
+    bad_fit = scalar(con, """SELECT count(*) FROM well_month_fit
+                             WHERE is_fit_usable IS DISTINCT FROM (fit_exclusion_reason IS NULL)
+                                OR (is_fit_usable AND (NOT is_producing OR NOT in_usable_history))""")
+    check(bad_fit == 0, "well_month_fit: every month is usable xor has an exclusion reason; usable months "
+                        "are producing and within usable history",
+          f"well_month_fit: {bad_fit} rows with inconsistent is_fit_usable / reason")
+
+    bad = scalar(con, """SELECT count(*) FROM well_universe
+                         WHERE in_hindcast IS DISTINCT FROM (exclusion_step IS NULL)
+                            OR in_fit_universe IS DISTINCT FROM (exclusion_step IS NULL OR exclusion_step = 7)
+                            OR (exclusion_step IS NOT NULL AND exclusion_reason IS NULL)
+                            OR n_fit_usable_months > n_producing_months_usable""")
+    check(bad == 0, "well_universe: steps, reasons, fit/hindcast flags consistent; usable <= producing months",
+          f"well_universe: {bad} wells with inconsistent exclusion_step / reason / flags / month counts")
+
+    f = con.execute("SELECT step_number, wells_in, wells_excluded, wells_out, rows_out_all "
+                    "FROM universe_funnel ORDER BY step_number").fetchall()
+    check(f[0][1] == f[0][3] == n_wells and f[0][2] == 0 and f[0][4] == n_rows,
+          f"funnel step 0: {n_wells:,} idpozo and {n_rows:,} rows = stage 2 totals",
+          f"funnel step 0 {f[0]} != {n_wells:,} idpozo / {n_rows:,} rows")
+    for prev, cur in zip(f, f[1:]):
+        if not (cur[1] == prev[3] and cur[3] == cur[1] - cur[2]):
+            raise CheckFailed(f"funnel does not reconcile at step {cur[0]}: {prev} -> {cur}")
+    total_excluded = sum(r[2] for r in f)
+    n_hindcast = scalar(con, "SELECT count(*) FROM well_universe WHERE in_hindcast")
+    n_fit = scalar(con, "SELECT count(*) FROM well_universe WHERE in_fit_universe")
+    step6 = next(r for r in f if r[0] == 6)
+    check(f[-1][3] == n_hindcast and total_excluded + n_hindcast == n_wells and step6[3] == n_fit,
+          f"funnel reconciles: {total_excluded:,} excluded + {n_hindcast:,} hindcast = {n_wells:,} idpozo; "
+          f"step 6 out = fit universe ({n_fit:,})",
+          f"funnel: final {f[-1][3]:,}, hindcast {n_hindcast:,}, step 6 {step6[3]:,}, fit {n_fit:,}, "
+          f"excluded {total_excluded:,}, total {n_wells:,}")
+
+    fit_rows = scalar(con, """SELECT count(*) FROM production
+                              WHERE idpozo IN (SELECT idpozo FROM well_universe WHERE in_fit_universe)""")
+    check(fit_rows == step6[4], f"fit universe rows: {fit_rows:,} = production rows of its wells",
+          f"fit universe rows: funnel {step6[4]:,} != production {fit_rows:,}")
+
+    n_cand = scalar(con, "SELECT count(*) FROM ev_candidate_wells")
+    check(f[3][3] == n_cand, f"funnel step 3 ({f[3][3]:,}) = stage 3 evidence candidate wells",
+          f"funnel step 3 {f[3][3]:,} != candidate wells {n_cand:,}")
+
+    n_vm = scalar(con, "SELECT count(*) FROM well_universe WHERE pass_formation")
+    n_overlap = scalar(con, "SELECT sum(wells) FROM universe_exclusion_overlap")
+    check(n_overlap == n_vm, f"universe_exclusion_overlap covers all {n_vm:,} Vaca Muerta idpozo",
+          f"universe_exclusion_overlap sums {n_overlap:,} != {n_vm:,} Vaca Muerta idpozo")
+
+
+def print_funnel(con: duckdb.DuckDBPyConnection) -> None:
+    rows = con.execute("SELECT step_number, step_name, wells_in, wells_excluded, wells_out, rows_out_all, "
+                       "rows_out_usable, exclusion_reasons FROM universe_funnel ORDER BY step_number").fetchall()
+    print(f"  {'step':40s} {'in':>6s} {'excl.':>6s} {'out':>6s} {'rows out':>9s} {'usable':>8s}")
+    for k, name, w_in, w_ex, w_out, r_all, r_use, reasons in rows:
+        print(f"  {k} {name:38s} {w_in:>6,} {w_ex:>6,} {w_out:>6,} {r_all:>9,} {r_use:>8,}")
+        if reasons:
+            print(f"      excluded: {reasons}")
+
+
 def print_cast_failures(con: duckdb.DuckDBPyConnection) -> None:
     rows = con.execute("SELECT table_name, column_name, data_type, n_raw_non_null, n_cast_failures "
                        "FROM cast_failures ORDER BY table_name, column_name").fetchall()
@@ -344,6 +436,10 @@ def build(snapshot: str | None) -> None:
 
         print("\nControl totals:")
         check_typed_and_join(con, snapshots)
+
+        print("\nWell universe (stage 3 funnel; first failing step counts):")
+        check_universe(con)
+        print_funnel(con)
 
         print("\nCast failures (non-NULL raw value that became NULL):")
         print_cast_failures(con)

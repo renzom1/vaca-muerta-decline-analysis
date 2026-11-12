@@ -219,7 +219,8 @@ SELECT
       WHERE p.idpozo = w.idpozo AND p.sub_tipo_recurso IS NULL) AS last_null_month
 FROM well_summary AS w
 WHERE w.formacion_norm = param_text('1', 'formation_norm')
-  AND w.n_rows_sub_tipo_null > 0;
+  AND w.n_rows_sub_tipo_null > 0
+ORDER BY w.idpozo;
 
 -- Left-censoring: Vaca Muerta wells whose first row is the file's first month.
 CREATE OR REPLACE VIEW ev_left_censoring AS
