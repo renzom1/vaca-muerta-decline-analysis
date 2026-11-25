@@ -15,15 +15,20 @@
 -- >= min_tef_fraction_fit, tef not above the days in the month), so a noisy
 -- low-tef month cannot set the start of the fit.
 --
--- Materialized as a table: every later view (fit months, universe, funnel)
--- depends on it, and stage 4 reads it.
+-- Written as a TABLE MACRO with the long shut-in threshold as its argument, so
+-- the committed sensitivity (long_shutin_sensitivity_months, 5.3; run in
+-- stage 4) applies exactly the same rules with a different threshold, instead
+-- of a copy of the logic. The main table uses the approved threshold.
+--
+-- well_history is materialized as a table: every later view (fit months,
+-- universe, funnel) depends on it, and stage 4 reads it.
 
-CREATE OR REPLACE TABLE well_history AS
+CREATE OR REPLACE MACRO well_history_for(long_shutin_months_arg) AS TABLE
 WITH
 params AS (
     SELECT
         CAST(param_text('5.5', 'last_complete_month') AS DATE)          AS t_month,
-        CAST(param_num('5.3', 'long_shutin_months') AS INTEGER)          AS long_shutin_months,
+        CAST(long_shutin_months_arg AS INTEGER)                           AS long_shutin_months,
         CAST(param_num('5.3', 'peak_search_producing_months') AS INTEGER) AS peak_search_months,
         param_num('5.3', 'min_tef_fraction_fit')                         AS min_tef_fraction
 ),
@@ -99,3 +104,6 @@ SELECT
     p.peak_oil_rate_m3_per_day
 FROM ends AS e
 LEFT JOIN peak AS p USING (idpozo);
+
+CREATE OR REPLACE TABLE well_history AS
+SELECT * FROM well_history_for(param_num('5.3', 'long_shutin_months'));

@@ -1,0 +1,4 @@
+group,wells,in_hindcast_set,flag_b0_no_terminal_decline,flag_b_at_upper,flag_b_at_lower,flag_di_at_bound,flag_start_dependent
+accepted,1095,638,57,116,57,3,2
+rejected,376,173,59,26,59,7,1
+all,1471,811,116,142,116,10,3

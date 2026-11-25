@@ -64,9 +64,31 @@ Question, scope, pipeline and deliverables agreed with the author ([decisions 1�
 - 15 areas reach 20 wells and get their own type curve (1,334 wells); 23 areas with 137 wells are pooled as "Other".
 - **Committed sensitivities** for later stages: GOR 356 and 900 (stages 5–6), long shut-in 12 months (stage 4), hindcast minimum 18 usable months (stage 6, 949 wells).
 
-## Stage 4: fit (not started)
+## Stage 4: fit (done 2026-11-25)
 
-Present a plan first. It must:
-- decide `b` bounds, `Dmin`, the EUR horizon and the economic limit with sample fits;
-- fit on `well_month_fit` (`is_fit_usable`, `t_eff_months`);
-- repeat the fits with a long shut-in threshold of 12 months.
+- **Records:** plan with the criteria written before any fit, [`plans/stage-4-plan.md`](plans/stage-4-plan.md); gate 2 evidence, [`plans/stage-4-gate2-proposals.md`](plans/stage-4-gate2-proposals.md); decisions 5.10–5.14 in [`decisions.md`](decisions.md).
+- **Code:**
+  - `src/arps.py` (model);
+  - `src/decline_fit.py` (`fit_well`, reusable by stage 6 with a cut-off);
+  - `src/fit_rules.py` (approved rules, read from `analysis_params`);
+  - `src/fit.py` (full fit and sensitivity);
+  - `src/fit_evidence.py` (gate 2 evidence);
+  - tests in `tests/` (27, on synthetic data).
+- **SQL refactor:** `sql/13` and `sql/14` became table macros (`well_history_for(threshold)`, `well_month_fit_for(history_table)`), so the long shut-in sensitivity reuses the same rules. All 45 stage 3 evidence CSVs stayed byte-identical.
+- **Gate 2 evidence:** all 1,471 wells, every candidate definition, fit behaviour only (`reports/fit/gate2_*.csv`). Two full runs gave byte-identical CSVs.
+- **Outputs:**
+  - tables `well_fit` (one row per fit-universe well, with snapshot date and `model_version`), `fit_funnel`, `well_fit_shutin12`;
+  - [`reports/fit/`](../reports/fit/) CSVs and `reports/figures/stage4_*.png`;
+  - `fit_rejection_by_area_reason.csv` (added after review): rejections by reason per area, and accepted vs rejected wells in the highest-rejection areas.
+- **Checks, all passed:**
+  - 1,471 wells = fit universe;
+  - 65,773 input months = `is_fit_usable` months, with no point outside usable history;
+  - accepted + rejected = 1,471;
+  - `b` fixed exactly for wells with at most 23 usable months;
+  - the table read back matches the snapshot and `model_version`;
+  - a re-run gave identical CSVs.
+- **Key numbers:**
+  - **1,095 accepted, 376 rejected** (25.6%): poor fit 201, unstable forecast 144, systematic misfit 28, non-physical `qi` 3; every fit converged;
+  - 387 wells fitted with fixed `b`;
+  - 116 fits flagged "`b` = 0 with no terminal decline" (57 of them accepted);
+  - **12-month long shut-in sensitivity:** 42 wells change, 1 would leave the fit universe, 14 change acceptance; accepted total 1,095 → 1,096.

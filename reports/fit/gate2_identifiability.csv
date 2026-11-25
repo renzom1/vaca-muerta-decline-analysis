@@ -1,0 +1,5 @@
+history_bin,wells,profile_width_median,share_width_over_half_range,share_touching_lower,share_touching_upper,se_b_median,corr_b_ln_di_median
+12-23,387,1.3,0.6331,0.5504,0.6408,0.7588,0.9145
+24-47,508,0.85,0.4134,0.4134,0.4941,0.3496,0.8811
+48-95,504,0.65,0.2063,0.2639,0.3214,0.238,0.8845
+96+,72,0.475,0.0972,0.2778,0.4861,0.2705,0.8428

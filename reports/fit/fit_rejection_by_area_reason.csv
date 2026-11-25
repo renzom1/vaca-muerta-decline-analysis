@@ -1,0 +1,24 @@
+section,area,group,wells,rejected,rejected_share,poor_fit,unstable_forecast,systematic_misfit,non_physical_qi,not_converged,selected_because,start_year_median,usable_months_median,lateral_m_median,peak_rate_m3_per_day_median
+rejections by reason,aguada del chañar,all,43,27,0.6279,20,6,1,0,0,,,,,
+rejections by reason,bajada del palo este,all,22,1,0.0455,0,1,0,0,0,,,,,
+rejections by reason,bajada del palo oeste,all,131,9,0.0687,4,4,1,0,0,,,,,
+rejections by reason,bandurria centro,all,23,2,0.087,2,0,0,0,0,,,,,
+rejections by reason,bandurria sur,all,159,73,0.4591,39,29,5,0,0,,,,,
+rejections by reason,coiron amargo sur este,all,24,5,0.2083,2,3,0,0,0,,,,,
+rejections by reason,coiron amargo sur oeste,all,39,1,0.0256,0,1,0,0,0,,,,,
+rejections by reason,cruz de lorena,all,61,5,0.082,0,4,0,1,0,,,,,
+rejections by reason,el trapial este,all,24,11,0.4583,8,3,0,0,0,,,,,
+rejections by reason,la amarga chica,all,261,107,0.41,72,31,4,0,0,,,,,
+rejections by reason,la angostura sur i,all,23,5,0.2174,4,0,1,0,0,,,,,
+rejections by reason,lindero atravesado,all,58,4,0.069,4,0,0,0,0,,,,,
+rejections by reason,loma campana,all,388,100,0.2577,39,51,9,1,0,,,,,
+rejections by reason,mata mora norte,all,37,2,0.0541,0,1,1,0,0,,,,,
+rejections by reason,sierras blancas,all,41,3,0.0732,1,1,0,1,0,,,,,
+accepted vs rejected (highest rejected shares),aguada del chañar,accepted,16,,,,,,,,top 3 by rejected share,2024.5,16,2950,157.6
+accepted vs rejected (highest rejected shares),aguada del chañar,rejected,27,,,,,,,,top 3 by rejected share,2024,24,2620,196.9
+accepted vs rejected (highest rejected shares),bandurria sur,accepted,86,,,,,,,,top 3 by rejected share,2023,33,2603,199.2
+accepted vs rejected (highest rejected shares),bandurria sur,rejected,73,,,,,,,,top 3 by rejected share,2023,30,2728,193.6
+accepted vs rejected (highest rejected shares),el trapial este,accepted,13,,,,,,,,top 3 by rejected share,2024,15,3044.3,199.4
+accepted vs rejected (highest rejected shares),el trapial este,rejected,11,,,,,,,,top 3 by rejected share,2023,27,2459.2,123.9
+accepted vs rejected (highest rejected shares),la amarga chica,accepted,154,,,,,,,,named by the author,2022,48.5,2392,161.2
+accepted vs rejected (highest rejected shares),la amarga chica,rejected,107,,,,,,,,named by the author,2023,31,2487.2,178.7

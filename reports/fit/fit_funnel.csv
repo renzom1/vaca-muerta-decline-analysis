@@ -1,0 +1,4 @@
+step_number,step_name,wells_in,wells_excluded,wells_out,exclusion_reasons
+0,fit universe (stage 3),1471,0,1471,
+1,fit converged,1471,0,1471,
+2,fit accepted (5.14),1471,376,1095,poor fit: 201; unstable forecast: 144; systematic misfit: 28; non-physical qi: 3

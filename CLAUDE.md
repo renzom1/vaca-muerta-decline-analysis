@@ -18,13 +18,19 @@ Scope decisions are in [decision 1](docs/decisions.md#1-analytical-question-and-
 
 Update this section at the end of every task, so the next session starts from here. Detail per stage (what was built, checks, numbers) is in [`docs/status.md`](docs/status.md).
 
-- **Stages 1–3 are done** (ingest, load, profile) on the **2026-10-31 snapshot**. Decisions 5.1–5.9 are recorded and every threshold is in [`config/analysis_params.csv`](config/analysis_params.csv). Results of stage 3: [`reports/findings.md`](reports/findings.md).
-- **Well universe** (table `well_universe`, funnel in `universe_funnel`): **1,471 wells to fit**, **811** of them in the hindcast set.
-- **Committed sensitivities** (decided, not yet run): GOR threshold 356 and 900 (stages 5–6), long shut-in of 12 months (stage 4), hindcast minimum of 18 usable months (stage 6).
-- **Next: stage 4 (fit).** Present a plan first. It must:
-  - decide `b` bounds, `Dmin`, the EUR horizon and the economic limit with sample fits;
-  - fit on `well_month_fit` (`is_fit_usable`, `t_eff_months`);
-  - repeat the fits with a long shut-in threshold of 12 months.
+- **Stages 1–4 are done** (ingest, load, profile, fit) on the **2026-10-31 snapshot**. Decisions 5.1–5.14 are recorded and every threshold is in [`config/analysis_params.csv`](config/analysis_params.csv). Results: [`reports/findings.md`](reports/findings.md).
+- **Well universe** (table `well_universe`): **1,471 wells to fit**, **811** of them in the hindcast set.
+- **Fits** (table `well_fit`, written by `src/fit.py`; re-run after every `load.py`):
+  - **1,095 accepted, 376 rejected** (25.6%); rejected wells are kept with their reason;
+  - rejection is uneven by area and by start year (`reports/fit/fit_rejection_by_*.csv`);
+  - wells with 12–23 usable months have `b` fixed at 1.06 (5.11b).
+- **Committed sensitivities, not yet run:**
+  - stage 5: `b` ≤ 1.5; `Dmin` 5% and 10%; a 20-year horizon; economic limits of 0.5 and 2 m³/d; GOR thresholds of 356 and 900;
+  - stage 5: propagate the uncertainty of the fixed `b`;
+  - stage 6: a hindcast minimum of 18 usable months; GOR thresholds of 356 and 900.
+  - Stages 5–6 also report results with and without rejected wells and wells flagged "`b` = 0 with no terminal decline".
+  - The 12-month long shut-in sensitivity (stage 4) is done.
+- **Next: stage 5 (type curves).** Present a plan first. It reads `well_fit` through `fit.read_well_fit()`, which checks the snapshot date and `model_version`.
 
 ## Pipeline
 
@@ -71,6 +77,19 @@ py -3.13 -m venv .venv
 .venv\Scripts\python src\profile_data.py
 ```
 
+```powershell
+# Stage 4: fit (after load.py; re-run after EVERY load.py, which rebuilds the database and drops
+# the fit tables). Fits the approved model (decisions 5.10-5.14) to every fit-universe well, writes
+# tables well_fit, fit_funnel, well_fit_shutin12 and reports/fit/*.csv, figures stage4_fit_*.png.
+.venv\Scripts\python src\fit.py
+
+# Stage 4 gate 2 evidence (already run; re-run only to reproduce reports/fit/gate2_*.csv, ~15 min).
+.venv\Scripts\python src\fit_evidence.py
+
+# Unit tests (model, fitting, approved rules) on synthetic data.
+.venv\Scripts\python -m unittest discover -s tests -v
+```
+
 The script is named `profile_data.py`, not `profile.py`: a `profile.py` in `src/` would shadow Python's standard-library `profile` module when run from that folder.
 
 `requirements.txt` pins the full decision-2 stack (direct and transitive dependencies) as frozen on 2026-10-31.
@@ -113,7 +132,9 @@ The rules, with their evidence and justification, are in [decision 5 of `docs/de
 | Minimum history | 5.3, 5.9 | Counted in **usable** months, not producing months. Wells below it are counted and reported, never silently dropped. |
 | Groups, operators | 5.6 | Type curves by `areapermisoconcesion_norm`; small areas pooled as "Other" and listed. Report each P10/P90 with its bootstrap interval; P90 is the less certain end. |
 | Hindcast | 5.9 | Holdout `T − 11 … T`, fit on history up to `T − 12`; set in `well_universe.in_hindcast`. Report signed error and bias, by history length and by group, with and without wells shut in during the holdout. |
-| Model | stage 4 | Modified hyperbolic Arps: bounded `b`, switch to exponential at `Dmin`. Never report EUR from a pure hyperbolic with `b > 1` (it diverges). Bounds, `Dmin`, EUR horizon and economic limit are decided in stage 4 and recorded in decision 5 first. |
+| Model, fitting | 5.10, 5.11, 5.11b | Modified hyperbolic Arps (`src/arps.py`), robust log-rate fit (`src/decline_fit.py`), rules from the parameter table (`src/fit_rules.py`). Never report EUR from a pure hyperbolic with `b > 1`. Short histories have `b` fixed, so their `b` uncertainty must be propagated or reported. |
+| `Dmin`, horizon, economic limit | 5.12, 5.13 | Horizon counted from the first producing month on effective time (a volume convention, not a date). Report the committed sensitivities alongside. |
+| Fit quality, rejection | 5.14 | Rejected wells are a selection (short histories, regime breaks, some areas): report the rejected share by area and start year, and results with and without them. |
 | Normalization | 1 | EUR per 1,000 m of lateral. This assumes EUR scales linearly with lateral length; state it wherever normalized figures appear. |
 | Percentiles | 1 | Petroleum convention: **P10 is the high case, P90 the low case** (P10 ≥ P50 ≥ P90). Label every chart and table explicitly. |
 
@@ -156,6 +177,13 @@ Traps that still apply. Resolved questions live in the decision that settled the
 - **Operator names include renames of the same company** (e.g. Vista Energy / Vista Oil & Gas). Never treat two legal names as two operators without checking.
 - Early-life choke management, shut-ins and gas-takeaway limits distort decline shape; `tef` corrects shut-ins only partially. Inspect fits by eye for a sample of wells before trusting aggregates.
 - The unconventional production file is updated less often than the yearly all-wells files. Check `source_last_modified` and the last `(anio, mes)` before treating the latest months as complete.
+
+**Fitting**
+- **`b` and `di` trade off** (within-well correlation 0.84–0.91): from 12–23 months of data `b` cannot be determined, which is why 5.11b fixes it. Never read a short well's fitted `b` as information.
+- **`b` = 0 fits never reach `Dmin`**: the curve declines at `di` forever. They come from regime breaks late in the fit window and are flagged (`flag_b0_no_terminal_decline`), not rejected.
+- **About 20% of free-`b` fits sit at `b` = 2**: the cap binds often, and the `b` ≤ 1.5 sensitivity (stage 5) shows how much it matters.
+- **`np.where` evaluates both branches**: in vectorized model code, guard the branch not taken (e.g. clamp exponents), or it overflows and produces warnings that hide real ones.
+- **`load.py` drops the fit tables** (`well_fit`, `fit_funnel`, `well_fit_shutin12`) when it rebuilds the database: re-run `src/fit.py`. `fit.read_well_fit()` refuses a table whose snapshot or `model_version` does not match.
 
 **Interpretation**
 - Young wells have short histories and very uncertain forecasts; type curves dominated by young wells inherit that uncertainty. Report the history-length distribution of each group. The hindcast set has no wells from 2024–2025, so its accuracy cannot be assumed for them.

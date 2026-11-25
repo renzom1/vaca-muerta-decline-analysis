@@ -1,0 +1,41 @@
+candidate,count_type,reason,wells
+free_b1_linear,first failing reason,accepted,1021
+free_b1_linear,first failing reason,non-physical qi,25
+free_b1_linear,first failing reason,poor fit (log-RMSE > ln 2),166
+free_b1_linear,first failing reason,systematic misfit (|last-third resid| > ln 1.5),9
+free_b1_linear,first failing reason,unstable forecast (drop-3 change > 25%),250
+free_b1_soft_l1,first failing reason,accepted,1021
+free_b1_soft_l1,first failing reason,non-physical qi,11
+free_b1_soft_l1,first failing reason,poor fit (log-RMSE > ln 2),196
+free_b1_soft_l1,first failing reason,systematic misfit (|last-third resid| > ln 1.5),23
+free_b1_soft_l1,first failing reason,unstable forecast (drop-3 change > 25%),220
+free_b1.5_linear,first failing reason,accepted,1013
+free_b1.5_linear,first failing reason,non-physical qi,20
+free_b1.5_linear,first failing reason,poor fit (log-RMSE > ln 2),164
+free_b1.5_linear,first failing reason,systematic misfit (|last-third resid| > ln 1.5),11
+free_b1.5_linear,first failing reason,unstable forecast (drop-3 change > 25%),263
+free_b1.5_soft_l1,first failing reason,accepted,1004
+free_b1.5_soft_l1,first failing reason,non-physical qi,6
+free_b1.5_soft_l1,first failing reason,poor fit (log-RMSE > ln 2),196
+free_b1.5_soft_l1,first failing reason,systematic misfit (|last-third resid| > ln 1.5),24
+free_b1.5_soft_l1,first failing reason,unstable forecast (drop-3 change > 25%),241
+free_b2_linear,first failing reason,accepted,1001
+free_b2_linear,first failing reason,non-physical qi,15
+free_b2_linear,first failing reason,poor fit (log-RMSE > ln 2),169
+free_b2_linear,first failing reason,systematic misfit (|last-third resid| > ln 1.5),8
+free_b2_linear,first failing reason,unstable forecast (drop-3 change > 25%),278
+free_b2_soft_l1,first failing reason,accepted,1001
+free_b2_soft_l1,first failing reason,non-physical qi,2
+free_b2_soft_l1,first failing reason,poor fit (log-RMSE > ln 2),194
+free_b2_soft_l1,first failing reason,systematic misfit (|last-third resid| > ln 1.5),23
+free_b2_soft_l1,first failing reason,unstable forecast (drop-3 change > 25%),251
+optB_fixed,first failing reason,accepted,1190
+optB_fixed,first failing reason,non-physical qi,22
+optB_fixed,first failing reason,poor fit (log-RMSE > ln 2),180
+optB_fixed,first failing reason,systematic misfit (|last-third resid| > ln 1.5),32
+optB_fixed,first failing reason,unstable forecast (drop-3 change > 25%),47
+optC_penalized,first failing reason,accepted,1083
+optC_penalized,first failing reason,non-physical qi,17
+optC_penalized,first failing reason,poor fit (log-RMSE > ln 2),169
+optC_penalized,first failing reason,systematic misfit (|last-third resid| > ln 1.5),13
+optC_penalized,first failing reason,unstable forecast (drop-3 change > 25%),189

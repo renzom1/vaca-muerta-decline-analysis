@@ -19,3 +19,30 @@ decision,name,value,unit,status,description
 5.6,min_wells_per_area,20,wells,approved 2026-11-04 (provisional until stage 5),Areas with fewer universe wells are pooled as Other
 5.9,hindcast_min_usable_months_before_holdout,24,months,approved 2026-11-04,Hindcast eligibility: fit-usable months (5.3) before T-11
 5.9,hindcast_sensitivity_min_usable_months_before_holdout,18,months,committed sensitivity (2026-11-05),Stage 6 also runs the hindcast with this minimum and reports the 18-24 month stratum separately
+5.10,loss,soft_l1,,approved 2026-11-25,Robust loss of scipy least_squares on ln-rate residuals
+5.10,loss_f_scale,0.3,ln rate,approved 2026-11-25,Scale of the soft_l1 loss in ln-rate units
+5.10,b_start_values,0.3 0.8 1.3 1.8,,approved 2026-11-25,Starting values of b (space-separated); lowest cost kept
+5.10,di_min_per_year,0.01,1/year nominal,approved 2026-11-25,Lower bound of di
+5.10,di_max_per_year,50,1/year nominal,approved 2026-11-25,Upper bound of di
+5.10,qi_bound_factor,10,ratio,approved 2026-11-25,qi bounded within this factor of the observed maximum rate
+5.11,b_lower,0,,approved 2026-11-25,Lower bound of b
+5.11,b_upper,2.0,,approved 2026-11-25,Upper bound of b
+5.11,b_upper_sensitivity,1.5,,committed sensitivity (stage 5),Stage 5 repeats with this upper bound of b
+5.11b,short_history_max_usable_months,23,months,approved 2026-11-25,Wells with at most this many fit-usable months get b fixed (stage 6: counted on the truncated history)
+5.11b,b_fixed_short_history,1.06,,approved 2026-11-25,Fixed b for short histories: median b of the 252 well-identified fits
+5.11b,b_fixed_spread,0.39,,approved 2026-11-25 (for stage 5 propagation),Spread (1.4826 x MAD) of b in the well-identified fits
+5.12,d_min_nominal_per_year,0.08,1/year nominal,approved 2026-11-25,Terminal decline Dmin (7.7% effective)
+5.12,d_min_sensitivity_low,0.05,1/year nominal,committed sensitivity (stage 5),Stage 5 repeats with this Dmin
+5.12,d_min_sensitivity_high,0.10,1/year nominal,committed sensitivity (stage 5),Stage 5 repeats with this Dmin
+5.13,eur_horizon_years,30,effective years,approved 2026-11-25,EUR horizon counted from the first producing month
+5.13,eur_horizon_sensitivity_years,20,effective years,committed sensitivity (stage 5),Stage 5 repeats with this horizon
+5.13,econ_limit_m3_per_day,1.0,m3 per effective day,approved 2026-11-25,Forecast stops at this rate (or at the horizon if earlier)
+5.13,econ_limit_sensitivity_low,0.5,m3 per effective day,committed sensitivity (stage 5),Stage 5 repeats with this economic limit
+5.13,econ_limit_sensitivity_high,2.0,m3 per effective day,committed sensitivity (stage 5),Stage 5 repeats with this economic limit
+5.14,reject_qi_ratio_min,0.333333,ratio,approved 2026-11-25,Reject if qi / observed peak rate is below this
+5.14,reject_qi_ratio_max,3,ratio,approved 2026-11-25,Reject if qi / observed peak rate is above this
+5.14,reject_log_rmse,0.693147,ln rate,approved 2026-11-25,Reject if RMSE of ln-rate residuals exceeds this (ln 2)
+5.14,reject_last_third_resid,0.405465,ln rate,approved 2026-11-25,Reject if |mean residual over the last third of the window| exceeds this (ln 1.5)
+5.14,reject_drop3_change,0.25,fraction,approved 2026-11-25,Reject if refitting without the last N usable months changes the forecast volume by more than this
+5.14,stability_drop_months,3,months,approved 2026-11-25,N: usable months dropped for the stability refit
+5.14,stability_forecast_years,5,effective years,approved 2026-11-25,Forecast window (from the end of the fit window) compared in the stability test

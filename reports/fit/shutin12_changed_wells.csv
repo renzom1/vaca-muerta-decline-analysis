@@ -1,0 +1,43 @@
+idpozo,usable_months_main,usable_months_shutin12,would_leave_fit_universe,b_mode_main,b_mode_shutin12,b_main,b_shutin12,di_main,di_shutin12,qi_main,qi_shutin12,accepted_main,accepted_shutin12,reason_main,reason_shutin12
+146887,96,35,False,free,free,0.70703,0.637232,6.54332,5.06676,64.9034,58.2915,True,False,,unstable forecast
+152994,106,102,False,free,free,6.36446e-08,2.2429e-08,0.395891,0.365188,21.2251,19.7161,False,False,poor fit,poor fit
+154212,89,84,False,free,free,1.02757,1.29753,2.26661,4.00358,89.3086,106.395,True,True,,
+154777,96,45,False,free,free,2,1.80788,4.68398,3.83873,59.1811,58.2913,True,True,,
+154929,98,74,False,free,free,0.852681,0.920135,1.47945,1.59952,70.0537,71.2754,False,True,systematic misfit,
+154931,86,79,False,free,free,2,2,10.6962,10.6712,41.776,41.7639,True,True,,
+155042,55,47,False,free,free,4.83797e-08,2,0.571944,10.7861,20.108,41.7618,False,True,unstable forecast,
+155043,107,95,False,free,free,1.66552,1.75872,9.61115,11.3478,72.4115,73.8419,False,True,poor fit,
+155240,99,98,False,free,free,2,2,16.2624,15.894,106.544,106.09,True,True,,
+155545,109,96,False,free,free,1.91216,1.70076,8.14046,6.28838,71.3423,69.7638,False,True,systematic misfit,
+156335,92,85,False,free,free,1.75984,1.74942,2.88268,2.84035,79.8355,79.6214,True,True,,
+156339,83,75,False,free,free,3.3073e-08,0.610916,0.381604,0.704203,57.5797,68.0559,True,True,,
+156554,96,83,False,free,free,1.35649,1.11548,1.66887,1.27208,119.101,113.752,True,True,,
+156698,91,38,False,free,free,1.46356e-10,2,0.207434,0.46091,56.0527,58.2837,True,True,,
+156758,88,67,False,free,free,7.35997e-07,1.91158,0.307797,3.13092,38.6656,70.2169,True,True,,
+156759,75,14,False,free,fixed,0.973471,1.06,1.3739,1.90175,70.6215,75.3634,True,True,,
+156875,90,79,False,free,free,1.52929,1.78626,3.45197,4.97399,83.9693,88.9439,True,True,,
+157110,87,78,False,free,free,0.386872,0.344383,0.533862,0.512459,49.4422,48.936,True,True,,
+157330,66,56,False,free,free,2,2,11.0434,16.1175,85.4101,91.8062,True,True,,
+157334,74,59,False,free,free,1.14508,0.362141,4.10065,1.09252,72.9423,47.1274,True,False,,unstable forecast
+157335,90,83,False,free,free,1.76474,1.9803,3.19839,4.20075,79.735,82.8315,True,True,,
+157872,70,58,False,free,free,0.908982,1.1668,4.75732,6.1278,269.381,254.397,True,True,,
+157873,74,68,False,free,free,2,2,13.0931,10.9969,108.057,105.133,False,False,systematic misfit,systematic misfit
+157876,81,60,False,free,free,2,2,1.19416,6.46376,45.4337,85.0321,True,True,,
+157978,80,68,False,free,free,1.46986,1.62168,5.9074,7.41519,90.8314,93.1524,True,True,,
+157986,71,47,False,free,free,1.59162,1.73011,4.1832,4.81158,129.386,131.555,True,True,,
+158046,76,63,False,free,free,0.828488,0.617405,1.13364,0.922578,74.9795,72.0555,True,True,,
+158753,79,54,False,free,free,2,1.46349,7.88163,4.53989,115.67,113.983,True,True,,
+158756,73,48,False,free,free,0.240915,6.84229e-08,0.961519,0.698093,105.624,93.948,True,False,,unstable forecast
+158894,73,35,False,free,free,0.640272,0.351478,0.996469,0.803989,78.3652,75.7316,True,False,,unstable forecast
+158895,71,41,False,free,free,0.0311689,0.122126,0.859324,0.658554,82.3832,69.1101,True,False,,unstable forecast
+158896,63,61,False,free,free,5.8106e-07,0.0807969,0.525421,0.561623,83.7068,84.5031,False,True,unstable forecast,
+159226,77,52,False,free,free,1.63784,1.76757e-07,1.32135,0.391218,78.9228,63.6395,True,False,,unstable forecast
+159280,65,46,False,free,free,0.0652057,2,0.567641,4.63139,93.7339,152.201,False,True,poor fit,
+159501,72,14,False,free,fixed,0.862655,1.06,1.46998,2.15777,147.953,163.552,True,True,,
+159983,64,58,False,free,free,1.54883,2,3.27357,5.45055,228.64,245.835,True,True,,
+159985,58,51,False,free,free,2.02721e-10,4.44538e-07,0.958704,0.846665,72.1703,61.4324,True,True,,
+160691,24,18,False,free,fixed,3.9633e-07,1.06,2.55612,2.19088,435.365,276.018,False,False,poor fit,poor fit
+161367,57,49,False,free,free,2,1.88679,5.18211,5.54057,118.912,123.339,True,True,,
+163018,35,17,False,free,fixed,0.444799,1.06,1.34252,1.82221,137.425,141.718,False,True,unstable forecast,
+163166,24,12,False,free,fixed,0.174125,1.06,2.28099,1.59967,101.31,82.4875,False,True,poor fit,
+163527,29,1,True,free,fixed,1.62004e-07,,0.839917,,215.668,,True,False,,not converged

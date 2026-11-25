@@ -43,7 +43,16 @@ The baseline conventions are listed in [CLAUDE.md](../CLAUDE.md#analytical-conve
 | 5.8 | Coordinates |
 | 5.9 | Hindcast definitions |
 
-**Still open, to be decided at the start of stage 4 with sample fits:** model bounds (`b`), terminal decline `Dmin`, EUR horizon and economic-limit rate.
+**Decided in stage 4 (2026-11-25):**
+
+| Decision | Topic |
+|---|---|
+| 5.10 | Decline model, loss function and optimizer |
+| 5.11 | Bounds for `b` and fit flags |
+| 5.11b | Short histories: fixed `b` |
+| 5.12 | Terminal decline `Dmin` |
+| 5.13 | EUR horizon and economic limit |
+| 5.14 | Fit-quality metrics and rejection rule |
 
 Thresholds live once in [`config/analysis_params.csv`](../config/analysis_params.csv), keyed by decision number. SQL reads them through `param_num` / `param_text`, and never hardcodes a rule value.
 
@@ -219,6 +228,9 @@ Implemented in `sql/13_well_history.sql` and `sql/14_well_month_fit.sql`.
 2. **Eligibility:** at least **24 usable months** (5.3, rule 8) before T−11 (`hindcast_min_usable_months_before_holdout`). Calendar months are not used. This replaces decision 1's "36 months to enter the hindcast" with an operational definition.
 3. **Shut-ins in the holdout:** a well shut in during the holdout counts its actual volume. Stage 6 reports how many such wells there are and shows results with and without them.
 4. **Exclusions:** re-frac wells (5.1) and wells with a long shut-in in their usable history (5.3) are excluded from the hindcast.
+5. **Fit acceptance in the hindcast** (added 2026-11-25, after stage 4):
+   - In stage 6 a well's fit is accepted or rejected by applying the 5.14 rule to its **truncated** fit (history up to T−12). The full-history `well_fit.accepted` flag is **never** used, because it was decided with the holdout months.
+   - 173 of the 811 hindcast-set wells are rejected on full history (`reports/fit/fit_flags_summary.csv`). Stage 6 therefore reports results for **all** hindcast wells, and for those **accepted on the truncated fit**.
 
 **Effect** (`hindcast_eligibility.csv`, `universe_funnel.csv`): of the 1,471 fit-universe wells, **811** are eligible.
 - 660 are not: 633 have fewer than 24 usable months before the holdout, 23 have a long shut-in, 4 are re-fracs.
@@ -233,3 +245,161 @@ Implemented in `sql/13_well_history.sql` and `sql/14_well_month_fit.sql`.
   - 18 adds the cohort that started up to about 2024-03, which is absent from the 24-month set.
   - 12 is the fit minimum (step 6), so the sensitivity stops above it.
 - **The value is a convention,** fixed before any hindcast result has been seen.
+
+---
+
+**Stage 4 decisions (5.10–5.14).**
+- **Records:** plan with the criteria written before any fit ran, [`docs/plans/stage-4-plan.md`](plans/stage-4-plan.md); evidence, [`docs/plans/stage-4-gate2-proposals.md`](plans/stage-4-gate2-proposals.md).
+- **Evidence run:** every candidate definition fitted to all 1,471 fit-universe wells, reporting **fit behaviour only** (convergence, bound hits, identifiability, quality, stability). No EUR distribution, EUR by group or hindcast was looked at.
+- **Files:** in `reports/fit/` (`gate2_*.csv`) and `reports/figures/stage4_*.png`.
+- **Short names:** history bins are fit-usable months 12–23 / 24–47 / 48–95 / 96+. A *well-identified* fit has 48+ usable months and a 95% profile interval for `b` touching neither 0 nor 2.
+
+### 5.10 Decline model, loss function and optimizer
+
+**Date:** 2026-11-25. **Status:** approved by the author (stage 4 gate 2). Code: `src/arps.py`, `src/decline_fit.py`.
+
+**Model:** modified hyperbolic Arps on the 5.3 axes.
+- **Data:** fit-usable months only; rate `prod_pet / tef` in m³ per effective day.
+- **Time:** effective time since the fit start, `t = t_eff_months − t_eff_months(peak month)`, so t = 0 at the middle of the peak month. The model works in effective years.
+- **Hyperbolic part:** `q(t) = qi · (1 + b·di·t)^(−1/b)`.
+- **Switch** where the instantaneous decline `di / (1 + b·di·t)` falls to `Dmin`, at `t* = (di/Dmin − 1) / (b·di)`; then `q(t) = q(t*) · exp(−Dmin·(t − t*))`.
+- **Special cases:** if `di ≤ Dmin` the curve is exponential at `di` from the start. If `b` = 0 it is exponential at `di` and never switches (see the flag in 5.11).
+- **Units:** `qi` in m³/d, the model rate at the middle of the peak month, fitted rather than pinned to the observed peak. `di` and `Dmin` are **nominal per year**.
+- **Volumes:** integrate the rate over effective time at 365.25 days per effective year, consistent with "tef = days in the month" (5.3).
+
+**Fitting:**
+- **Residuals:** ln(observed rate) − ln(model rate).
+- **Loss:** **robust `soft_l1`**, scale 0.3 in ln-rate units (`loss`, `loss_f_scale`).
+- **Optimizer:** `scipy.optimize.least_squares` (method `trf`, with bounds) on ln `qi`, ln `di`, `b`.
+- **Starts:** `b` ∈ {0.3, 0.8, 1.3, 1.8}, `di` from a straight-line fit of ln rate over the first 12 points, `qi` from the first 3 points; the lowest cost is kept.
+- **Bounds:** `qi` within a factor of 10 of the observed maximum; `di` in [0.01, 50] per year.
+
+**Criterion (written before the run):** use the robust loss if more than 1% of the residuals in the plain fits exceed 3 robust standard deviations (a normal distribution would give 0.27%).
+
+**Evidence** (`gate2_residual_tails.csv`, `gate2_candidate_summary.csv`):
+- **5.07%** of 65,773 plain residuals exceed 3 robust SD, so the criterion selects the robust loss.
+- With the robust loss, `di` hits a bound in 0.7% of fits (plain: 1.7%) and start dependence is 0.5% (plain: 1.0%).
+- Every candidate converged for all 1,471 wells.
+
+### 5.11 Bounds for `b` and fit flags
+
+**Date:** 2026-11-25. **Status:** approved by the author (stage 4 gate 2).
+
+**Rules:**
+1. **`b` ∈ [0, 2]** (`b_lower`, `b_upper`).
+2. **Flags in the output, not rejections:**
+   - `b` at a bound;
+   - `di` at a bound;
+   - start dependence;
+   - **"`b` = 0 with no terminal decline"**: `b` at the lower bound while `di` > `Dmin`. The curve then declines at `di` forever and never switches to `Dmin`.
+3. **Sensitivity:** stage 5 repeats with **`b` ≤ 1.5** (`b_upper_sensitivity`), reported alongside.
+4. **Stages 5 and 6 report results with and without the wells flagged "`b` = 0 with no terminal decline".**
+
+**Criterion (written before the run):** the lowest upper bound in {1.0, 1.5, 2.0} that binds for at most 5% of well-identified fits. Lower bound 0, because `b` < 0 is non-physical.
+
+**Evidence** (`gate2_b_upper_bound.csv`, `gate2_candidate_summary.csv`, `gate2_identifiability.csv`, `stage4_b_identifiability.png`):
+- Of 252 well-identified fits, 55.6% bind at 1.0, **5.95% at 1.5** and 0% at 2.0, so the criterion selects 2.0.
+- **This criterion is partly circular.** "Well-identified" excludes wells whose profile interval touches 2, so the 0% at 2.0 holds partly by construction. Across all wells:
+  - **20% of fits sit at `b` = 2.0** (32% of 12–23 month wells, 11% of 48–95);
+  - the profile interval reaches 2 for 32–64% of wells, depending on the history bin.
+  - Many wells would go above 2 if allowed. The cap at 2 follows the literature, which reads b above 2 as transient flow; the `b` ≤ 1.5 sensitivity shows how much the cap matters.
+- **`b` = 0 fits:** 181 of 1,471 (robust loss), across all history bins. Their `di` is moderate (quartiles 0.47–1.13 per year), so their forecast declines at about 40–70% a year with no terminal switch (e.g. 166617, 165672, 152994 in `stage4_sample_fits_*.png`). They come from regime breaks late in the window. No criterion had been written for them, so the lower bound stays at 0 and they are flagged.
+- **`di` at its lower bound:** 10 fits (robust loss), nearly flat curves through scattered data. Flagged.
+
+### 5.11b Short histories: fixed `b`
+
+**Date:** 2026-11-25. **Status:** approved by the author (stage 4 gate 2).
+
+**Rule:** a well with **fewer than 24 fit-usable months** (`short_history_max_usable_months` = 23) is fitted with **`b` fixed at 1.06** (`b_fixed_short_history`); only `qi` and `di` are fitted. From 24 usable months `b` is free in [0, 2]; the 24–47 month bin stays free.
+- **In stage 6** the rule applies to the history *as truncated*: a well cut back to fewer than 24 usable months gets fixed `b`.
+
+**Criterion (written before the run):** `b` is not identifiable in a history bin if more than 50% of its wells have a 95% profile interval for `b` wider than half the allowed range. The options were A (free), B (fixed at the typical value) and C (penalized), compared on profile width, bound hits, drop-3 stability and residuals, not on EUR.
+
+**Evidence** (`gate2_identifiability.csv`, `gate2_short_history_options.csv`, `gate2_typical_b.csv`):
+
+| Usable months | Share of wells whose `b` interval is wider than 1.0 |
+|---|---|
+| 12–23 | **63%** (above 50%: not identifiable) |
+| 24–47 | 41% |
+| 48–95 | 21% |
+| 96+ | 10% |
+
+- `b` and ln `di` are strongly correlated within wells (median 0.84–0.91).
+- **Effect of fixing `b` in the 12–23 month bin:** unstable forecasts fall from 45% to 18%, the rejected share from 51% to 27%, and `b` bound hits from 47% to 0%. The median log-RMSE rises only from 0.188 to 0.204.
+
+**What fixing `b` implies:**
+- **1.06 comes from older wells.** It is the median `b` of the 252 well-identified fits, which have 48+ months and therefore started years earlier; its spread is 0.39 (1.4826 × MAD, `b_fixed_spread`). Fixing it **assumes that young wells share the decline shape of older ones**, which completion changes after 2016 could violate.
+- **Fixing `b` hides its uncertainty.** Stage 5 must propagate it for the 12–23 month wells, for example by sampling `b` from the observed spread of the well-identified fits, or at least report the resulting range.
+- **1.06 is below the median of every free-`b` bin of accepted fits** (added 2026-11-25): 1.36 for 24–47 usable months, 1.21 for 48–95, 1.49 for 96+ (`reports/fit/fit_accepted_b_quantiles.csv`).
+  - The reason is that well-identified fits avoid the bounds by construction: their profile interval touches neither 0 nor 2, which excludes the wells whose `b` sits at 2.
+  - **Stage 5's propagation of `b` must cover this range,** not just the spread around 1.06.
+- **The test of this rule** for the 18–23 month stratum is the stage 6 hindcast sensitivity with an 18-month minimum (5.9).
+
+### 5.12 Terminal decline `Dmin`
+
+**Date:** 2026-11-25. **Status:** approved by the author (stage 4 gate 2).
+
+**Rule:** `Dmin` = **8% per year, nominal** (`d_min_nominal_per_year` = 0.08; 7.7% effective).
+
+**Sensitivities:** stage 5 repeats with **5% and 10%** nominal (`d_min_sensitivity_low`, `d_min_sensitivity_high`), reported alongside.
+
+**Criterion (written before the run):** the published unconventional midpoint (8% per year), unless the median late-life decline of wells with 96+ usable months is lower. That decline is measured as an exponential fit to each well's last 24 usable months; if it is lower, use it, floored at 5%.
+
+**Evidence** (`gate2_dmin_late_decline.csv`, `gate2_dmin_sensitivity.csv`):
+- The observed median late-life decline is **0.085** nominal (72 wells), not lower than 0.08, so the criterion keeps 8%.
+- **The late-life evidence cannot discriminate.** 0.085 is barely above 0.08, the spread is very wide (q10 −0.28, q90 0.87), and at least a quarter of those wells show *rising* rates over their last 24 months. 8% therefore rests on published practice, not on this data.
+- **The choice matters:** for the median well, 52% of its 30-year forecast falls after the switch to `Dmin` (33% with 5%, 59% with 10%).
+
+### 5.13 EUR horizon and economic limit
+
+**Date:** 2026-11-25. **Status:** approved by the author (stage 4 gate 2).
+
+**Rules:**
+1. **Horizon: 30 effective years counted from the first producing month** (`eur_horizon_years`), not from the fit start.
+   - On the effective-time axis this means 30 years of production at full uptime.
+   - In calendar terms it is longer: every future shut-in month pushes the end date later without adding volume. It is a volume convention, not a date.
+2. **Economic limit: 1 m³ per effective day** (`econ_limit_m3_per_day`, about 6.3 bbl/d). The forecast stops at the horizon or at the economic limit, whichever comes first.
+3. **Sensitivities:** stage 5 repeats with a **20-year horizon** and with economic limits of **0.5 and 2 m³/d** (`eur_horizon_sensitivity_years`, `econ_limit_sensitivity_low`, `econ_limit_sensitivity_high`), reported alongside.
+
+**Criteria (written before the run):**
+- **Horizon:** 30 years unless, for the median well, more than 15% of the 30-year forecast falls in years 20–30.
+- **Economic limit:** 1 m³/d unless more than 10% of the wells with 96+ usable months still produce below it in their last 12 usable months.
+
+**Evidence** (`gate2_horizon.csv`, `gate2_econ_limit_observed.csv`, `gate2_econ_limit_timing.csv`):
+- **Horizon:** the median share in years 20–30 is **14.3%**, so 30 years (18–27% for wells with 48+ months).
+- **Economic limit:** **9.7%** (7 of 72 wells) produce below 1 m³/d, so 1 m³/d.
+- **Both results are close to their thresholds,** hence the committed sensitivities.
+- With 1 m³/d, only 36% of fits reach the limit before 30 years, so **the horizon binds for most wells**.
+
+### 5.14 Fit-quality metrics and rejection rule
+
+**Date:** 2026-11-25. **Status:** approved by the author (stage 4 gate 2), thresholds as written before the run.
+
+**Metrics per well:**
+- number of fit points and fit window;
+- RMSE of ln rate;
+- lag-1 autocorrelation of the residuals, and the mean residual over the last third of the window;
+- `qi` / observed peak;
+- standard errors of ln `di` and `b`, and their correlation;
+- the flags of 5.11;
+- **drop-3 stability:** refit without the last 3 usable months, and compare the 5-year forecast volume from the end of the window.
+
+**Rejection rule** (first failing reason wins; parameters in `config/analysis_params.csv`, 5.14):
+
+| Order | Reason | Rule |
+|---|---|---|
+| 1 | Not converged | no start converges |
+| 2 | Non-physical `qi` | `qi` / observed peak outside [1/3, 3] |
+| 3 | Poor fit | log-RMSE > ln 2 (a typical month off by a factor of 2) |
+| 4 | Systematic misfit | \|mean residual over the last third\| > ln 1.5 |
+| 5 | Unstable forecast | the drop-3 change in the 5-year forecast > 25% |
+
+**Rejected wells are kept** in `well_fit` with their reason and counted in the fit funnel. They are **never dropped silently**.
+
+**In the stage 6 hindcast** (added 2026-11-25): the rule is applied to each well's **truncated** fit, never through the full-history `accepted` flag, which used the holdout months. 173 of the 811 hindcast-set wells are rejected on full history. Results are reported for all hindcast wells and for those accepted on the truncated fit (5.9, rule 5).
+
+**They are a selection, not noise.**
+- The evidence projects about 26% rejected under the approved definitions, concentrated in short histories and regime breaks (`gate2_short_history_options.csv`).
+- Stage 5 must therefore report the **rejected share by area and by start year**, and show the type curves **with and without** the rejected wells.
+
+**Evidence** (`gate2_rejections.csv`, `gate2_sample.csv`): with free `b` ≤ 2 and the robust loss, 470 of 1,471 wells were rejected (194 poor fit, 251 unstable). With fixed `b`, unstable forecasts fall to 47. Poor fits barely change with the definition: they reflect broken or erratic data, as the sample figures show.

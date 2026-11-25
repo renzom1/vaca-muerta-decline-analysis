@@ -1,0 +1,2 @@
+fit_universe_wells,wells_whose_fit_data_change,would_leave_fit_universe_below_min_usable_months,changed_and_still_fittable,b_mode_changes,b_abs_change_median,di_rel_change_median,qi_rel_change_median,accepted_main,accepted_shutin12,acceptance_changes,accepted_wells_main_all,accepted_wells_shutin12_all
+1471,42,1,41,5,0.2111,0.2552,0.0556,30,32,14,1095,1096

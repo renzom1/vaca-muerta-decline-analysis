@@ -1,0 +1,93 @@
+idpozo,selection,cell,areapermisoconcesion_norm,history_bin,n_fit_usable_months,fit_start_producing_month_number,low_tef_share,usable_history_end_reason,shutin12_changes,reason__free_b2_linear,reason__free_b2_soft_l1,reason__optB_fixed,reason__optC_penalized
+165363,random,12-23 / loma campana,loma campana,12-23,23,3,0.142857,T (5.5),False,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+165508,random,12-23 / loma campana,loma campana,12-23,23,3,0.0384615,T (5.5),False,accepted,accepted,accepted,accepted
+166570,random,12-23 / loma campana,loma campana,12-23,14,3,0.0625,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,unstable forecast (drop-3 change > 25%)
+166617,random,12-23 / loma campana,loma campana,12-23,12,4,0.0666667,T (5.5),False,unstable forecast (drop-3 change > 25%),systematic misfit (|last-third resid| > ln 1.5),unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%)
+165491,random,12-23 / la amarga chica,la amarga chica,12-23,23,4,0.0384615,T (5.5),False,accepted,accepted,accepted,accepted
+165668,random,12-23 / la amarga chica,la amarga chica,12-23,21,3,0.0833333,T (5.5),False,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+166247,random,12-23 / la amarga chica,la amarga chica,12-23,16,4,0.0526316,T (5.5),False,accepted,accepted,accepted,accepted
+166317,random,12-23 / la amarga chica,la amarga chica,12-23,16,3,0,T (5.5),False,unstable forecast (drop-3 change > 25%),accepted,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%)
+165421,random,12-23 / bandurria sur,bandurria sur,12-23,23,4,0.037037,T (5.5),False,unstable forecast (drop-3 change > 25%),accepted,accepted,accepted
+165672,random,12-23 / bandurria sur,bandurria sur,12-23,21,4,0,T (5.5),False,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+166131,random,12-23 / bandurria sur,bandurria sur,12-23,14,7,0.0952381,T (5.5),False,non-physical qi,poor fit (log-RMSE > ln 2),non-physical qi,non-physical qi
+166249,random,12-23 / bandurria sur,bandurria sur,12-23,17,3,0,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,unstable forecast (drop-3 change > 25%)
+165562,random,12-23 / bajada del palo oeste,bajada del palo oeste,12-23,19,3,0.125,T (5.5),False,unstable forecast (drop-3 change > 25%),accepted,accepted,accepted
+166218,random,12-23 / bajada del palo oeste,bajada del palo oeste,12-23,17,2,0,T (5.5),False,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+166499,random,12-23 / bajada del palo oeste,bajada del palo oeste,12-23,13,3,0,T (5.5),False,accepted,accepted,accepted,accepted
+166500,random,12-23 / bajada del palo oeste,bajada del palo oeste,12-23,13,3,0,T (5.5),False,accepted,accepted,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%)
+160429,random,12-23 / other areas,bajo del toro norte,12-23,21,5,0.0384615,long shut-in (5.3),False,accepted,accepted,accepted,accepted
+165688,random,12-23 / other areas,la angostura sur i,12-23,20,3,0.0434783,T (5.5),False,accepted,accepted,accepted,accepted
+166531,random,12-23 / other areas,lindero atravesado,12-23,12,4,0,T (5.5),False,accepted,accepted,accepted,accepted
+166612,random,12-23 / other areas,aguada del chañar,12-23,12,4,0,T (5.5),False,accepted,accepted,unstable forecast (drop-3 change > 25%),accepted
+162890,random,24-47 / loma campana,loma campana,24-47,44,5,0.0961538,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,unstable forecast (drop-3 change > 25%)
+163852,random,24-47 / loma campana,loma campana,24-47,39,6,0,T (5.5),False,accepted,accepted,accepted,accepted
+164573,random,24-47 / loma campana,loma campana,24-47,35,3,0,T (5.5),False,accepted,unstable forecast (drop-3 change > 25%),accepted,accepted
+165507,random,24-47 / loma campana,loma campana,24-47,24,3,0,T (5.5),False,accepted,accepted,accepted,accepted
+163509,random,24-47 / la amarga chica,la amarga chica,24-47,44,4,0.0416667,T (5.5),False,accepted,accepted,accepted,accepted
+163587,random,24-47 / la amarga chica,la amarga chica,24-47,37,6,0.0666667,T (5.5),False,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+165175,random,24-47 / la amarga chica,la amarga chica,24-47,27,4,0,T (5.5),False,non-physical qi,poor fit (log-RMSE > ln 2),non-physical qi,non-physical qi
+165178,random,24-47 / la amarga chica,la amarga chica,24-47,27,4,0.0333333,T (5.5),False,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+162883,random,24-47 / bandurria sur,bandurria sur,24-47,45,5,0.0754717,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,accepted
+163423,random,24-47 / bandurria sur,bandurria sur,24-47,39,6,0.104167,T (5.5),False,accepted,accepted,accepted,accepted
+163842,random,24-47 / bandurria sur,bandurria sur,24-47,30,4,0.0857143,T (5.5),False,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+164411,random,24-47 / bandurria sur,bandurria sur,24-47,28,6,0.111111,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,accepted
+163492,random,24-47 / bajada del palo oeste,bajada del palo oeste,24-47,46,3,0,T (5.5),False,accepted,accepted,accepted,accepted
+163873,random,24-47 / bajada del palo oeste,bajada del palo oeste,24-47,43,2,0,T (5.5),False,accepted,accepted,accepted,accepted
+164625,random,24-47 / bajada del palo oeste,bajada del palo oeste,24-47,33,2,0.0285714,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,unstable forecast (drop-3 change > 25%)
+165030,random,24-47 / bajada del palo oeste,bajada del palo oeste,24-47,29,2,0,T (5.5),False,accepted,accepted,accepted,accepted
+164375,random,24-47 / other areas,mata mora norte,24-47,37,2,0.025641,T (5.5),False,accepted,accepted,accepted,accepted
+164376,random,24-47 / other areas,mata mora norte,24-47,36,2,0.0769231,T (5.5),False,accepted,accepted,accepted,accepted
+164380,random,24-47 / other areas,mata mora norte,24-47,29,2,0.117647,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),systematic misfit (|last-third resid| > ln 1.5),unstable forecast (drop-3 change > 25%)
+164680,random,24-47 / other areas,mata mora norte,24-47,34,2,0.0555556,T (5.5),False,accepted,accepted,accepted,accepted
+156761,random,48-95 / loma campana,loma campana,48-95,87,3,0.127451,T (5.5),False,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+158893,random,48-95 / loma campana,loma campana,48-95,89,2,0.0816327,T (5.5),False,accepted,accepted,accepted,accepted
+159582,random,48-95 / loma campana,loma campana,48-95,79,3,0.10989,T (5.5),False,accepted,accepted,accepted,accepted
+160433,random,48-95 / loma campana,loma campana,48-95,82,4,0.0229885,T (5.5),False,accepted,accepted,accepted,accepted
+160051,random,48-95 / la amarga chica,la amarga chica,48-95,72,6,0.116279,T (5.5),False,accepted,accepted,accepted,accepted
+161421,random,48-95 / la amarga chica,la amarga chica,48-95,76,3,0.0487805,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,accepted
+161949,random,48-95 / la amarga chica,la amarga chica,48-95,64,5,0.0428571,T (5.5),False,accepted,accepted,accepted,accepted
+163066,random,48-95 / la amarga chica,la amarga chica,48-95,49,4,0.037037,T (5.5),False,accepted,accepted,accepted,accepted
+159984,random,48-95 / bandurria sur,bandurria sur,48-95,83,5,0.0752688,T (5.5),False,accepted,accepted,accepted,accepted
+162640,random,48-95 / bandurria sur,bandurria sur,48-95,54,3,0.0666667,T (5.5),False,accepted,accepted,accepted,accepted
+162881,random,48-95 / bandurria sur,bandurria sur,48-95,55,3,0.0175439,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,unstable forecast (drop-3 change > 25%)
+162882,random,48-95 / bandurria sur,bandurria sur,48-95,54,3,0.0350877,T (5.5),False,accepted,accepted,accepted,accepted
+161868,random,48-95 / bajada del palo oeste,bajada del palo oeste,48-95,70,2,0.0138889,T (5.5),False,accepted,accepted,accepted,accepted
+162127,random,48-95 / bajada del palo oeste,bajada del palo oeste,48-95,63,3,0.030303,T (5.5),False,accepted,accepted,accepted,accepted
+162130,random,48-95 / bajada del palo oeste,bajada del palo oeste,48-95,63,2,0.030303,T (5.5),False,accepted,accepted,accepted,accepted
+163141,random,48-95 / bajada del palo oeste,bajada del palo oeste,48-95,49,2,0.0384615,T (5.5),False,accepted,accepted,accepted,accepted
+158471,random,48-95 / other areas,sierras blancas,48-95,87,2,0.112245,T (5.5),False,accepted,accepted,accepted,accepted
+158973,random,48-95 / other areas,cruz de lorena,48-95,89,4,0.0612245,T (5.5),False,accepted,accepted,accepted,accepted
+158974,random,48-95 / other areas,cruz de lorena,48-95,90,4,0.0792079,T (5.5),False,accepted,accepted,accepted,accepted
+162166,random,48-95 / other areas,cruz de lorena,48-95,54,7,0.09375,T (5.5),False,accepted,accepted,accepted,accepted
+153620,random,96+ / loma campana,loma campana,96+,106,3,0.115702,T (5.5),False,accepted,accepted,accepted,accepted
+156489,random,96+ / loma campana,loma campana,96+,113,4,0.0491803,T (5.5),False,accepted,accepted,accepted,accepted
+157109,random,96+ / loma campana,loma campana,96+,106,3,0.0357143,T (5.5),False,accepted,accepted,accepted,accepted
+157410,random,96+ / loma campana,loma campana,96+,108,4,0.0263158,T (5.5),False,accepted,accepted,accepted,accepted
+156320,random,96+ / la amarga chica,la amarga chica,96+,105,4,0.0862069,T (5.5),False,accepted,accepted,accepted,accepted
+156473,random,96+ / la amarga chica,la amarga chica,96+,114,2,0.0416667,T (5.5),False,accepted,accepted,accepted,accepted
+156968,random,96+ / la amarga chica,la amarga chica,96+,109,3,0.0512821,T (5.5),False,accepted,accepted,accepted,accepted
+157863,random,96+ / la amarga chica,la amarga chica,96+,100,2,0.0740741,T (5.5),False,accepted,accepted,accepted,accepted
+147021,random,96+ / other areas,cruz de lorena,96+,119,2,0.0703125,T (5.5),False,accepted,accepted,accepted,accepted
+157516,random,96+ / other areas,bandurria centro,96+,110,5,0.00869565,T (5.5),False,accepted,accepted,accepted,accepted
+158513,random,96+ / other areas,bandurria centro,96+,104,3,0,T (5.5),False,accepted,accepted,accepted,accepted
+158526,random,96+ / other areas,bandurria centro,96+,103,4,0,T (5.5),False,accepted,accepted,accepted,accepted
+156757,late peak,,loma campana,96+,108,12,0.0325203,T (5.5),False,unstable forecast (drop-3 change > 25%),accepted,accepted,accepted
+156967,late peak,,la amarga chica,48-95,92,12,0.104348,T (5.5),False,accepted,accepted,accepted,accepted
+161603,late peak,,chihuido de la sierra negra,48-95,64,12,0.0263158,T (5.5),False,accepted,unstable forecast (drop-3 change > 25%),accepted,accepted
+162642,late peak,,bandurria sur,48-95,49,12,0.0166667,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,unstable forecast (drop-3 change > 25%)
+160537,high low-tef share,,san roque,24-47,38,4,0.4875,T (5.5),False,accepted,accepted,accepted,accepted
+163530,high low-tef share,,los toldos ii este,12-23,17,7,0.444444,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,accepted
+163532,high low-tef share,,los toldos ii este,12-23,20,8,0.307692,T (5.5),False,accepted,accepted,accepted,accepted
+160536,high low-tef share,,san roque,48-95,57,5,0.302326,T (5.5),False,accepted,accepted,accepted,accepted
+147488,history cut (long shut-in / re-frac),,loma campana,48-95,78,4,0.0804598,long shut-in (5.3),False,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+153621,history cut (long shut-in / re-frac),,loma campana,48-95,92,4,0.0594059,long shut-in (5.3),False,accepted,accepted,accepted,accepted
+153622,history cut (long shut-in / re-frac),,loma campana,48-95,92,3,0.03125,long shut-in (5.3),False,accepted,accepted,accepted,accepted
+154933,history cut (long shut-in / re-frac),,loma campana,48-95,83,3,0.0869565,long shut-in (5.3),False,accepted,accepted,accepted,accepted
+165783,shortest history,,aguada del chañar,12-23,12,10,0,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%)
+165789,shortest history,,bandurria sur,12-23,12,7,0.15,T (5.5),False,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+166460,shortest history,,la angostura sur i,12-23,12,4,0.125,T (5.5),False,unstable forecast (drop-3 change > 25%),unstable forecast (drop-3 change > 25%),accepted,accepted
+166504,shortest history,,rincon de aranda,12-23,12,4,0,T (5.5),False,accepted,accepted,accepted,accepted
+146887,changes with 12-month shut-in rule,,san roque,96+,96,4,0.190083,T (5.5),True,accepted,accepted,accepted,accepted
+152994,changes with 12-month shut-in rule,,loma campana,96+,106,3,0.0526316,T (5.5),True,poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2),poor fit (log-RMSE > ln 2)
+154212,changes with 12-month shut-in rule,,loma campana,48-95,89,2,0.0430108,T (5.5),True,unstable forecast (drop-3 change > 25%),accepted,accepted,accepted
+154777,changes with 12-month shut-in rule,,loma campana,96+,96,2,0.111111,T (5.5),True,accepted,accepted,accepted,accepted

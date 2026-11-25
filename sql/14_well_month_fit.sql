@@ -20,8 +20,13 @@
 --   5 tef / days in month >= min_tef_fraction_fit
 --   6 on or after the fit start (peak within the first producing months)
 -- Usable months are what 5.9 and funnel steps 6-7 count.
+--
+-- Written as a TABLE MACRO whose argument is the NAME of a usable-history
+-- table (read with query_table): the main view uses well_history; the stage 4
+-- long shut-in sensitivity passes a history built by well_history_for() with
+-- the sensitivity threshold. One copy of the month rules serves both.
 
-CREATE OR REPLACE VIEW well_month_fit AS
+CREATE OR REPLACE MACRO well_month_fit_for(history_table) AS TABLE
 WITH
 params AS (
     SELECT
@@ -41,7 +46,7 @@ base AS (
              THEN least(greatest(coalesce(m.tef, 0), 0), m.days_in_month)
         END                                                           AS effective_days
     FROM well_month AS m
-    JOIN well_history AS h USING (idpozo)
+    JOIN query_table(history_table) AS h USING (idpozo)
 )
 SELECT
     b.*,
@@ -65,3 +70,6 @@ SELECT
      AND b.fit_start_month IS NOT NULL AND b.period_month >= b.fit_start_month) AS is_fit_usable
 FROM base AS b
 CROSS JOIN params AS p;
+
+CREATE OR REPLACE VIEW well_month_fit AS
+SELECT * FROM well_month_fit_for('well_history');

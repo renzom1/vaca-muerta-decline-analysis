@@ -1,0 +1,21 @@
+history_bin,area_group,wells_available,sampled,short_of_target
+12-23,loma campana,45,4,0
+12-23,la amarga chica,54,4,0
+12-23,bandurria sur,55,4,0
+12-23,bajada del palo oeste,33,4,0
+12-23,other areas,200,4,0
+24-47,loma campana,109,4,0
+24-47,la amarga chica,105,4,0
+24-47,bandurria sur,63,4,0
+24-47,bajada del palo oeste,55,4,0
+24-47,other areas,176,4,0
+48-95,loma campana,183,4,0
+48-95,la amarga chica,94,4,0
+48-95,bandurria sur,41,4,0
+48-95,bajada del palo oeste,43,4,0
+48-95,other areas,143,4,0
+96+,loma campana,51,4,0
+96+,la amarga chica,8,4,0
+96+,bandurria sur,0,0,4
+96+,bajada del palo oeste,0,0,4
+96+,other areas,13,4,0
