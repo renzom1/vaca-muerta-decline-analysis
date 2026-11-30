@@ -1,0 +1,5 @@
+set,wells,converged,accepted_truncated,rejected_truncated,reasons,b_fixed,b_free,flag_b0_truncated,accepted_truncated_without_b0,fit_start_changed_vs_full,benchmark_with_3_months
+base,811,811,633,178,unstable forecast: 105; poor fit: 63; systematic misfit: 9; non-physical qi: 1,0,811,104,578,0,811
+min18,949,949,735,214,unstable forecast: 108; poor fit: 91; systematic misfit: 13; non-physical qi: 2,138,811,104,680,0,949
+gor356,792,792,620,172,unstable forecast: 102; poor fit: 60; systematic misfit: 9; non-physical qi: 1,0,792,102,566,0,792
+gor900,817,817,638,179,unstable forecast: 106; poor fit: 63; systematic misfit: 9; non-physical qi: 1,0,817,104,583,0,817

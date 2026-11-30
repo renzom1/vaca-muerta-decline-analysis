@@ -1,0 +1,5 @@
+set,wells,pads,pads_single_well,wells_in_multiwell_pads,share_wells_in_multiwell_pads,wells_per_pad_median,wells_per_pad_q90,wells_per_pad_max,radius_m
+base,811,253,37,774,0.954377,3,5,11,100
+min18,949,286,40,909,0.95785,4,5,11,100
+gor356,792,245,35,757,0.955808,3,5,11,100
+gor900,817,256,38,779,0.953488,3,5,11,100

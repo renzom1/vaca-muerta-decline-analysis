@@ -1,0 +1,12 @@
+group,wells,pads,interpreted,q10_log_ratio,q90_log_ratio,q25_log_ratio,q75_log_ratio,stage5_wells,P10,P90,hindcast_q90_minus_q10_log,hindcast_iqr_log,stage5_ln_P10_over_P90,note
+All areas,633,237,True,-0.499952,0.404811,-0.251988,0.159862,1094,98657.8,30431.7,0.904763,0.411851,1.17617,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy
+Other,79,47,True,-0.487522,0.198601,-0.199418,0.080019,224,100065,18647.7,0.686123,0.279437,1.6801,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy
+bajada del palo oeste,59,16,True,-0.347038,0.234659,-0.176313,0.127783,121,99939.4,44803.2,0.581697,0.304096,0.802284,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy
+bandurria sur,54,18,True,-0.397225,0.706187,-0.1794,0.387324,86,99595.3,34354.1,1.10341,0.566724,1.06439,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy
+coiron amargo sur oeste,17,5,False,-0.51148,-0.133208,-0.368604,-0.221306,38,53806.6,27232.6,0.378272,0.147299,0.680981,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy
+cruz de lorena,33,11,True,-0.574157,0.0584649,-0.377216,-0.0169424,56,76758.7,39402.2,0.632621,0.360273,0.666845,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy
+la amarga chica,104,38,True,-0.59505,0.503225,-0.315186,0.215375,154,108040,32377.9,1.09827,0.53056,1.20503,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy
+lindero atravesado,33,16,True,-0.118704,0.169855,-0.0724274,0.133903,54,66658.3,26268.3,0.288558,0.20633,0.931217,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy
+loma campana,219,74,True,-0.562881,0.505906,-0.246886,0.24641,288,98841.8,37815.9,1.06879,0.493296,0.960791,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy
+mata mora norte,11,5,False,-0.25353,0.0233577,-0.219974,-0.0547217,35,83488,32212.1,0.276888,0.165252,0.952361,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy
+sierras blancas,24,7,True,-0.44451,0.174323,-0.257245,0.0213412,38,70785.6,31290.4,0.618833,0.278586,0.816344,description only: 12-month error spread vs 30-year EUR spread across wells; not a measure of EUR accuracy

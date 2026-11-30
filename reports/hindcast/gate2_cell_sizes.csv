@@ -1,0 +1,227 @@
+set,population,dimension,cell,wells
+base,all truncated fits,history bin (truncated usable months),24-47,425
+base,all truncated fits,history bin (truncated usable months),48-95,351
+base,all truncated fits,history bin (truncated usable months),96+,35
+base,all truncated fits,group (5.16),Other,103
+base,all truncated fits,group (5.16),bajada del palo oeste,63
+base,all truncated fits,group (5.16),bandurria sur,72
+base,all truncated fits,group (5.16),coiron amargo sur oeste,18
+base,all truncated fits,group (5.16),cruz de lorena,42
+base,all truncated fits,group (5.16),la amarga chica,149
+base,all truncated fits,group (5.16),lindero atravesado,35
+base,all truncated fits,group (5.16),loma campana,291
+base,all truncated fits,group (5.16),mata mora norte,13
+base,all truncated fits,group (5.16),sierras blancas,25
+base,all truncated fits,first producing year,2013,1
+base,all truncated fits,first producing year,2014,5
+base,all truncated fits,first producing year,2015,25
+base,all truncated fits,first producing year,2016,62
+base,all truncated fits,first producing year,2017,52
+base,all truncated fits,first producing year,2018,77
+base,all truncated fits,first producing year,2019,95
+base,all truncated fits,first producing year,2020,70
+base,all truncated fits,first producing year,2021,165
+base,all truncated fits,first producing year,2022,187
+base,all truncated fits,first producing year,2023,72
+base,all truncated fits,start band,2013-2016,93
+base,all truncated fits,start band,2017-2020,294
+base,all truncated fits,start band,2021+,424
+base,all truncated fits,b mode,free,811
+base,accepted on truncated fit,history bin (truncated usable months),24-47,304
+base,accepted on truncated fit,history bin (truncated usable months),48-95,299
+base,accepted on truncated fit,history bin (truncated usable months),96+,30
+base,accepted on truncated fit,group (5.16),Other,79
+base,accepted on truncated fit,group (5.16),bajada del palo oeste,59
+base,accepted on truncated fit,group (5.16),bandurria sur,54
+base,accepted on truncated fit,group (5.16),coiron amargo sur oeste,17
+base,accepted on truncated fit,group (5.16),cruz de lorena,33
+base,accepted on truncated fit,group (5.16),la amarga chica,104
+base,accepted on truncated fit,group (5.16),lindero atravesado,33
+base,accepted on truncated fit,group (5.16),loma campana,219
+base,accepted on truncated fit,group (5.16),mata mora norte,11
+base,accepted on truncated fit,group (5.16),sierras blancas,24
+base,accepted on truncated fit,first producing year,2014,4
+base,accepted on truncated fit,first producing year,2015,21
+base,accepted on truncated fit,first producing year,2016,52
+base,accepted on truncated fit,first producing year,2017,44
+base,accepted on truncated fit,first producing year,2018,65
+base,accepted on truncated fit,first producing year,2019,86
+base,accepted on truncated fit,first producing year,2020,57
+base,accepted on truncated fit,first producing year,2021,119
+base,accepted on truncated fit,first producing year,2022,129
+base,accepted on truncated fit,first producing year,2023,56
+base,accepted on truncated fit,start band,2013-2016,77
+base,accepted on truncated fit,start band,2017-2020,252
+base,accepted on truncated fit,start band,2021+,304
+base,accepted on truncated fit,b mode,free,633
+min18,all truncated fits,history bin (truncated usable months),18-23,138
+min18,all truncated fits,history bin (truncated usable months),24-47,425
+min18,all truncated fits,history bin (truncated usable months),48-95,351
+min18,all truncated fits,history bin (truncated usable months),96+,35
+min18,all truncated fits,group (5.16),Other,125
+min18,all truncated fits,group (5.16),bajada del palo oeste,75
+min18,all truncated fits,group (5.16),bandurria sur,93
+min18,all truncated fits,group (5.16),coiron amargo sur oeste,23
+min18,all truncated fits,group (5.16),cruz de lorena,49
+min18,all truncated fits,group (5.16),la amarga chica,175
+min18,all truncated fits,group (5.16),lindero atravesado,43
+min18,all truncated fits,group (5.16),loma campana,316
+min18,all truncated fits,group (5.16),mata mora norte,22
+min18,all truncated fits,group (5.16),sierras blancas,28
+min18,all truncated fits,first producing year,2013,1
+min18,all truncated fits,first producing year,2014,5
+min18,all truncated fits,first producing year,2015,25
+min18,all truncated fits,first producing year,2016,62
+min18,all truncated fits,first producing year,2017,53
+min18,all truncated fits,first producing year,2018,78
+min18,all truncated fits,first producing year,2019,95
+min18,all truncated fits,first producing year,2020,70
+min18,all truncated fits,first producing year,2021,165
+min18,all truncated fits,first producing year,2022,197
+min18,all truncated fits,first producing year,2023,194
+min18,all truncated fits,first producing year,2024,4
+min18,all truncated fits,start band,2013-2016,93
+min18,all truncated fits,start band,2017-2020,296
+min18,all truncated fits,start band,2021+,560
+min18,all truncated fits,b mode,fixed,138
+min18,all truncated fits,b mode,free,811
+min18,accepted on truncated fit,history bin (truncated usable months),18-23,102
+min18,accepted on truncated fit,history bin (truncated usable months),24-47,304
+min18,accepted on truncated fit,history bin (truncated usable months),48-95,299
+min18,accepted on truncated fit,history bin (truncated usable months),96+,30
+min18,accepted on truncated fit,group (5.16),Other,95
+min18,accepted on truncated fit,group (5.16),bajada del palo oeste,70
+min18,accepted on truncated fit,group (5.16),bandurria sur,69
+min18,accepted on truncated fit,group (5.16),coiron amargo sur oeste,22
+min18,accepted on truncated fit,group (5.16),cruz de lorena,40
+min18,accepted on truncated fit,group (5.16),la amarga chica,113
+min18,accepted on truncated fit,group (5.16),lindero atravesado,40
+min18,accepted on truncated fit,group (5.16),loma campana,241
+min18,accepted on truncated fit,group (5.16),mata mora norte,19
+min18,accepted on truncated fit,group (5.16),sierras blancas,26
+min18,accepted on truncated fit,first producing year,2014,4
+min18,accepted on truncated fit,first producing year,2015,21
+min18,accepted on truncated fit,first producing year,2016,52
+min18,accepted on truncated fit,first producing year,2017,45
+min18,accepted on truncated fit,first producing year,2018,66
+min18,accepted on truncated fit,first producing year,2019,86
+min18,accepted on truncated fit,first producing year,2020,57
+min18,accepted on truncated fit,first producing year,2021,119
+min18,accepted on truncated fit,first producing year,2022,137
+min18,accepted on truncated fit,first producing year,2023,144
+min18,accepted on truncated fit,first producing year,2024,4
+min18,accepted on truncated fit,start band,2013-2016,77
+min18,accepted on truncated fit,start band,2017-2020,254
+min18,accepted on truncated fit,start band,2021+,404
+min18,accepted on truncated fit,b mode,fixed,102
+min18,accepted on truncated fit,b mode,free,633
+gor356,all truncated fits,history bin (truncated usable months),24-47,410
+gor356,all truncated fits,history bin (truncated usable months),48-95,349
+gor356,all truncated fits,history bin (truncated usable months),96+,33
+gor356,all truncated fits,group (5.16),Other,86
+gor356,all truncated fits,group (5.16),bajada del palo oeste,63
+gor356,all truncated fits,group (5.16),bandurria sur,70
+gor356,all truncated fits,group (5.16),coiron amargo sur oeste,18
+gor356,all truncated fits,group (5.16),cruz de lorena,42
+gor356,all truncated fits,group (5.16),la amarga chica,149
+gor356,all truncated fits,group (5.16),lindero atravesado,35
+gor356,all truncated fits,group (5.16),loma campana,291
+gor356,all truncated fits,group (5.16),mata mora norte,13
+gor356,all truncated fits,group (5.16),sierras blancas,25
+gor356,all truncated fits,first producing year,2013,1
+gor356,all truncated fits,first producing year,2014,4
+gor356,all truncated fits,first producing year,2015,25
+gor356,all truncated fits,first producing year,2016,61
+gor356,all truncated fits,first producing year,2017,50
+gor356,all truncated fits,first producing year,2018,74
+gor356,all truncated fits,first producing year,2019,95
+gor356,all truncated fits,first producing year,2020,67
+gor356,all truncated fits,first producing year,2021,160
+gor356,all truncated fits,first producing year,2022,184
+gor356,all truncated fits,first producing year,2023,71
+gor356,all truncated fits,start band,2013-2016,91
+gor356,all truncated fits,start band,2017-2020,286
+gor356,all truncated fits,start band,2021+,415
+gor356,all truncated fits,b mode,free,792
+gor356,accepted on truncated fit,history bin (truncated usable months),24-47,294
+gor356,accepted on truncated fit,history bin (truncated usable months),48-95,298
+gor356,accepted on truncated fit,history bin (truncated usable months),96+,28
+gor356,accepted on truncated fit,group (5.16),Other,68
+gor356,accepted on truncated fit,group (5.16),bajada del palo oeste,59
+gor356,accepted on truncated fit,group (5.16),bandurria sur,52
+gor356,accepted on truncated fit,group (5.16),coiron amargo sur oeste,17
+gor356,accepted on truncated fit,group (5.16),cruz de lorena,33
+gor356,accepted on truncated fit,group (5.16),la amarga chica,104
+gor356,accepted on truncated fit,group (5.16),lindero atravesado,33
+gor356,accepted on truncated fit,group (5.16),loma campana,219
+gor356,accepted on truncated fit,group (5.16),mata mora norte,11
+gor356,accepted on truncated fit,group (5.16),sierras blancas,24
+gor356,accepted on truncated fit,first producing year,2014,3
+gor356,accepted on truncated fit,first producing year,2015,21
+gor356,accepted on truncated fit,first producing year,2016,51
+gor356,accepted on truncated fit,first producing year,2017,42
+gor356,accepted on truncated fit,first producing year,2018,63
+gor356,accepted on truncated fit,first producing year,2019,86
+gor356,accepted on truncated fit,first producing year,2020,54
+gor356,accepted on truncated fit,first producing year,2021,117
+gor356,accepted on truncated fit,first producing year,2022,128
+gor356,accepted on truncated fit,first producing year,2023,55
+gor356,accepted on truncated fit,start band,2013-2016,75
+gor356,accepted on truncated fit,start band,2017-2020,245
+gor356,accepted on truncated fit,start band,2021+,300
+gor356,accepted on truncated fit,b mode,free,620
+gor900,all truncated fits,history bin (truncated usable months),24-47,428
+gor900,all truncated fits,history bin (truncated usable months),48-95,354
+gor900,all truncated fits,history bin (truncated usable months),96+,35
+gor900,all truncated fits,group (5.16),Other,109
+gor900,all truncated fits,group (5.16),bajada del palo oeste,63
+gor900,all truncated fits,group (5.16),bandurria sur,72
+gor900,all truncated fits,group (5.16),coiron amargo sur oeste,18
+gor900,all truncated fits,group (5.16),cruz de lorena,42
+gor900,all truncated fits,group (5.16),la amarga chica,149
+gor900,all truncated fits,group (5.16),lindero atravesado,35
+gor900,all truncated fits,group (5.16),loma campana,291
+gor900,all truncated fits,group (5.16),mata mora norte,13
+gor900,all truncated fits,group (5.16),sierras blancas,25
+gor900,all truncated fits,first producing year,2013,1
+gor900,all truncated fits,first producing year,2014,5
+gor900,all truncated fits,first producing year,2015,25
+gor900,all truncated fits,first producing year,2016,62
+gor900,all truncated fits,first producing year,2017,52
+gor900,all truncated fits,first producing year,2018,79
+gor900,all truncated fits,first producing year,2019,96
+gor900,all truncated fits,first producing year,2020,73
+gor900,all truncated fits,first producing year,2021,165
+gor900,all truncated fits,first producing year,2022,187
+gor900,all truncated fits,first producing year,2023,72
+gor900,all truncated fits,start band,2013-2016,93
+gor900,all truncated fits,start band,2017-2020,300
+gor900,all truncated fits,start band,2021+,424
+gor900,all truncated fits,b mode,free,817
+gor900,accepted on truncated fit,history bin (truncated usable months),24-47,306
+gor900,accepted on truncated fit,history bin (truncated usable months),48-95,302
+gor900,accepted on truncated fit,history bin (truncated usable months),96+,30
+gor900,accepted on truncated fit,group (5.16),Other,84
+gor900,accepted on truncated fit,group (5.16),bajada del palo oeste,59
+gor900,accepted on truncated fit,group (5.16),bandurria sur,54
+gor900,accepted on truncated fit,group (5.16),coiron amargo sur oeste,17
+gor900,accepted on truncated fit,group (5.16),cruz de lorena,33
+gor900,accepted on truncated fit,group (5.16),la amarga chica,104
+gor900,accepted on truncated fit,group (5.16),lindero atravesado,33
+gor900,accepted on truncated fit,group (5.16),loma campana,219
+gor900,accepted on truncated fit,group (5.16),mata mora norte,11
+gor900,accepted on truncated fit,group (5.16),sierras blancas,24
+gor900,accepted on truncated fit,first producing year,2014,4
+gor900,accepted on truncated fit,first producing year,2015,21
+gor900,accepted on truncated fit,first producing year,2016,52
+gor900,accepted on truncated fit,first producing year,2017,44
+gor900,accepted on truncated fit,first producing year,2018,67
+gor900,accepted on truncated fit,first producing year,2019,87
+gor900,accepted on truncated fit,first producing year,2020,59
+gor900,accepted on truncated fit,first producing year,2021,119
+gor900,accepted on truncated fit,first producing year,2022,129
+gor900,accepted on truncated fit,first producing year,2023,56
+gor900,accepted on truncated fit,start band,2013-2016,77
+gor900,accepted on truncated fit,start band,2017-2020,257
+gor900,accepted on truncated fit,start band,2021+,304
+gor900,accepted on truncated fit,b mode,free,638

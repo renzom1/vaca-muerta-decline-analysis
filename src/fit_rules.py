@@ -43,7 +43,7 @@ def _params(con) -> dict[tuple[str, str], str]:
 # uncertainty, the lateral-unverified flag). They cannot change a fit, so they are left out of
 # model_version: editing them must not force a refit, and well_fit stays byte-identical to
 # stage 4. The list is explicit and recorded in docs/decisions.md (5.17, note on model_version).
-POST_FIT_DECISIONS = ("5.15", "5.16", "5.17", "5.18", "5.19")
+POST_FIT_DECISIONS = ("5.15", "5.16", "5.17", "5.18", "5.19", "5.20", "5.21", "5.22", "5.23", "5.24", "5.25")
 
 
 def params_hash(con) -> str:

@@ -63,3 +63,14 @@ decision,name,value,unit,status,description
 5.19,lateral_flag_pad_fraction,0.6,fraction,approved 2026-11-30 (set from one observed case),Lateral unverified: lateral below this fraction of the median valid lateral of its pad
 5.19,lateral_flag_pad_radius_m,100,m,approved 2026-11-30 (set from one observed case),Pad: other Vaca Muerta wells with a valid lateral whose wellheads lie within this distance
 5.19,lateral_flag_oil_window_producing_months,12,months,approved 2026-11-30,Oil window of the flag: first N producing months of usable history (model-free)
+5.20,hindcast_primary_comparison,E,,approved 2026-11-30,Primary hindcast comparison: E = model over the holdout's actual effective days; V (calendar days) always reported alongside
+5.20,hindcast_benchmark_months,3,months,approved 2026-11-30,Naive benchmark: flat rate = median effective-day rate of the last N fit-usable months of the truncated history
+5.21,hindcast_shutin_rule,tef0_or_no_oil,,approved 2026-11-30,Shut in during the holdout: any holdout month with tef = 0 or no oil; zero-oil wells listed and kept out of log metrics
+5.22,hindcast_bootstrap_draws,5000,draws,approved 2026-11-30,Pad bootstrap replicates for the median log ratio and the aggregate bias
+5.22,hindcast_bootstrap_seed,20261130,,approved 2026-11-30,Seed of every stage 6 random stream (combined with variant / population / cell indices)
+5.22,hindcast_interval_level,0.95,fraction,approved 2026-11-30,Percentile interval of the pad bootstrap
+5.22,hindcast_pad_radius_m,100,m,approved 2026-11-30,Pad: connected cluster of wellheads within this distance (bootstrap resampling unit)
+5.23,hindcast_min_wells_interpreted,20,wells,approved 2026-11-30,Cells with fewer hindcast wells are shown but not interpreted
+5.24,hindcast_headline_population,accepted_truncated,,approved 2026-11-30,Headline population: wells accepted on the truncated fit (5.14); all wells and accepted without the b = 0 flag always alongside
+5.25,eur_revision_headline_population,accepted_truncated,,approved 2026-11-30,EUR revision headline: wells accepted on the truncated fit; other populations alongside
+5.25,eur_revision_reconcile_tol_m3,0.01,m3,approved 2026-11-30,Per-well tolerance: EUR_full - EUR_trunc must equal holdout term + tail term within this

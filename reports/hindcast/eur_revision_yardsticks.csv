@@ -1,0 +1,4 @@
+sensitivity,all_areas_P50_ratio_to_base,abs_log_ratio,source
+horizon 20 y,0.922711,0.0804392,reports/eur/eur_sensitivity.csv
+Dmin 0.05,1.04074,0.039932,reports/eur/eur_sensitivity.csv
+Dmin 0.1,0.959921,0.0409043,reports/eur/eur_sensitivity.csv

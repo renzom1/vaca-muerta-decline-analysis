@@ -1,0 +1,5 @@
+set,wells,holdout_months,wells_missing_rows,missing_months,share_months_tef_below_days,share_months_tef_zero,share_months_no_oil,uptime_q10,uptime_q25,uptime_median,uptime_q75,wells_uptime_below_threshold,share_wells_uptime_below_threshold,uptime_threshold,criterion_share,criterion_outcome_primary,wells_shut_in_holdout,wells_no_holdout_oil,wells_stopped_before_holdout_no_restart
+base,811,9732,0,0,0.824188,0.0760378,0.0777846,0.579534,0.815178,0.91274,0.970521,364,0.448829,0.9,0.1,E,187,25,25
+min18,949,11388,0,0,0.821303,0.0770109,0.0785915,0.572767,0.818192,0.916548,0.969808,415,0.437302,0.9,0.1,E,212,31,32
+gor356,792,9504,0,0,0.824179,0.0733375,0.0743897,0.609471,0.822021,0.915326,0.9715,351,0.443182,0.9,0.1,E,178,23,23
+gor900,817,9804,0,0,0.825275,0.0756834,0.0774174,0.562559,0.81263,0.912493,0.970384,370,0.452876,0.9,0.1,E,188,25,25

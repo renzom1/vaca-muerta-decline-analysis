@@ -1,0 +1,33 @@
+set,step_number,step_name,wells_in,wells_excluded,wells_out,reasons
+base,0,hindcast set,811,0,811,
+base,1,truncated fit converged,811,0,811,
+base,2,accepted on the truncated fit (5.14) = headline (5.24),811,178,633,unstable forecast: 105; poor fit: 63; systematic misfit: 9; non-physical qi: 1
+base,3,accepted without the b = 0 flag,633,55,578,flag_b0_no_terminal_decline: 55
+base,4,shut in during the holdout (reported with and without),811,187,624,5.21: a holdout month with tef = 0 or no oil
+base,5,no holdout oil (listed; out of log metrics),811,25,786,154776; 155040; 155042; 156332; 156338; 156552; 156553; 156756; 157330; 157972; 158150; 159434; 159590; 159709; 160150; 160691; 160699; 160700; 161720; 161957; 161958; 162165; 162205; 162787; 163849
+base,6,"holdout oil but zero model forecast, E (model log ratio undefined)",786,5,781,144652; 146887; 156973; 157537; 158560
+base,7,"holdout oil but zero model forecast, V (model log ratio undefined)",786,5,781,144652; 146887; 156973; 157537; 158560
+min18,0,hindcast set,949,0,949,
+min18,1,truncated fit converged,949,0,949,
+min18,2,accepted on the truncated fit (5.14) = headline (5.24),949,214,735,unstable forecast: 108; poor fit: 91; systematic misfit: 13; non-physical qi: 2
+min18,3,accepted without the b = 0 flag,735,55,680,flag_b0_no_terminal_decline: 55
+min18,4,shut in during the holdout (reported with and without),949,212,737,5.21: a holdout month with tef = 0 or no oil
+min18,5,no holdout oil (listed; out of log metrics),949,31,918,154776; 155040; 155042; 156332; 156338; 156552; 156553; 156756; 157330; 157903; 157972; 158150; 159434; 159463; 159590; 159709; 160150; 160691; 160699; 160700; 161720; 161957; 161958; 162165; 162205; 162787; 163299; 163300; 163301; 163849; 164301
+min18,6,"holdout oil but zero model forecast, E (model log ratio undefined)",918,6,912,144652; 146887; 156973; 157537; 158560; 163417
+min18,7,"holdout oil but zero model forecast, V (model log ratio undefined)",918,5,913,144652; 146887; 156973; 157537; 158560
+gor356,0,hindcast set,792,0,792,
+gor356,1,truncated fit converged,792,0,792,
+gor356,2,accepted on the truncated fit (5.14) = headline (5.24),792,172,620,unstable forecast: 102; poor fit: 60; systematic misfit: 9; non-physical qi: 1
+gor356,3,accepted without the b = 0 flag,620,54,566,flag_b0_no_terminal_decline: 54
+gor356,4,shut in during the holdout (reported with and without),792,178,614,5.21: a holdout month with tef = 0 or no oil
+gor356,5,no holdout oil (listed; out of log metrics),792,23,769,154776; 155040; 155042; 156332; 156338; 156553; 156756; 157330; 157972; 158150; 159590; 159709; 160150; 160691; 160699; 160700; 161720; 161957; 161958; 162165; 162205; 162787; 163849
+gor356,6,"holdout oil but zero model forecast, E (model log ratio undefined)",769,3,766,144652; 156973; 158560
+gor356,7,"holdout oil but zero model forecast, V (model log ratio undefined)",769,3,766,144652; 156973; 158560
+gor900,0,hindcast set,817,0,817,
+gor900,1,truncated fit converged,817,0,817,
+gor900,2,accepted on the truncated fit (5.14) = headline (5.24),817,179,638,unstable forecast: 106; poor fit: 63; systematic misfit: 9; non-physical qi: 1
+gor900,3,accepted without the b = 0 flag,638,55,583,flag_b0_no_terminal_decline: 55
+gor900,4,shut in during the holdout (reported with and without),817,188,629,5.21: a holdout month with tef = 0 or no oil
+gor900,5,no holdout oil (listed; out of log metrics),817,25,792,154776; 155040; 155042; 156332; 156338; 156552; 156553; 156756; 157330; 157972; 158150; 159434; 159590; 159709; 160150; 160691; 160699; 160700; 161720; 161957; 161958; 162165; 162205; 162787; 163849
+gor900,6,"holdout oil but zero model forecast, E (model log ratio undefined)",792,5,787,144652; 146887; 156973; 157537; 158560
+gor900,7,"holdout oil but zero model forecast, V (model log ratio undefined)",792,5,787,144652; 146887; 156973; 157537; 158560

@@ -1,0 +1,17 @@
+set,full_history_accepted,truncated_accepted,wells
+base,True,True,551
+base,True,False,87
+base,False,True,82
+base,False,False,91
+min18,True,True,635
+min18,True,False,92
+min18,False,True,100
+min18,False,False,122
+gor356,True,True,540
+gor356,True,False,86
+gor356,False,True,80
+gor356,False,False,86
+gor900,True,True,551
+gor900,True,False,87
+gor900,False,True,82
+gor900,False,False,91

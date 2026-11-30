@@ -1,0 +1,12 @@
+group,wells,pads,interpreted,q10,q90,P10,P90,revision_q90_minus_q10,stage5_ln_P10_over_P90,note
+All areas,633,237,True,-0.248766,0.191924,98657.8,30431.7,0.440691,1.17617,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
+Other,79,47,True,-0.0900976,0.128176,100065,18647.7,0.218274,1.6801,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
+bajada del palo oeste,59,16,True,-0.13401,0.207463,99939.4,44803.2,0.341473,0.802284,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
+bandurria sur,54,18,True,-0.584855,0.173696,99595.3,34354.1,0.758551,1.06439,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
+coiron amargo sur oeste,17,5,False,0.0570198,0.274886,53806.6,27232.6,0.217866,0.680981,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
+cruz de lorena,33,11,True,-0.0568417,0.205653,76758.7,39402.2,0.262494,0.666845,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
+la amarga chica,104,38,True,-0.41946,0.198185,108040,32377.9,0.617645,1.20503,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
+lindero atravesado,33,16,True,-0.0763319,0.0725234,66658.3,26268.3,0.148855,0.931217,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
+loma campana,219,74,True,-0.313085,0.153566,98841.8,37815.9,0.466652,0.960791,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
+mata mora norte,11,5,False,-0.0158829,0.278667,83488,32212.1,0.29455,0.952361,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
+sierras blancas,24,7,True,-0.0720849,0.217582,70785.6,31290.4,0.289667,0.816344,description only: stability of EUR estimates vs EUR spread across wells; not EUR accuracy
