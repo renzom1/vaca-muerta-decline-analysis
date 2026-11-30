@@ -54,6 +54,16 @@ The baseline conventions are listed in [CLAUDE.md](../CLAUDE.md#analytical-conve
 | 5.13 | EUR horizon and economic limit |
 | 5.14 | Fit-quality metrics and rejection rule |
 
+**Decided in stage 5 (2026-11-27):**
+
+| Decision | Topic |
+|---|---|
+| 5.15 | EUR per well, populations and sensitivity mechanics |
+| 5.16 | Groups: counting basis and minimum for type curves (5.6 stays for the stage 3–4 reports) |
+| 5.17 | Type curves: time axis, pre-peak months, definition |
+| 5.18 | Uncertainty: percentile method, bootstrap, fixed-`b` propagation |
+| 5.19 | Lateral unverified: laterals that production contradicts (2026-11-30) |
+
 Thresholds live once in [`config/analysis_params.csv`](../config/analysis_params.csv), keyed by decision number. SQL reads them through `param_num` / `param_text`, and never hardcodes a rule value.
 
 All stage 3 evidence refers to the 2026-10-31 snapshot. The evidence population is the 3,116 "candidate wells" that pass decision 1 (Vaca Muerta, SHALE, first producing month from 2013). Files cited below are in `reports/profile/` and `reports/figures/`. The proposals and the full evidence are in [`docs/plans/stage-3-gate2-proposals.md`](plans/stage-3-gate2-proposals.md). Rules were judged on data-quality evidence only, never on fit, EUR or hindcast outcomes.
@@ -185,7 +195,9 @@ Implemented in `sql/13_well_history.sql` and `sql/14_well_month_fit.sql`.
 
 ### 5.6 Minimum wells per area; operators
 
-**Date:** 2026-11-04. **Status:** approved by the author (gate 2). The minimum is **provisional until stage 5**, which recomputes the stability on the real universe and EUR.
+**Date:** 2026-11-04. **Status:** approved by the author (gate 2). The minimum was **provisional until stage 5**.
+
+**Since 2026-11-27, 5.16 sets the type-curve minimum:** 25 accepted wells, in its own parameter `type_curve_min_accepted_wells_per_group`. The value 20 here stays as the provisional threshold of the stage 3 and 4 reports (`universe_by_area.csv`, `fit_rejection_by_area_reason.csv`), which are therefore unchanged.
 
 **Rules:**
 1. **Minimum wells per area:** an area needs at least **20 universe wells** (`min_wells_per_area`) for its own type curve. Smaller areas are pooled as "Other", and the pooled areas are listed.
@@ -403,3 +415,155 @@ Implemented in `sql/13_well_history.sql` and `sql/14_well_month_fit.sql`.
 - Stage 5 must therefore report the **rejected share by area and by start year**, and show the type curves **with and without** the rejected wells.
 
 **Evidence** (`gate2_rejections.csv`, `gate2_sample.csv`): with free `b` ≤ 2 and the robust loss, 470 of 1,471 wells were rejected (194 poor fit, 251 unstable). With fixed `b`, unstable forecasts fall to 47. Poor fits barely change with the definition: they reflect broken or erratic data, as the sample figures show.
+
+---
+
+Stage 5 records: plan with the criteria written before any computation, [`plans/stage-5-plan.md`](plans/stage-5-plan.md); gate 2 evidence, [`plans/stage-5-gate2-proposals.md`](plans/stage-5-gate2-proposals.md). Evidence files are in `reports/eur/` (`gate2_*.csv`) and `reports/figures/stage5_gate2_*.png`. Nothing below was chosen by its EUR level, the width of its range or a hindcast result.
+
+### 5.15 EUR per well, populations and sensitivity mechanics
+
+**Date:** 2026-11-27. **Status:** approved by the author (stage 5 gate 1).
+
+**Rules:**
+1. **EUR = observed + forecast.**
+   - **Observed:** all `prod_pet` from the first producing month to the end of the usable history (5.3, 5.5), including months excluded from the fit (`well_fit.cum_oil_usable_m3`).
+   - **Forecast:** the integral of the fitted model (5.10–5.12) from the end of the usable history to the earlier of the horizon (5.13, counted from the first producing month) and the economic limit (5.13). It is 0 if the model is already below the limit. Future months assume `tef` = days in the month (5.3).
+   - The forecast continues the **fitted curve**, not the last observed rate. The gap between the two at the end of the history is reported per well (`rate_gap_at_end_ln`).
+   - Wells whose usable history was cut (long shut-in or re-frac) have an EUR for the **original completion only**, and are listed.
+   - The observed share of EUR is reported for every well.
+2. **Normalization (decision 1, unchanged): EUR per 1,000 m of lateral.**
+   - It assumes linear scaling. The measured elasticity of EUR with lateral, within area, is **0.77 (95% interval 0.65–0.88), and 8 of 11 areas fall below 1** (`gate2_lateral_linearity.csv`). That statement goes next to every normalized figure and table.
+   - EUR per well (not normalized) and the median lateral per group are published alongside.
+   - **The sub-linearity is in the data, not only in the forecast.** On the same wells, the model-free elasticity of oil in the first 12 producing months is **0.88 (0.79–0.96)** within area. Within start-year bands it is 0.97 (2013–2016), 1.02 (2017–2020) and **0.61 (0.43–0.74) for 2021+** (`gate2_lateral_modelfree.csv`). So it is not an artefact of the fixed `b` of young wells.
+3. **Populations**, each reported with its well count per group:
+   - **base** = accepted fits;
+   - **all fitted** = accepted + rejected;
+   - **base without flagged** = accepted fits without `flag_b0_no_terminal_decline`.
+4. **Sensitivities** (values in `analysis_params`, 5.2, 5.11, 5.12, 5.13):
+   - `b` ≤ 1.5 refits the free-`b` wells; fixed-`b` wells are unchanged.
+   - `Dmin` 5% and 10% refit every well.
+   - All three refits re-evaluate acceptance with 5.14.
+   - The horizon and economic-limit sensitivities change only the forecast.
+   - The GOR thresholds change the universe through `well_universe_for()` (`sql/15`, a table macro since 2026-11-27, byte-identical to the previous table). Wells entering at the higher threshold are fitted with the same code and rules.
+   - The base `well_fit` is never overwritten. Sensitivity fits go to `well_fit_sens`.
+5. **Two ratios to the base wherever the population changes:**
+   - on each variant's own accepted population;
+   - on the **common set** of wells in both, so model change and population change are separable.
+   - The counts entering, leaving and in common are given with each.
+
+### 5.16 Groups: counting basis and minimum
+
+**Date:** 2026-11-27. **Status:** approved by the author (stage 5 gate 2). It sets the type-curve minimum. The provisional 5.6 value (20 universe wells) is kept only as the threshold of the stage 3–4 reports, so those outputs do not change retroactively.
+
+**Rules:**
+1. **Group = `areapermisoconcesion_norm`.** An area gets its own type curve if it has at least **25 wells in the base population** (accepted fits) (`5.16 type_curve_min_accepted_wells_per_group`). Other areas are pooled as "Other" and listed.
+   - Its parameter, like every post-fit parameter, is left out of the `model_version` hash. See the note in 5.17.
+2. **Membership is fixed from the base population** and used unchanged in every population and sensitivity. Variants therefore compare like with like. Wells that enter only at the GOR 900 threshold join the group of their area, or "Other" if the area has no own group.
+3. **Reported per group:**
+   - wells per population;
+   - usable-history length;
+   - first-production year (start-year shares);
+   - forecast share of EUR;
+   - rejected share;
+   - median lateral.
+
+**Criterion (written before computing):** keep 20 unless, in areas with at least 60 accepted wells, the median relative 95% half-width at n = 20 exceeds 20% for P50 or 30% for P10. In that case, take the smallest n in {25, 30, 40} that meets both.
+
+**Evidence** (`gate2_group_min_summary.csv`):
+- At n = 20 the median half-width is 26.3% for P10 and **20.3% for P50**, which fails.
+- At n = 25 it is 23.3% and 19.3%, which passes.
+- The P50 margin is small; the criterion was applied as written.
+- **Result:** 9 areas get their own group. Bajada del Palo Este and Bandurria Centro (21 accepted each) are pooled.
+
+**The spread of EUR across wells** mixes true well-to-well variability with each well's forecast error. P10–P90 is therefore wider than the true variability by an amount stage 5 does not measure. Stage 6 quantifies the forecast error.
+
+### 5.17 Type curves: time axis, pre-peak months, definition
+
+**Date:** 2026-11-27. **Status:** approved by the author (stage 5 gate 2).
+
+**Rules:**
+1. **Time axis:** effective months since the first producing month (the 5.13 horizon origin), in monthly bins from 0 to 360. Rates are m³ per effective day per 1,000 m of lateral.
+2. **Each well's rate curve `r_i(t)`:**
+   - **Up to the middle of the peak month** (the fit start), observed volumes, each month spread uniformly over its effective-time span. The months before the peak (ramp-up) are therefore **included with their observed rates**.
+   - **After that,** the fitted model rate, set to zero below the economic limit. The model is never extrapolated before its t = 0.
+3. **Published definition: A-local.**
+   - For each percentile (P10, P50, P90 of EUR per 1,000 m), the shape is the median unit shape (`r_i / its volume`) of the wells whose EUR per 1,000 m lies within **±10 percentile points** of it (`a_local_half_window`).
+   - That shape is scaled so its volume equals the EUR percentile **exactly**. The set of wells is the same at every time.
+   - **A** (one median shape for the group), **B1** (percentiles of observed rates) and **B2** (percentiles of `r_i`) are shown alongside on the same data. They come with the volume mismatch of B1/B2 against the EUR percentiles and the wells contributing to B1 at each time.
+
+**Criterion (written before computing):** with `F12` = the share of a well's volume produced in its first 12 effective months:
+- recommend A-local if, in most areas with their own curve, the Spearman correlation of `F12` with EUR per 1,000 m has `|rho|` ≥ 0.3 and a 95% interval excluding 0;
+- otherwise A, with a band of shapes if `Q75/Q25` of `F12` exceeds 1.5 in most areas.
+
+**Evidence** (`gate2_shape_dispersion.csv`, `gate2_shape_verdict.csv`):
+- The dependence threshold is exceeded in **8 of 11** areas, with rho from −0.27 to −0.79, all negative.
+- The spread threshold is exceeded in 5 of 11.
+- With the minimum of 25 it is 8 of 9 areas, so the outcome is the same.
+
+**Caveats:**
+- **The F12–EUR dependence is partly mechanical.** `F12` is first-year volume divided by the well's total volume, and that total is closely tied to EUR, the variable it is correlated with. A flatter forecast raises EUR and lowers `F12` at the same time.
+  - The verdict therefore rests on the criterion **as written**, not on a claim that high- and low-EUR wells truly differ in shape.
+  - A-local costs nothing when shapes don't depend on EUR: the local medians then coincide with the group median, and **A-local reduces to A**.
+- **A decoupled check, report only, does not change the decision** (`gate2_shape_decoupled.csv`).
+  - The check is the observed rate at usable month 24 over usable month 12, which shares no denominator with EUR, on wells with at least 24 usable months.
+  - Its correlation with EUR per 1,000 m is positive in 7 of 11 areas (Bajada del Palo Este has only 6 qualifying wells). Its interval excludes 0 only in **Loma Campana: 0.22 (0.10–0.34)**.
+  - So the observed data show at most a weak link between shape and EUR level, and most of the `F12` dependence is the mechanical coupling.
+- **Each A-local shape rests on about 20% of the group's wells.** The count is published with each curve.
+
+**Note on `model_version` (added 2026-11-27, extended 2026-11-30).**
+- `model_version` = `modified-hyperbolic-arps 5.10-5.14 params:<sha12>`, where the hash covers every row of `analysis_params` **except** the decisions in `fit_rules.POST_FIT_DECISIONS`.
+- **The excluded keys, explicitly:**
+  - **5.15:** none yet;
+  - **5.16:** `type_curve_min_accepted_wells_per_group`;
+  - **5.17:** `type_curve_definition`, `a_local_half_window`;
+  - **5.18:** `percentile_method`, `bootstrap_draws`, `bootstrap_seed`, `bootstrap_interval_level`, `fixed_b_grid_min`, `fixed_b_grid_max`, `fixed_b_grid_step`, `fixed_b_common_values`, `fixed_b_dist_min_usable_months`, `fixed_b_dist_max_usable_months`;
+  - **5.19:** `lateral_flag_robust_sd`, `lateral_flag_pad_fraction`, `lateral_flag_pad_radius_m`, `lateral_flag_oil_window_producing_months`.
+- **Why:**
+  - these parameters are read only after the fit (EUR, groups, type curves, uncertainty, the lateral flag) and cannot change a fitted parameter, a rejection or the fit universe;
+  - including them would force a refit on every stage 5 edit and change `well_fit.csv`, which must stay byte-identical to stage 4;
+  - with them excluded, the hash equals the stage 4 one (`5ac2c6f083ef`).
+- **Any new post-fit decision must be added to that tuple.** Any parameter that can affect a fit must not be.
+
+### 5.18 Uncertainty: percentile method, bootstrap, fixed-`b` propagation
+
+**Date:** 2026-11-27. **Status:** approved by the author (gate 1 for the bootstrap and percentile method, gate 2 for the `b` distribution).
+
+**Rules:**
+1. **Percentiles:** `numpy.quantile(..., method="linear")` (Hyndman–Fan type 7). P10 = 0.90 quantile (high case), P50 = 0.50, P90 = 0.10 quantile (low case).
+2. **Bootstrap:** resample wells with replacement within each group, with **5,000 draws** and a fixed seed (`bootstrap_draws`, `bootstrap_seed`). Each population, sensitivity and group has its own reproducible stream. 95% percentile intervals are given for P10, P50 and P90, and P90 is stated as the least certain end.
+3. **Fixed-`b` propagation** (the 5.11b wells):
+   - **Refit grid:** each fixed-`b` well is refitted at every `b` in the grid **0.0–2.0 step 0.1**, plus the common-`b` values. The code and rules are the same; only `qi` and `di` are free. The well keeps its EUR and its 5.14 outcome at each `b`.
+   - The grid starts at 0 rather than the planned 0.2, so it covers the whole support of the chosen distribution (7% of which is at `b` = 0).
+   - **The population is held at the base.** The number of wells that would fail 5.14 at each `b` is reported.
+   - **Scenario 1, independent draws:** in each bootstrap replicate, every fixed-`b` well draws its own `b` from the empirical `b` of **accepted free-`b` fits with 24–47 usable months**, and takes the EUR at that `b`, interpolated linearly on the grid.
+     - The distribution covers the free-`b` bin medians (IQR 0.91–1.76 vs medians 1.21–1.49; `gate2_b_candidates.csv`).
+     - It includes estimation noise: the `b`–`di` trade-off, 15.6% at the `b` = 2 cap and 7.1% at 0. **Its spread is an upper bound on the true spread** of `b` among short wells.
+     - It is reported twice: with `b` draws only, and combined with the well bootstrap.
+   - **Scenario 2, common `b`:** all fixed-`b` wells take the same `b`, in turn **0.8, 1.06, 1.36 and 1.6** (`fixed_b_common_values`). This is the coherent shift that independent draws average out.
+
+### 5.19 Lateral unverified: laterals that production contradicts
+
+**Date:** 2026-11-30. **Status:** approved by the author (option A of [`plans/stage-5-lateral-quality-proposal.md`](plans/stage-5-lateral-quality-proposal.md), with one addition: a per-well variant without the flagged wells).
+
+**Rule** (computed in SQL, `sql/17_lateral_flag.sql`, table `well_lateral_flag`; parameters in `analysis_params`, 5.19). A well is flagged **lateral unverified** when **both** hold:
+1. **Its oil is extreme for its lateral.** Oil over the first 12 producing months of usable history, per 1,000 m of lateral, is more than **3 robust standard deviations** above the fit-universe median on the log scale (robust SD = 1.4826 × MAD). It is model-free.
+2. **Its lateral is short for its pad.** The lateral is below **60% of the median valid lateral of its pad**: the other Vaca Muerta wells whose wellheads lie within **100 m**, counting only laterals valid under 5.1.
+
+**Treatment:**
+- **Excluded** from every per-1,000 m statistic (percentiles, bootstrap, sensitivity ratios, fixed-`b` tables) and from the type curves, which are per 1,000 m.
+- **Kept** in every per-well result and in the populations, groups and funnel, because only the lateral is doubtful.
+- **Named** in the tables (`excluded_lateral_unverified`, `lateral_unverified_wells`, funnel step 4).
+- **Shown as an extra variant:** per-well EUR statistics are also published without the flagged wells, as the population `base_without_lateral_flag`, next to "without the `b` = 0 flag". The reader can then see the effect is small whichever explanation holds.
+- The flag never changes the universe, the usable history or a fit. It is a post-fit parameter (note in 5.17).
+
+**Limits, stated with the rule:**
+- **The thresholds were set from a single observed case,** `idpozo` 164941 (robust z 7.1; lateral 1,116 m = 43% of its pad median of 2,620 m).
+- **There is no evidence that the rule generalizes.** In this snapshot it flags only that well. The next wells by robust z, 164127 (3.3) and 162246 (3.1), have laterals consistent with their pads.
+- **The two explanations cannot be separated with public data:**
+  - the lateral is understated;
+  - production of pad neighbours is reported under one `idpozo`. Two wells of the same pad produce with no Adjunto IV record, and 164941's absolute first-year oil is the highest of the universe.
+  - Under the first, only the per-1,000 m figures are wrong, and the rule removes the well from them. Under the second, its per-well EUR is also inflated, which is why the per-well variant without it is shown.
+
+**Evidence:** `reports/eur/quality_*.csv` (`src/lateral_quality.py`); [`plans/stage-5-lateral-quality-proposal.md`](plans/stage-5-lateral-quality-proposal.md).
+
+**Effect, for information only** (it was not used to set the rule; `eur_percentiles.csv`): per-well all-areas P50 is 134,636 m³ without the flagged well (`base_without_lateral_flag`) against 134,677 with it (`base`).

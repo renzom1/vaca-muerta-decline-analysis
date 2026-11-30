@@ -61,7 +61,7 @@ Each section: Observations / Inferences / Hypotheses / Uncertainty / Needs addit
 
 **Where usable history ends** [`usable_history_end_reasons.csv`]: at T for 1,444 fit-universe wells, at a long shut-in for 23, and at a re-frac for 4.
 
-**Areas** [`universe_by_area.csv`; minimum 20 wells, provisional]. **Base:** the 1,471 fit-universe wells, in 38 areas.
+**Areas** [`universe_by_area.csv`; minimum 20 wells, provisional; the type-curve groups of stage 5 use 5.16 instead]. **Base:** the 1,471 fit-universe wells, in 38 areas.
 - 15 areas have their own type curve: 1,334 wells.
 - 23 areas are pooled as "Other": 137 wells. Check: 1,334 + 137 = 1,471.
 - The four largest areas are Loma Campana (388 wells; 291 in the hindcast set), La Amarga Chica (261), Bandurria Sur (159) and Bajada del Palo Oeste (131).
@@ -103,7 +103,7 @@ Each section: Observations / Inferences / Hypotheses / Uncertainty / Needs addit
 - **588 m³/m³ cuts through a continuous range:** 151 candidate wells switch class if it moves ±25%, against 32 at the density valley [`gor_threshold_sensitivity.csv`].
 - **Long shut-in threshold (24 months):** decided on 128 episodes of 12–23 months and 111 of 24+ months among candidate wells [`ev_shutin_length.csv`]; stage 4 repeats the fits at 12 months.
 - **Adjunto IV is preliminary.** 32 candidate wells have impossible fracture dates, and laterals are taken as reported.
-- **The minimum of 20 wells per area is provisional,** set on a proxy (12-month oil per 1,000 m), not on EUR.
+- **The minimum of 20 wells per area is provisional,** set on a proxy (12-month oil per 1,000 m), not on EUR. For the type curves, stage 5 sets its own minimum of 25 accepted wells (5.16).
 
 ### Needs additional data
 
@@ -228,4 +228,129 @@ Peak rate is the highest oil rate within the first 12 producing months of usable
 - **Bottomhole pressure or flowing pressure,** to tell transient from boundary-dominated flow and constrain `b` physically rather than statistically.
 - **Choke and facility records** (curtailment, takeaway limits), to separate operating breaks from reservoir decline in the rejected wells.
 - **Longer histories:** the oldest wells in the universe have about 11 years, so the terminal decline and years 20–30 of every forecast are extrapolation.
+
+---
+
+## Stage 5: EUR and type curves
+
+**Records:** plan [`docs/plans/stage-5-plan.md`](../docs/plans/stage-5-plan.md); gate 2 evidence [`docs/plans/stage-5-gate2-proposals.md`](../docs/plans/stage-5-gate2-proposals.md); decisions 5.15–5.19.
+
+**Saved outputs:** CSVs in `reports/eur/`, figures `reports/figures/stage5_*.png`.
+
+**How to read every number here:**
+- EUR is a statistical forecast from production data, **not a reserves estimate**.
+- P10 = high case (0.90 quantile), P90 = low case.
+- 95% bootstrap intervals in brackets (5,000 draws).
+- Per 1,000 m figures assume EUR scales linearly with lateral, but the measured within-area elasticity is **0.77 (0.65–0.88), with 8 of 11 areas below 1** (`gate2_lateral_linearity.csv`).
+- **Per 1,000 m figures exclude the one lateral-unverified well (5.19), `idpozo` 164941.** Per-well figures include it unless the population says otherwise.
+
+### Observations
+
+**Populations and groups** [`eur_funnel.csv`, `eur_groups.csv`]:
+- **Base (accepted fits):** 1,095 wells. All fitted: 1,471. Base without the `b` = 0 flag: 1,038. Base without the lateral flag: 1,094.
+- **Per 1,000 m statistics and type curves** use 1,094 of the 1,095 base wells (funnel step 4: 164941 excluded, kept in per-well results).
+- **Groups:** 9 areas reach 25 accepted wells and have their own group (871 base wells). 224 base wells in 29 areas are pooled as "Other". Check: 871 + 224 = 1,095.
+- **Groups differ in composition:**
+  - first production from 2021 onward is 45% of base wells in Loma Campana and 94% in Mata Mora Norte;
+  - wells with 12–23 usable months are 12% in Loma Campana and 53% in "Other";
+  - the median lateral runs from 2,107 m (Loma Campana) to 3,000 m (Lindero Atravesado).
+
+**EUR per 1,000 m, base population** [`eur_percentiles.csv`, sensitivity "base", metric `eur_per_1000m_m3`]:
+- **All areas: P10 98,658 m³ [93,222–102,167], P50 57,195 [55,467–58,639], P90 30,432 [28,154–32,107]** (1,094 wells, median lateral 2,509 m).
+- **Loma Campana:** P10 98,842 [90,686–106,084], P50 62,168 [58,979–65,074], P90 37,816 [33,526–40,819] (288 wells).
+- **P50 by group:** from 42,280 (Coirón Amargo Sur Oeste) to 63,408 (Bajada del Palo Oeste, 121 wells without 164941).
+- **P90 is the least certain end.** "Other" has the lowest P90, 18,648 [16,398–23,275].
+- **EUR per well** (not normalized, same file, metric `eur_m3`): all areas P50 134,677 m³ [130,193–139,382] (1,095 wells); Loma Campana 125,729.
+
+**Other populations** (same file):
+- **All fitted:** all-areas P50 54,888 per 1,000 m, 4.0% below the base (54,888 / 57,195 = 0.960). P90 28,345.
+- **Without the `b` = 0 flag:** P50 57,626 and P90 31,127.
+- **Without the lateral-unverified well** (per well, `base_without_lateral_flag`):
+  - all areas: P10 247,460 m³, P50 134,636 and P90 65,768, against 247,908, 134,677 and 65,791 with it (ratios 0.998, 1.000 and 1.000);
+  - Bajada del Palo Oeste: P50 169,616 against 170,486 (ratio 0.995).
+  - The effect is small whichever explanation of 164941 holds (5.19).
+
+**Most of a young well's EUR is forecast** [`gate2_eur_behaviour.csv`, `stage5_observed_share.png`]:
+- the median observed share is 0.36 for 12–23 usable months and 0.70 for 96+;
+- over the whole base population it is 0.51.
+
+**Sensitivities, all areas, base population, P50 ratio to base** [`eur_sensitivity.csv`, `stage5_sensitivity.png`]:
+- **horizon 20 years: 0.923**, the largest effect (P10 0.915, P90 0.932); by group from 0.910 to 0.950;
+- **`Dmin`:** 0.05 gives 1.041 and 0.10 gives 0.960;
+- **`b` ≤ 1.5: 0.986** on the own population and 0.985 on the 1,086 wells common to both. P10 is 0.973 own vs 0.980 common, so part of that change is population change (7 wells enter, 8 leave);
+- **economic limit:** 2 m³/d gives 0.993 at P50 but **0.954 at P90**; 0.5 m³/d gives 1.000;
+- **GOR:** 356 gives 1.001 (36 base wells leave) and 900 gives 0.998 (13 enter). On the common set both are 1.000 by construction, since the same wells keep the same fits.
+
+**Fixed `b` of the 288 base wells with 12–23 usable months in the per-1,000 m statistics** (289 minus 164941) [`eur_fixed_b.csv`, `stage5_fixed_b.png`]:
+- **Common `b`, all areas, P50 ratio to base:** 0.958 at 0.8, 1.027 at 1.36 and 1.053 at 1.6.
+- **Groups with many short wells move more.** Bandurria Sur ranges from 0.916 to 1.193, Mata Mora Norte from 0.980 to 1.220, and "Other" from 0.907 to 1.212.
+- **Independent draws,** all areas: the median-replicate P50 ratio is 1.019. Combined with the well bootstrap, P50 is 58,259 [56,509–59,950].
+- **5.14 failures:** at `b` = 0.8, 13 of the 288 would fail 5.14; at 1.36 and 1.6, 2 would. The population was held at the base.
+
+**Type curves** [`type_curves.csv`, `type_curve_volumes.csv`, `stage5_type_curves.png`]:
+- The volume of every A-local and A curve equals its EUR percentile (control total).
+- **A-local wells per percentile:** 58 in Loma Campana, 7–8 in the smallest groups. Bajada del Palo Oeste's curves use 121 wells, excluding 164941 (named in `type_curve_volumes.csv`).
+- **B2 (rate percentiles of the well curves):** the P50 volume is 0.92–1.04 of the P50 EUR, and the P90 volume 0.66–0.94 of the P90 EUR.
+
+**Linearity with lateral, no model** [`gate2_lateral_modelfree.csv`, `stage5_eur_vs_lateral.png`]:
+- Oil in the first 12 producing months has a within-area elasticity of **0.88 (0.79–0.96)** on the 913 base wells of the 11 gate 2 areas.
+- **By first-production band** (pooled within area): 0.97 (0.44–1.53) for 2013–2016, 1.02 (0.85–1.21) for 2017–2020, and **0.61 (0.43–0.74) for 2021+**.
+- The model EUR shows the same pattern by band: 1.15, 0.92 and 0.70.
+
+**Shape vs EUR, decoupled check** [`gate2_shape_decoupled.csv`]:
+- The check is the observed rate at usable month 24 over usable month 12.
+- Its Spearman correlation with EUR per 1,000 m is positive in 7 of 11 areas, but its interval excludes 0 only in Loma Campana: 0.22 (0.10–0.34).
+
+**The highest EUR per 1,000 m** belongs to a short-lateral, short-history accepted well [`well_eur.csv`]:
+- the well is `idpozo` 164941, in Bajada del Palo Oeste, with a 1,116 m lateral and 12–23 usable months;
+- its EUR per 1,000 m is 546,532 m³;
+- it is the only well flagged lateral unverified (5.19, `flag_lateral_unverified`), so this value is not in any per-1,000 m statistic.
+
+**Lateral vs production, data-quality check** (report only, nothing filtered) [`quality_lateral_distribution.csv`, `quality_top15_first12_per_1000m.csv`, `quality_top15_qi_per_1000m.csv`, `quality_lateral_indicators.csv`]:
+- **Distributions over the 1,471 fit-universe wells:**
+  - oil in the first 12 producing months per 1,000 m has a median of 14,096 m³, P99 28,146 and maximum 163,168 (11.6× the median);
+  - `qi` per 1,000 m has a median of 67.0 m³/d, P99 152.8 and maximum 844.5.
+  - 3 wells lie more than 3 robust standard deviations above the median (on the log scale) on both metrics: 164941, 164127 and 162246.
+- **164941 is unique.** Its robust z is 7.1, against 3.1–3.3 for the next two.
+  - It also has the highest **absolute** first-year oil of the universe: 182,096 m³, against 125,136 for the runner-up, whose lateral is 3,014 m. So the anomaly is not only a matter of dividing by a short lateral.
+  - **Pad:** its wellhead sits within 100 m of 6 other wells. Their median lateral is 2,620 m, including 164942 (3,220 m, 88,991 m³ in its first 12 producing months). Two pad wells (164944, 165698) produce with **no Adjunto IV record**.
+  - **Lateral vs stage count:** 1,116 m with 24 stages is 46 m per stage, just below the universe 5th percentile (49 m), with 5.1 t of proppant per metre (P95 is 4.65). Both values come from the same Adjunto IV record, so they cannot corroborate each other.
+- **Same sigla, several wellbores:** no fit-universe idpozo reports more than one sigla, in production or in Adjunto IV, and no other idpozo shares 164941's sigla. A sigla check therefore can't show that several wellbores report under one idpozo.
+- **The other 14 wells of each top 15** have laterals consistent with their stage counts (spacing inside the 5–95% range, or just below it) and with their pad medians. Their first-year oil per 1,000 m is at most 3.2× the median, so they look like strong wells rather than data errors.
+- **Across the universe:**
+  - 28 wells (1.9%) have a lateral below 60% of their pad median, counting every pad neighbour with an Adjunto IV record (descriptive). The 5.19 rule counts only valid laterals; it flags one well, because only 164941 also meets the robust-z condition (`well_lateral_flag`);
+  - 49 (3.3%) have a pad neighbour producing with no Adjunto IV record;
+  - 5 report different laterals on their own fracture jobs;
+  - 148 (10%) have a stage spacing outside the universe 5–95% range.
+
+### Inferences
+
+- **Sub-linear scaling with lateral appears in the observed data, concentrated in 2021+ wells.**
+  - Pooled within area, the model-free first-year elasticity is 0.88 (0.79–0.96) against 0.77 (0.65–0.88) for EUR, so the forecast adds part of the gap.
+  - The robust part is in the observed data. In 2021+ wells first-year oil scales at 0.61 (0.43–0.74), close to 0.70 for EUR. In 2013–2020 wells, the first-year intervals include 1 (`gate2_lateral_modelfree.csv`).
+  - **Consequence:** EUR per 1,000 m favours short laterals, and comparing groups with different lateral mixes inherits that.
+- **The horizon convention moves EUR more than any other committed assumption:** −7.7% at P50 for 20 instead of 30 years (1 − 0.923). `Dmin` follows at about ±4%. The GOR threshold, the economic limit (except at P90) and the `b` cap move P50 by under 2%.
+- **The fixed `b` matters mainly for groups dominated by short histories.** For all areas a coherent shift in `b` moves P50 between −4% and +5%; Bandurria Sur, Mata Mora Norte and "Other" move up to about ±20%. Independent draws understate this, as expected.
+- **Rejected wells pull the low end down.** With them included, P90 falls from 30,432 to 28,345 per 1,000 m (ratio 0.931) and P50 by 4.0%.
+- **One doubtful well does not move the results.** Removing 164941 changes all-areas per-well percentiles by at most 0.2% and Bajada del Palo Oeste's per-well P50 by 0.5%, so neither explanation of its anomaly matters for the conclusions.
+
+### Hypotheses
+
+- **The lower first-year oil per metre in long 2021+ laterals** may reflect completion intensity not scaling with length, tighter spacing (parent–child interference) or managed early rates. None of these is measured here.
+- **The weak positive link between flatter decline and higher EUR in Loma Campana** may reflect its mix of old and new wells. It is not established for other areas.
+
+### Uncertainty
+
+- **The spread of EUR across wells is not pure well-to-well variability.** It mixes true differences between wells with each well's own forecast error, so the P10–P90 range of a group is wider than the true variability, by an amount this stage does not measure. Stage 6 (hindcast) quantifies the forecast error.
+- **The forecast share is large:** a median of 0.49 of EUR over the base population (1 − 0.51). Years 20–30 of every forecast are extrapolation beyond the oldest wells.
+- **The `b` draws come from fits with estimation noise,** so the independent-draw interval is an upper bound on the dispersion from `b`. The common-`b` scenarios bound a coherent shift only within 0.8–1.6.
+- **The lateral of 164941 (and possibly its volumes) is unverified.** Its absolute first-year oil is the highest of the universe and twice that of a 3,220 m neighbour on the same pad, where two wells produce with no Adjunto IV record. Either the lateral is understated, or production of several pad wells is allocated to it; public data cannot tell which.
+  - Under 5.19 it is excluded from every per-1,000 m statistic and type curve, kept in per-well results, and shown in a per-well variant without it.
+  - The 5.19 thresholds were set from this single case, and there is no evidence that the rule generalizes.
+- **Groups below 40 wells have wide P10 and P90 intervals.** Coirón Amargo Sur Oeste P90 is 27,233 [18,832–34,050], and their A-local shapes rest on 7–8 wells.
+
+### Needs additional data
+
+- **Completion design per well** (stages, proppant per metre, spacing), to explain the lateral sub-linearity instead of normalizing it away.
+- **Longer histories** for 2021+ wells, to replace the fixed `b` with fitted values.
 

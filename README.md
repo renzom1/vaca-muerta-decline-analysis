@@ -2,7 +2,7 @@
 
 Decline curve analysis of horizontal shale-oil wells in Vaca Muerta (Neuquén Basin, Argentina) using public, well-level monthly production data.
 
-> **Status:** ingest, load, profiling and decline fitting done (snapshot 2026-10-31). A modified hyperbolic Arps decline was fitted to all **1,471** oil-window horizontal wells in the universe: **1,095** fits are accepted and 376 rejected by quality rules written before fitting (kept and reported, not dropped). Type curves are next. Results so far: [reports/findings.md](reports/findings.md).
+> **Status:** ingest, load, profiling and decline fitting done (snapshot 2026-10-31). A modified hyperbolic Arps decline was fitted to all **1,471** oil-window horizontal wells in the universe: **1,095** fits are accepted and 376 rejected by quality rules written before fitting (kept and reported, not dropped). EUR per well, P10/P50/P90 of EUR per 1,000 m of lateral by area (with bootstrap intervals) and type curves are done, with every committed sensitivity alongside. EUR is a production-data forecast, not a reserves estimate. One well whose lateral is contradicted by its production is left out of the per-1,000 m figures (decision 5.19); per-well results are shown with and without it. The hindcast is next. Results so far: [reports/findings.md](reports/findings.md).
 
 ## Question
 
@@ -40,6 +40,7 @@ notebooks/         narrative notebooks calling src/
 reports/figures/   saved figures
 reports/profile/   stage 3 evidence tables (CSV), incl. the exclusion funnel
 reports/fit/       stage 4 per-well fits (well_fit.csv), fit funnel, sensitivity and gate 2 evidence
+reports/eur/       stage 5 EUR per well, P10/P50/P90 by group, type curves, sensitivities, gate 2 evidence
 tests/             unit tests on synthetic data (python -m unittest discover -s tests)
 reports/findings.md
 reports/stage2_load_diagnostics.csv  grain, join and data-quality measurements of the loaded snapshot

@@ -61,7 +61,7 @@ Question, scope, pipeline and deliverables agreed with the author ([decisions 1�
   | 12 usable months = **fit universe** | **1,471** (82,886 production rows) |
   | 24 usable months before the holdout, no re-frac or long shut-in = **hindcast set** | **811** |
 
-- 15 areas reach 20 wells and get their own type curve (1,334 wells); 23 areas with 137 wells are pooled as "Other".
+- At the provisional minimum of 20 universe wells, 15 areas had their own type curve (1,334 wells) and 23 areas with 137 wells were pooled. Stage 5 replaced the minimum with 25 accepted wells (5.16).
 - **Committed sensitivities** for later stages: GOR 356 and 900 (stages 5–6), long shut-in 12 months (stage 4), hindcast minimum 18 usable months (stage 6, 949 wells).
 
 ## Stage 4: fit (done 2026-11-25)
@@ -92,3 +92,46 @@ Question, scope, pipeline and deliverables agreed with the author ([decisions 1�
   - 387 wells fitted with fixed `b`;
   - 116 fits flagged "`b` = 0 with no terminal decline" (57 of them accepted);
   - **12-month long shut-in sensitivity:** 42 wells change, 1 would leave the fit universe, 14 change acceptance; accepted total 1,095 → 1,096.
+
+## Stage 5: EUR and type curves (done 2026-11-27)
+
+- **Records:**
+  - plan with the criteria written before computing, [`plans/stage-5-plan.md`](plans/stage-5-plan.md);
+  - gate 2 evidence, [`plans/stage-5-gate2-proposals.md`](plans/stage-5-gate2-proposals.md);
+  - decisions 5.15–5.19 in [`decisions.md`](decisions.md). 5.16 sets the type-curve minimum (25 accepted wells) in its own parameter; 5.6 stays at 20 for the stage 3–4 reports.
+- **Code:**
+  - `src/eur.py` (EUR per well, rate curves, percentiles, bootstrap, type curves A, A-local and B);
+  - `src/type_curves.py` (full run, about 4–6 min);
+  - `src/eur_evidence.py` (gate 2 evidence, pinned to the gate 2 minimum of 20);
+  - `tests/test_eur.py` (12 tests; 39 in total).
+- **SQL refactor:** `sql/15` became the table macro `well_universe_for(gor_threshold)`. All 108 report files (stage 2–5 CSV and PNG) stayed byte-identical.
+- **Parameters:** rows were added for 5.16, 5.17 and 5.18; 5.6 is unchanged (20).
+  - The post-fit decisions (5.15–5.18, and 5.19 since 2026-11-30) are left out of the `model_version` hash (`fit_rules.POST_FIT_DECISIONS`), so the hash is the stage 4 one (`5ac2c6f083ef`).
+  - **No stage 2–4 output changed:** after a full rebuild, all 108 original report files (CSV and PNG, stages 2–4 plus the stage 5 gate 2 evidence) are byte-identical to their stage 4 versions.
+  - Between the two, a first version had put 25 into 5.6, which regenerated `universe_by_area.csv` and `fit_rejection_by_area_reason.csv`. That was reverted at the author's request.
+- **Lateral data quality (2026-11-30):**
+  - `src/lateral_quality.py` writes `reports/eur/quality_*.csv` (lateral vs first-year oil and `qi`, the top 15 wells with their pads). It found `idpozo` 164941.
+  - **Decision 5.19** (option A of [`plans/stage-5-lateral-quality-proposal.md`](plans/stage-5-lateral-quality-proposal.md)): `sql/17_lateral_flag.sql` builds `well_lateral_flag` (2,454 rows, one per well passing funnel steps 1–4; grain checked by `load.py`). It flags only 164941.
+  - That well is excluded from per-1,000 m statistics, sensitivity ratios, fixed-`b` tables and type curves, kept in per-well results and populations, and named in the tables (funnel step 4).
+  - The new population `base_without_lateral_flag` gives per-well statistics without it.
+  - A new check reconciles the per-1,000 m well counts with the per-well counts minus the named wells, in every row.
+  - All 5.19 parameters are post-fit, excluded from the `model_version` hash: still `5ac2c6f083ef`.
+  - **After the rebuild, all 108 original stage 2–4 files are byte-identical.**
+- **Outputs:**
+  - tables `well_eur` (per well × 9 cases), `eur_percentiles`, `type_curves`, `type_curve_volumes`, `eur_sensitivity`, `eur_fixed_b`, `eur_groups`, `eur_funnel`, `well_fit_sens`, `well_universe_gor356`, `well_universe_gor900`;
+  - [`reports/eur/`](../reports/eur/) CSVs, and figures `reports/figures/stage5_*.png`.
+- **Checks, all passed:**
+  - an EUR for every well of each variant's universe (1,471; GOR 356: 1,416; GOR 900: 1,486);
+  - EUR = observed + forecast;
+  - observed volume = the sum of usable-history months;
+  - groups sum to each population;
+  - P10 ≥ P50 ≥ P90;
+  - type curve A / A-local volume = EUR percentile (180 curves);
+  - the GOR universes nest, and the macro at the approved GOR reproduces `well_universe`. Rule outcomes are compared exactly and the GOR to 1e-9: a whole-row `EXCEPT ALL` failed once on last-bit float differences from DuckDB's parallel sums;
+  - the fixed-`b` refit at 1.06 reproduces the base;
+  - three runs gave byte-identical CSVs.
+- **Key numbers (base population, EUR per 1,000 m, all areas):**
+  - P10 98,658 / P50 57,195 / P90 30,432 m³ (1,094 wells; 164941 excluded under 5.19);
+  - 9 own groups and "Other" (224 wells, 29 areas);
+  - the largest sensitivity is the 20-year horizon (P50 × 0.923);
+  - within-area elasticity of EUR with lateral 0.77; model-free first-year oil 0.88.

@@ -18,19 +18,23 @@ Scope decisions are in [decision 1](docs/decisions.md#1-analytical-question-and-
 
 Update this section at the end of every task, so the next session starts from here. Detail per stage (what was built, checks, numbers) is in [`docs/status.md`](docs/status.md).
 
-- **Stages 1–4 are done** (ingest, load, profile, fit) on the **2026-10-31 snapshot**. Decisions 5.1–5.14 are recorded and every threshold is in [`config/analysis_params.csv`](config/analysis_params.csv). Results: [`reports/findings.md`](reports/findings.md).
+- **Stages 1–5 are done** (ingest, load, profile, fit, type curves) on the **2026-10-31 snapshot**. Decisions 5.1–5.19 are recorded and every threshold is in [`config/analysis_params.csv`](config/analysis_params.csv). Results: [`reports/findings.md`](reports/findings.md).
 - **Well universe** (table `well_universe`): **1,471 wells to fit**, **811** of them in the hindcast set.
 - **Fits** (table `well_fit`, written by `src/fit.py`; re-run after every `load.py`):
   - **1,095 accepted, 376 rejected** (25.6%); rejected wells are kept with their reason;
   - rejection is uneven by area and by start year (`reports/fit/fit_rejection_by_*.csv`);
   - wells with 12–23 usable months have `b` fixed at 1.06 (5.11b).
-- **Committed sensitivities, not yet run:**
-  - stage 5: `b` ≤ 1.5; `Dmin` 5% and 10%; a 20-year horizon; economic limits of 0.5 and 2 m³/d; GOR thresholds of 356 and 900;
-  - stage 5: propagate the uncertainty of the fixed `b`;
-  - stage 6: a hindcast minimum of 18 usable months; GOR thresholds of 356 and 900.
-  - Stages 5–6 also report results with and without rejected wells and wells flagged "`b` = 0 with no terminal decline".
-  - The 12-month long shut-in sensitivity (stage 4) is done.
-- **Next: stage 5 (type curves).** Present a plan first. It reads `well_fit` through `fit.read_well_fit()`, which checks the snapshot date and `model_version`.
+- **EUR and type curves** (tables `well_eur`, `eur_percentiles`, `type_curves`, …, written by `src/type_curves.py`; re-run after every `fit.py`):
+  - 9 areas have their own group (≥ 25 accepted wells, 5.16, its own parameter; 5.6 stays 20 for the stage 3–4 reports); the rest are pooled as "Other"; membership is fixed from the base population;
+  - **`load.py` also builds `well_lateral_flag`** (sql/17), a post-fit table that leaves `well_universe` untouched;
+  - **lateral unverified (5.19):** `well_lateral_flag` (`sql/17`) flags only `idpozo` 164941. It is excluded from every per-1,000 m statistic and type curve, kept in per-well results, named in the tables, and shown as the extra population `base_without_lateral_flag`. The thresholds come from that single case;
+  - published type curve: A-local (5.17); four populations (accepted, all fitted, without the `b` = 0 flag, without the lateral flag);
+  - EUR per 1,000 m is sub-linear in lateral (5.15), so state the measured elasticity next to normalized figures.
+- **Committed sensitivities:**
+  - stage 5 is done: `b` ≤ 1.5, `Dmin` 5% / 10%, a 20-year horizon, economic limits 0.5 / 2 m³/d, GOR 356 / 900, and the fixed-`b` propagation;
+  - the 12-month long shut-in sensitivity (stage 4) is done;
+  - **still to run, stage 6:** a hindcast minimum of 18 usable months; GOR thresholds of 356 and 900 (reuse `well_universe_for()`). Report results with and without rejected wells and the `b` = 0 flag.
+- **Next: stage 6 (hindcast).** Present a plan first. Acceptance comes from the **truncated** fit (5.9 rule 5, 5.14), never from `well_fit.accepted`.
 
 ## Pipeline
 
@@ -86,7 +90,19 @@ py -3.13 -m venv .venv
 # Stage 4 gate 2 evidence (already run; re-run only to reproduce reports/fit/gate2_*.csv, ~15 min).
 .venv\Scripts\python src\fit_evidence.py
 
-# Unit tests (model, fitting, approved rules) on synthetic data.
+# Stage 5: EUR and type curves (after fit.py; ~6 min). Decisions 5.15-5.19. Writes tables well_eur,
+# eur_percentiles, type_curves, type_curve_volumes, eur_sensitivity, eur_fixed_b, eur_groups, eur_funnel,
+# well_fit_sens (never touches well_fit), reports/eur/*.csv and figures stage5_*.png.
+.venv\Scripts\python src\type_curves.py
+
+# Stage 5 gate 2 evidence (already run; reproduces reports/eur/gate2_*.csv, ~1 min). Pins the
+# provisional area minimum of 20 that was in force at gate 2.
+.venv\Scripts\python src\eur_evidence.py
+
+# Lateral vs production data-quality check (report only, ~1 min): reports/eur/quality_*.csv.
+.venv\Scripts\python src\lateral_quality.py
+
+# Unit tests (model, fitting, approved rules, EUR and type curves) on synthetic data.
 .venv\Scripts\python -m unittest discover -s tests -v
 ```
 
@@ -160,6 +176,7 @@ Traps that still apply. Resolved questions live in the decision that settled the
 - `prod_gas` is in **thousand** m³; `prod_pet` and `prod_agua` are in m³.
 - `TRY_CAST('17.85' AS INTEGER)` in DuckDB returns 18: it **rounds** instead of failing. Integer casts must check that the value is integral first; `sql/00_macros.sql` (`strict_int`) does.
 - DuckDB returns rows in **no guaranteed order** without `ORDER BY`, even from the same view twice. Seeded sampling, line plots and exported CSVs must sort explicitly, with a tie-breaker.
+- **Floating-point aggregates are not bit-stable in DuckDB.** Parallel `sum()` of doubles (e.g. the GOR window) can differ in the last bits between two evaluations of the same query. An `EXCEPT ALL` check on whole rows failed one run in three in stage 5. Compare rule outcomes exactly and floats with a tolerance.
 - Text case differs by column (`formacion` = `vaca muerta`, `sub_tipo_recurso` = `SHALE`): filter with normalized, case-insensitive comparisons. `areapermisoconcesion` has trailing spaces; group and filter on `areapermisoconcesion_norm`.
 - `idpozo` is one id per well **and producing formation**, not per wellbore (`sigla`). One `sigla` can have several `idpozo`.
 - The production file starts at **2006-01**: a well already producing then shows 2006-01 as its first month (left-censored). "First production from 2013" means "first producing month from 2013" (5.4).
@@ -183,13 +200,22 @@ Traps that still apply. Resolved questions live in the decision that settled the
 - **`b` = 0 fits never reach `Dmin`**: the curve declines at `di` forever. They come from regime breaks late in the fit window and are flagged (`flag_b0_no_terminal_decline`), not rejected.
 - **About 20% of free-`b` fits sit at `b` = 2**: the cap binds often, and the `b` ≤ 1.5 sensitivity (stage 5) shows how much it matters.
 - **`np.where` evaluates both branches**: in vectorized model code, guard the branch not taken (e.g. clamp exponents), or it overflows and produces warnings that hide real ones.
-- **`load.py` drops the fit tables** (`well_fit`, `fit_funnel`, `well_fit_shutin12`) when it rebuilds the database: re-run `src/fit.py`. `fit.read_well_fit()` refuses a table whose snapshot or `model_version` does not match.
+- **`load.py` drops the fit and EUR tables** (`well_fit`, `fit_funnel`, `well_fit_shutin12`, and every stage 5 table) when it rebuilds the database: re-run `src/fit.py`, then `src/type_curves.py`. `fit.read_well_fit()` refuses a table whose snapshot or `model_version` does not match.
+- **`model_version` hashes every analysis parameter except the post-fit decisions** (`fit_rules.POST_FIT_DECISIONS`: 5.15–5.19; the explicit key list is in the 5.17 note). Editing any other row changes it, so `well_fit` must be refitted before stage 5 will read it. A new post-fit decision must be added to that tuple, or `well_fit.csv` stops being byte-identical to stage 4.
+- **Never change a parameter that an earlier stage's reports read in order to serve a later stage.** Give the later stage its own key, as 5.16 did for the type-curve minimum, so earlier outputs stay byte-identical.
+
+**EUR and type curves**
+- **EUR per 1,000 m is not lateral-neutral.** Within areas EUR grows less than proportionally with lateral, and so does model-free first-year oil, mostly in 2021+ wells (5.15). Never compare normalized EUR across groups without the lateral mix (`eur_groups.median_lateral_m_base`).
+- **First-year share vs EUR is mechanically coupled** (shared total volume). Don't read the `F12` correlation as evidence of shape differences; use the observed rate ratio check (5.17).
+- **P90 type curves can end abruptly** where most of their local wells reach the economic limit; their volume is still exact.
+- **Group membership is fixed from the base population.** Never recompute groups inside a variant, or variants stop comparing like with like (5.16).
 
 **Interpretation**
 - Young wells have short histories and very uncertain forecasts; type curves dominated by young wells inherit that uncertainty. Report the history-length distribution of each group. The hindcast set has no wells from 2024–2025, so its accuracy cannot be assumed for them.
 - Survivorship: wells with long histories are older and may differ systematically from new ones (completion design changed a lot after 2016).
 
 **Infrastructure**
+- **Never edit tracked text with bulk PowerShell `.Replace()` loops.** In Windows PowerShell a one-element array of pairs flattens into a string, so `$pair[0]` becomes a single character. On 2026-11-30 that replaced every `d` in `findings.md` and every `(` in `type_curves.py`. Both were rebuilt from the session's own Edit history and checked byte for byte. Use the Edit tool, one edit per change.
 - Files are hosted on **datos.energia.gob.ar**; datos.gob.ar only mirrors the metadata. Cite the primary source in attribution.
 - The server does not always send `Content-Length`, so the truncation check in ingest only fires sometimes; the SHA-256 and row count in the manifest are the reliable integrity record.
 
