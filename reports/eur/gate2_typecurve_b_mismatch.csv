@@ -1,0 +1,34 @@
+area,percentile,b2_volume_over_curve_volume_pctl,b2_volume_over_eur_pctl,common_window_months,b1_window_volume_over_window_volume_pctl
+loma campana,P10,1.06597,1.04099,13,1.03945
+loma campana,P50,1.01144,0.990696,13,0.980233
+loma campana,P90,0.668097,0.6612,13,0.894249
+la amarga chica,P10,1.06407,1.06414,12,1.08527
+la amarga chica,P50,0.983171,0.981954,12,1.00001
+la amarga chica,P90,0.756029,0.752242,12,0.847855
+bajada del palo oeste,P10,1.04129,1.04149,12,1.03596
+bajada del palo oeste,P50,1.01367,1.01147,12,1.01442
+bajada del palo oeste,P90,0.87151,0.859424,12,0.886547
+bandurria sur,P10,1.05769,1.06635,15,1.08946
+bandurria sur,P50,1.00482,1.00623,15,0.998052
+bandurria sur,P90,0.841564,0.824531,15,0.795529
+cruz de lorena,P10,1.11579,1.09749,14,1.10302
+cruz de lorena,P50,1.04709,1.03734,14,0.950312
+cruz de lorena,P90,0.803505,0.801215,14,0.894959
+lindero atravesado,P10,1.052,1.04431,14,1.04843
+lindero atravesado,P50,0.998217,0.997233,14,1.01177
+lindero atravesado,P90,0.946892,0.935559,14,0.805498
+coiron amargo sur oeste,P10,1.08105,1.06012,15,1.06383
+coiron amargo sur oeste,P50,1.01699,0.99672,15,0.992138
+coiron amargo sur oeste,P90,0.884631,0.878417,15,0.933211
+sierras blancas,P10,1.06261,1.05316,19,1.07077
+sierras blancas,P50,0.93844,0.918774,19,0.946438
+sierras blancas,P90,0.961706,0.942614,19,0.887533
+mata mora norte,P10,1.04147,1.03292,14,1.12369
+mata mora norte,P50,1.05206,1.04443,14,0.963317
+mata mora norte,P90,0.893572,0.896415,14,0.884638
+bajada del palo este,P10,1.11204,1.11549,15,0.965381
+bajada del palo este,P50,0.925449,0.921127,15,0.945284
+bajada del palo este,P90,0.978145,0.969625,15,0.997403
+bandurria centro,P10,1.06534,1.06348,30,1.02886
+bandurria centro,P50,1.09688,1.09107,30,1.09919
+bandurria centro,P90,0.737729,0.732515,30,0.786231

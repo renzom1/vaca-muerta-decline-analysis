@@ -1,0 +1,481 @@
+population,group,definition,percentile,wells_in_group,excluded_lateral_unverified,wells_used,curve_volume_per_1000m_m3,eur_percentile_per_1000m_m3,curve_volume_over_eur_percentile,curve_volume_over_rate_curve_volume_percentile,note
+base,loma campana,A_local,P10,288,,58,98841.8,98841.8,1,1.024,
+base,loma campana,A_local,P50,288,,58,62167.8,62167.8,1,1.02093,
+base,loma campana,A_local,P90,288,,58,37815.9,37815.9,1,1.01043,
+base,loma campana,A,P10,288,,288,98841.8,98841.8,1,1.024,
+base,loma campana,A,P50,288,,288,62167.8,62167.8,1,1.02093,
+base,loma campana,A,P90,288,,288,37815.9,37815.9,1,1.01043,
+base,loma campana,B1,P10,288,,,85229.6,98841.8,0.862283,0.88298,B1 volume covers only the bins observed in at least one well
+base,loma campana,B1,P50,288,,,49133.3,62167.8,0.790333,0.806878,B1 volume covers only the bins observed in at least one well
+base,loma campana,B1,P90,288,,,26336.6,37815.9,0.696444,0.70371,B1 volume covers only the bins observed in at least one well
+base,loma campana,B2,P10,288,,288,102893,98841.8,1.04099,1.06597,
+base,loma campana,B2,P50,288,,288,61589.4,62167.8,0.990696,1.01144,
+base,loma campana,B2,P90,288,,288,25003.8,37815.9,0.6612,0.668097,
+base,la amarga chica,A_local,P10,154,,31,108040,108040,1,0.999934,
+base,la amarga chica,A_local,P50,154,,30,61472.2,61472.2,1,1.00124,
+base,la amarga chica,A_local,P90,154,,31,32377.9,32377.9,1,1.00503,
+base,la amarga chica,A,P10,154,,154,108040,108040,1,0.999934,
+base,la amarga chica,A,P50,154,,154,61472.2,61472.2,1,1.00124,
+base,la amarga chica,A,P90,154,,154,32377.9,32377.9,1,1.00503,
+base,la amarga chica,B1,P10,154,,,94044.6,108040,0.870463,0.870405,B1 volume covers only the bins observed in at least one well
+base,la amarga chica,B1,P50,154,,,54852.7,61472.2,0.892317,0.893423,B1 volume covers only the bins observed in at least one well
+base,la amarga chica,B1,P90,154,,,28722,32377.9,0.887086,0.891551,B1 volume covers only the bins observed in at least one well
+base,la amarga chica,B2,P10,154,,154,114970,108040,1.06414,1.06407,
+base,la amarga chica,B2,P50,154,,154,60362.9,61472.2,0.981954,0.983171,
+base,la amarga chica,B2,P90,154,,154,24356,32377.9,0.752242,0.756029,
+base,bajada del palo oeste,A_local,P10,121,164941,24,99939.4,99939.4,1,1.00604,
+base,bajada del palo oeste,A_local,P50,121,164941,25,63408.5,63408.5,1,1.00228,
+base,bajada del palo oeste,A_local,P90,121,164941,24,44803.2,44803.2,1,1.01325,
+base,bajada del palo oeste,A,P10,121,164941,121,99939.4,99939.4,1,1.00604,
+base,bajada del palo oeste,A,P50,121,164941,121,63408.5,63408.5,1,1.00228,
+base,bajada del palo oeste,A,P90,121,164941,121,44803.2,44803.2,1,1.01325,
+base,bajada del palo oeste,B1,P10,121,164941,,72814.5,99939.4,0.728586,0.732988,B1 volume covers only the bins observed in at least one well
+base,bajada del palo oeste,B1,P50,121,164941,,46156.2,63408.5,0.727918,0.729578,B1 volume covers only the bins observed in at least one well
+base,bajada del palo oeste,B1,P90,121,164941,,29163,44803.2,0.650912,0.659539,B1 volume covers only the bins observed in at least one well
+base,bajada del palo oeste,B2,P10,121,164941,121,103639,99939.4,1.03702,1.04328,
+base,bajada del palo oeste,B2,P50,121,164941,121,64031.5,63408.5,1.00983,1.01213,
+base,bajada del palo oeste,B2,P90,121,164941,121,38433.5,44803.2,0.857828,0.869198,
+base,bandurria sur,A_local,P10,86,,17,99595.3,99595.3,1,0.991885,
+base,bandurria sur,A_local,P50,86,,18,61098.8,61098.8,1,0.998593,
+base,bandurria sur,A_local,P90,86,,17,34354.1,34354.1,1,1.02066,
+base,bandurria sur,A,P10,86,,86,99595.3,99595.3,1,0.991885,
+base,bandurria sur,A,P50,86,,86,61098.8,61098.8,1,0.998593,
+base,bandurria sur,A,P90,86,,86,34354.1,34354.1,1,1.02066,
+base,bandurria sur,B1,P10,86,,,69944.5,99595.3,0.702287,0.696587,B1 volume covers only the bins observed in at least one well
+base,bandurria sur,B1,P50,86,,,44805.5,61098.8,0.733328,0.732296,B1 volume covers only the bins observed in at least one well
+base,bandurria sur,B1,P90,86,,,24169.6,34354.1,0.703543,0.718077,B1 volume covers only the bins observed in at least one well
+base,bandurria sur,B2,P10,86,,86,106203,99595.3,1.06635,1.05769,
+base,bandurria sur,B2,P50,86,,86,61479.7,61098.8,1.00623,1.00482,
+base,bandurria sur,B2,P90,86,,86,28326,34354.1,0.824531,0.841564,
+base,cruz de lorena,A_local,P10,56,,11,76758.7,76758.7,1,1.01667,
+base,cruz de lorena,A_local,P50,56,,12,56328.2,56328.2,1,1.0094,
+base,cruz de lorena,A_local,P90,56,,11,39402.2,39402.2,1,1.00286,
+base,cruz de lorena,A,P10,56,,56,76758.7,76758.7,1,1.01667,
+base,cruz de lorena,A,P50,56,,56,56328.2,56328.2,1,1.0094,
+base,cruz de lorena,A,P90,56,,56,39402.2,39402.2,1,1.00286,
+base,cruz de lorena,B1,P10,56,,,74609,76758.7,0.971994,0.988195,B1 volume covers only the bins observed in at least one well
+base,cruz de lorena,B1,P50,56,,,50106.9,56328.2,0.889553,0.897915,B1 volume covers only the bins observed in at least one well
+base,cruz de lorena,B1,P90,56,,,34020.8,39402.2,0.863424,0.865891,B1 volume covers only the bins observed in at least one well
+base,cruz de lorena,B2,P10,56,,56,84242.3,76758.7,1.09749,1.11579,
+base,cruz de lorena,B2,P50,56,,56,58431.6,56328.2,1.03734,1.04709,
+base,cruz de lorena,B2,P90,56,,56,31569.6,39402.2,0.801215,0.803505,
+base,lindero atravesado,A_local,P10,54,,11,66658.3,66658.3,1,1.00736,
+base,lindero atravesado,A_local,P50,54,,10,44022.1,44022.1,1,1.00099,
+base,lindero atravesado,A_local,P90,54,,11,26268.3,26268.3,1,1.01211,
+base,lindero atravesado,A,P10,54,,54,66658.3,66658.3,1,1.00736,
+base,lindero atravesado,A,P50,54,,54,44022.1,44022.1,1,1.00099,
+base,lindero atravesado,A,P90,54,,54,26268.3,26268.3,1,1.01211,
+base,lindero atravesado,B1,P10,54,,,47083.8,66658.3,0.706346,0.711548,B1 volume covers only the bins observed in at least one well
+base,lindero atravesado,B1,P50,54,,,32437.3,44022.1,0.736841,0.737568,B1 volume covers only the bins observed in at least one well
+base,lindero atravesado,B1,P90,54,,,20873.6,26268.3,0.794631,0.804258,B1 volume covers only the bins observed in at least one well
+base,lindero atravesado,B2,P10,54,,54,69611.6,66658.3,1.04431,1.052,
+base,lindero atravesado,B2,P50,54,,54,43900.3,44022.1,0.997233,0.998217,
+base,lindero atravesado,B2,P90,54,,54,24575.5,26268.3,0.935559,0.946892,
+base,coiron amargo sur oeste,A_local,P10,38,,8,53806.6,53806.6,1,1.01975,
+base,coiron amargo sur oeste,A_local,P50,38,,8,42279.9,42279.9,1,1.02033,
+base,coiron amargo sur oeste,A_local,P90,38,,8,27232.6,27232.6,1,1.00707,
+base,coiron amargo sur oeste,A,P10,38,,38,53806.6,53806.6,1,1.01975,
+base,coiron amargo sur oeste,A,P50,38,,38,42279.9,42279.9,1,1.02033,
+base,coiron amargo sur oeste,A,P90,38,,38,27232.6,27232.6,1,1.00707,
+base,coiron amargo sur oeste,B1,P10,38,,,44991.6,53806.6,0.836172,0.852684,B1 volume covers only the bins observed in at least one well
+base,coiron amargo sur oeste,B1,P50,38,,,33248.2,42279.9,0.786383,0.802374,B1 volume covers only the bins observed in at least one well
+base,coiron amargo sur oeste,B1,P90,38,,,23496.7,27232.6,0.862813,0.868916,B1 volume covers only the bins observed in at least one well
+base,coiron amargo sur oeste,B2,P10,38,,38,57041.4,53806.6,1.06012,1.08105,
+base,coiron amargo sur oeste,B2,P50,38,,38,42141.2,42279.9,0.99672,1.01699,
+base,coiron amargo sur oeste,B2,P90,38,,38,23921.6,27232.6,0.878417,0.884631,
+base,sierras blancas,A_local,P10,38,,8,70785.6,70785.6,1,1.00897,
+base,sierras blancas,A_local,P50,38,,8,58960,58960,1,1.0214,
+base,sierras blancas,A_local,P90,38,,8,31290.4,31290.4,1,1.02025,
+base,sierras blancas,A,P10,38,,38,70785.6,70785.6,1,1.00897,
+base,sierras blancas,A,P50,38,,38,58960,58960,1,1.0214,
+base,sierras blancas,A,P90,38,,38,31290.4,31290.4,1,1.02025,
+base,sierras blancas,B1,P10,38,,,57196.6,70785.6,0.808025,0.815276,B1 volume covers only the bins observed in at least one well
+base,sierras blancas,B1,P50,38,,,39433.4,58960,0.668817,0.683133,B1 volume covers only the bins observed in at least one well
+base,sierras blancas,B1,P90,38,,,26005.1,31290.4,0.831087,0.84792,B1 volume covers only the bins observed in at least one well
+base,sierras blancas,B2,P10,38,,38,74548.7,70785.6,1.05316,1.06261,
+base,sierras blancas,B2,P50,38,,38,54170.9,58960,0.918774,0.93844,
+base,sierras blancas,B2,P90,38,,38,29494.8,31290.4,0.942614,0.961706,
+base,mata mora norte,A_local,P10,35,,7,83488,83488,1,1.00827,
+base,mata mora norte,A_local,P50,35,,7,44416.7,44416.7,1,1.0073,
+base,mata mora norte,A_local,P90,35,,7,32212.1,32212.1,1,0.996828,
+base,mata mora norte,A,P10,35,,35,83488,83488,1,1.00827,
+base,mata mora norte,A,P50,35,,35,44416.7,44416.7,1,1.0073,
+base,mata mora norte,A,P90,35,,35,32212.1,32212.1,1,0.996828,
+base,mata mora norte,B1,P10,35,,,53161.2,83488,0.636753,0.642021,B1 volume covers only the bins observed in at least one well
+base,mata mora norte,B1,P50,35,,,33104.8,44416.7,0.745322,0.750766,B1 volume covers only the bins observed in at least one well
+base,mata mora norte,B1,P90,35,,,22354,32212.1,0.693962,0.691761,B1 volume covers only the bins observed in at least one well
+base,mata mora norte,B2,P10,35,,35,86236.8,83488,1.03292,1.04147,
+base,mata mora norte,B2,P50,35,,35,46390.3,44416.7,1.04443,1.05206,
+base,mata mora norte,B2,P90,35,,35,28875.5,32212.1,0.896415,0.893572,
+base,Other,A_local,P10,224,,45,100065,100065,1,1.00293,
+base,Other,A_local,P50,224,,44,45338.1,45338.1,1,0.999819,
+base,Other,A_local,P90,224,,45,18647.7,18647.7,1,1.00215,
+base,Other,A,P10,224,,224,100065,100065,1,1.00293,
+base,Other,A,P50,224,,224,45338.1,45338.1,1,0.999819,
+base,Other,A,P90,224,,224,18647.7,18647.7,1,1.00215,
+base,Other,B1,P10,224,,,70625.6,100065,0.705796,0.707867,B1 volume covers only the bins observed in at least one well
+base,Other,B1,P50,224,,,31511.8,45338.1,0.69504,0.694914,B1 volume covers only the bins observed in at least one well
+base,Other,B1,P90,224,,,13116,18647.7,0.703355,0.704865,B1 volume covers only the bins observed in at least one well
+base,Other,B2,P10,224,,224,101632,100065,1.01566,1.01864,
+base,Other,B2,P50,224,,224,44840.6,45338.1,0.989026,0.988847,
+base,Other,B2,P90,224,,224,15880,18647.7,0.851576,0.853404,
+all_fitted,loma campana,A_local,P10,388,,78,95781.6,95781.6,1,1.00984,
+all_fitted,loma campana,A_local,P50,388,,78,58748.9,58748.9,1,1.0075,
+all_fitted,loma campana,A_local,P90,388,,78,32566.9,32566.9,1,1.00743,
+all_fitted,loma campana,A,P10,388,,388,95781.6,95781.6,1,1.00984,
+all_fitted,loma campana,A,P50,388,,388,58748.9,58748.9,1,1.0075,
+all_fitted,loma campana,A,P90,388,,388,32566.9,32566.9,1,1.00743,
+all_fitted,loma campana,B1,P10,388,,,85095.1,95781.6,0.888428,0.89717,B1 volume covers only the bins observed in at least one well
+all_fitted,loma campana,B1,P50,388,,,48256.7,58748.9,0.821406,0.827569,B1 volume covers only the bins observed in at least one well
+all_fitted,loma campana,B1,P90,388,,,22307.6,32566.9,0.684977,0.690065,B1 volume covers only the bins observed in at least one well
+all_fitted,loma campana,B2,P10,388,,388,100697,95781.6,1.05132,1.06167,
+all_fitted,loma campana,B2,P50,388,,388,58595.3,58748.9,0.997386,1.00487,
+all_fitted,loma campana,B2,P90,388,,388,21230.6,32566.9,0.651906,0.656749,
+all_fitted,la amarga chica,A_local,P10,261,,52,107728,107728,1,1.00152,
+all_fitted,la amarga chica,A_local,P50,261,,53,57315,57315,1,1.02131,
+all_fitted,la amarga chica,A_local,P90,261,,52,26818.5,26818.5,1,1.00738,
+all_fitted,la amarga chica,A,P10,261,,261,107728,107728,1,1.00152,
+all_fitted,la amarga chica,A,P50,261,,261,57315,57315,1,1.02131,
+all_fitted,la amarga chica,A,P90,261,,261,26818.5,26818.5,1,1.00738,
+all_fitted,la amarga chica,B1,P10,261,,,91605,107728,0.850336,0.851626,B1 volume covers only the bins observed in at least one well
+all_fitted,la amarga chica,B1,P50,261,,,52869.7,57315,0.92244,0.942096,B1 volume covers only the bins observed in at least one well
+all_fitted,la amarga chica,B1,P90,261,,,25385.7,26818.5,0.946575,0.953559,B1 volume covers only the bins observed in at least one well
+all_fitted,la amarga chica,B2,P10,261,,261,110920,107728,1.02963,1.03119,
+all_fitted,la amarga chica,B2,P50,261,,261,56251.4,57315,0.981442,1.00236,
+all_fitted,la amarga chica,B2,P90,261,,261,19356.3,26818.5,0.721754,0.72708,
+all_fitted,bajada del palo oeste,A_local,P10,130,164941,26,99345.3,99345.3,1,1.0013,
+all_fitted,bajada del palo oeste,A_local,P50,130,164941,26,62837.8,62837.8,1,1.00017,
+all_fitted,bajada del palo oeste,A_local,P90,130,164941,26,43653.6,43653.6,1,1.00285,
+all_fitted,bajada del palo oeste,A,P10,130,164941,130,99345.3,99345.3,1,1.0013,
+all_fitted,bajada del palo oeste,A,P50,130,164941,130,62837.8,62837.8,1,1.00017,
+all_fitted,bajada del palo oeste,A,P90,130,164941,130,43653.6,43653.6,1,1.00285,
+all_fitted,bajada del palo oeste,B1,P10,130,164941,,72884.8,99345.3,0.733651,0.734603,B1 volume covers only the bins observed in at least one well
+all_fitted,bajada del palo oeste,B1,P50,130,164941,,45671.7,62837.8,0.726819,0.72694,B1 volume covers only the bins observed in at least one well
+all_fitted,bajada del palo oeste,B1,P90,130,164941,,28329.2,43653.6,0.648954,0.650802,B1 volume covers only the bins observed in at least one well
+all_fitted,bajada del palo oeste,B2,P10,130,164941,130,102691,99345.3,1.03368,1.03502,
+all_fitted,bajada del palo oeste,B2,P50,130,164941,130,62649.2,62837.8,0.996999,0.997166,
+all_fitted,bajada del palo oeste,B2,P90,130,164941,130,36562.6,43653.6,0.837561,0.839946,
+all_fitted,bandurria sur,A_local,P10,159,,32,97736.7,97736.7,1,0.996959,
+all_fitted,bandurria sur,A_local,P50,159,,31,54287.3,54287.3,1,0.990372,
+all_fitted,bandurria sur,A_local,P90,159,,32,30393.7,30393.7,1,1.01441,
+all_fitted,bandurria sur,A,P10,159,,159,97736.7,97736.7,1,0.996959,
+all_fitted,bandurria sur,A,P50,159,,159,54287.3,54287.3,1,0.990372,
+all_fitted,bandurria sur,A,P90,159,,159,30393.7,30393.7,1,1.01441,
+all_fitted,bandurria sur,B1,P10,159,,,71266.7,97736.7,0.72917,0.726953,B1 volume covers only the bins observed in at least one well
+all_fitted,bandurria sur,B1,P50,159,,,43815.4,54287.3,0.807103,0.799332,B1 volume covers only the bins observed in at least one well
+all_fitted,bandurria sur,B1,P90,159,,,21249.2,30393.7,0.699133,0.709204,B1 volume covers only the bins observed in at least one well
+all_fitted,bandurria sur,B2,P10,159,,159,101870,97736.7,1.04229,1.03912,
+all_fitted,bandurria sur,B2,P50,159,,159,53993.1,54287.3,0.994581,0.985006,
+all_fitted,bandurria sur,B2,P90,159,,159,23346,30393.7,0.768121,0.779186,
+all_fitted,cruz de lorena,A_local,P10,61,,12,78144.2,78144.2,1,1.02462,
+all_fitted,cruz de lorena,A_local,P50,61,,13,56106.8,56106.8,1,1.01255,
+all_fitted,cruz de lorena,A_local,P90,61,,12,38315.9,38315.9,1,1.00166,
+all_fitted,cruz de lorena,A,P10,61,,61,78144.2,78144.2,1,1.02462,
+all_fitted,cruz de lorena,A,P50,61,,61,56106.8,56106.8,1,1.01255,
+all_fitted,cruz de lorena,A,P90,61,,61,38315.9,38315.9,1,1.00166,
+all_fitted,cruz de lorena,B1,P10,61,,,75261.2,78144.2,0.963107,0.986817,B1 volume covers only the bins observed in at least one well
+all_fitted,cruz de lorena,B1,P50,61,,,50158,56106.8,0.893972,0.905189,B1 volume covers only the bins observed in at least one well
+all_fitted,cruz de lorena,B1,P90,61,,,33450.1,38315.9,0.873008,0.874458,B1 volume covers only the bins observed in at least one well
+all_fitted,cruz de lorena,B2,P10,61,,61,86312,78144.2,1.10452,1.13171,
+all_fitted,cruz de lorena,B2,P50,61,,61,55994,56106.8,0.997989,1.01051,
+all_fitted,cruz de lorena,B2,P90,61,,61,30419.6,38315.9,0.793916,0.795234,
+all_fitted,lindero atravesado,A_local,P10,58,,12,63824.5,63824.5,1,1.00584,
+all_fitted,lindero atravesado,A_local,P50,58,,12,44022.1,44022.1,1,1.00099,
+all_fitted,lindero atravesado,A_local,P90,58,,12,25080.8,25080.8,1,1.00966,
+all_fitted,lindero atravesado,A,P10,58,,58,63824.5,63824.5,1,1.00584,
+all_fitted,lindero atravesado,A,P50,58,,58,44022.1,44022.1,1,1.00099,
+all_fitted,lindero atravesado,A,P90,58,,58,25080.8,25080.8,1,1.00966,
+all_fitted,lindero atravesado,B1,P10,58,,,47077.3,63824.5,0.737605,0.741914,B1 volume covers only the bins observed in at least one well
+all_fitted,lindero atravesado,B1,P50,58,,,32568.9,44022.1,0.73983,0.740559,B1 volume covers only the bins observed in at least one well
+all_fitted,lindero atravesado,B1,P90,58,,,20908,25080.8,0.833627,0.841682,B1 volume covers only the bins observed in at least one well
+all_fitted,lindero atravesado,B2,P10,58,,58,68827.7,63824.5,1.07839,1.08469,
+all_fitted,lindero atravesado,B2,P50,58,,58,43685.2,44022.1,0.992347,0.993326,
+all_fitted,lindero atravesado,B2,P90,58,,58,24016.8,25080.8,0.957579,0.966832,
+all_fitted,coiron amargo sur oeste,A_local,P10,39,,8,53709.6,53709.6,1,1.02094,
+all_fitted,coiron amargo sur oeste,A_local,P50,39,,7,42131,42131,1,1.02783,
+all_fitted,coiron amargo sur oeste,A_local,P90,39,,8,27313.2,27313.2,1,1.00458,
+all_fitted,coiron amargo sur oeste,A,P10,39,,39,53709.6,53709.6,1,1.02094,
+all_fitted,coiron amargo sur oeste,A,P50,39,,39,42131,42131,1,1.02783,
+all_fitted,coiron amargo sur oeste,A,P90,39,,39,27313.2,27313.2,1,1.00458,
+all_fitted,coiron amargo sur oeste,B1,P10,39,,,45138.8,53709.6,0.840423,0.858025,B1 volume covers only the bins observed in at least one well
+all_fitted,coiron amargo sur oeste,B1,P50,39,,,33324.7,42131,0.790977,0.812993,B1 volume covers only the bins observed in at least one well
+all_fitted,coiron amargo sur oeste,B1,P90,39,,,23575.3,27313.2,0.863146,0.867102,B1 volume covers only the bins observed in at least one well
+all_fitted,coiron amargo sur oeste,B2,P10,39,,39,57008.2,53709.6,1.06141,1.08365,
+all_fitted,coiron amargo sur oeste,B2,P50,39,,39,41825.5,42131,0.992749,1.02038,
+all_fitted,coiron amargo sur oeste,B2,P90,39,,39,23015.3,27313.2,0.842644,0.846506,
+all_fitted,sierras blancas,A_local,P10,41,,8,70875.8,70875.8,1,1.00895,
+all_fitted,sierras blancas,A_local,P50,41,,9,58939.7,58939.7,1,1.024,
+all_fitted,sierras blancas,A_local,P90,41,,8,31652.1,31652.1,1,1.02599,
+all_fitted,sierras blancas,A,P10,41,,41,70875.8,70875.8,1,1.00895,
+all_fitted,sierras blancas,A,P50,41,,41,58939.7,58939.7,1,1.024,
+all_fitted,sierras blancas,A,P90,41,,41,31652.1,31652.1,1,1.02599,
+all_fitted,sierras blancas,B1,P10,41,,,57727.1,70875.8,0.814483,0.821769,B1 volume covers only the bins observed in at least one well
+all_fitted,sierras blancas,B1,P50,41,,,39459.3,58939.7,0.669485,0.685554,B1 volume covers only the bins observed in at least one well
+all_fitted,sierras blancas,B1,P90,41,,,25648.2,31652.1,0.810315,0.831376,B1 volume covers only the bins observed in at least one well
+all_fitted,sierras blancas,B2,P10,41,,41,74469.5,70875.8,1.0507,1.0601,
+all_fitted,sierras blancas,B2,P50,41,,41,53845.4,58939.7,0.913567,0.935494,
+all_fitted,sierras blancas,B2,P90,41,,41,29499.3,31652.1,0.931988,0.956212,
+all_fitted,mata mora norte,A_local,P10,37,,7,85867.3,85867.3,1,1.00874,
+all_fitted,mata mora norte,A_local,P50,37,,7,44416.7,44416.7,1,1.0073,
+all_fitted,mata mora norte,A_local,P90,37,,7,31378.6,31378.6,1,0.994688,
+all_fitted,mata mora norte,A,P10,37,,37,85867.3,85867.3,1,1.00874,
+all_fitted,mata mora norte,A,P50,37,,37,44416.7,44416.7,1,1.0073,
+all_fitted,mata mora norte,A,P90,37,,37,31378.6,31378.6,1,0.994688,
+all_fitted,mata mora norte,B1,P10,37,,,55064.3,85867.3,0.641272,0.646876,B1 volume covers only the bins observed in at least one well
+all_fitted,mata mora norte,B1,P50,37,,,33525.5,44416.7,0.754794,0.760307,B1 volume covers only the bins observed in at least one well
+all_fitted,mata mora norte,B1,P90,37,,,22251.9,31378.6,0.709144,0.705377,B1 volume covers only the bins observed in at least one well
+all_fitted,mata mora norte,B2,P10,37,,37,91140.8,85867.3,1.06141,1.07069,
+all_fitted,mata mora norte,B2,P50,37,,37,46633,44416.7,1.0499,1.05757,
+all_fitted,mata mora norte,B2,P90,37,,37,27981.4,31378.6,0.891736,0.887,
+all_fitted,Other,A_local,P10,296,,59,99769.1,99769.1,1,0.998463,
+all_fitted,Other,A_local,P50,296,,60,46609.8,46609.8,1,0.999832,
+all_fitted,Other,A_local,P90,296,,59,20536.6,20536.6,1,1.06158,
+all_fitted,Other,A,P10,296,,296,99769.1,99769.1,1,0.998463,
+all_fitted,Other,A,P50,296,,296,46609.8,46609.8,1,0.999832,
+all_fitted,Other,A,P90,296,,296,20536.6,20536.6,1,1.06158,
+all_fitted,Other,B1,P10,296,,,71392,99769.1,0.715572,0.714472,B1 volume covers only the bins observed in at least one well
+all_fitted,Other,B1,P50,296,,,31887.9,46609.8,0.684146,0.684031,B1 volume covers only the bins observed in at least one well
+all_fitted,Other,B1,P90,296,,,12717.1,20536.6,0.619239,0.657372,B1 volume covers only the bins observed in at least one well
+all_fitted,Other,B2,P10,296,,296,104064,99769.1,1.04305,1.04145,
+all_fitted,Other,B2,P50,296,,296,45798.2,46609.8,0.982587,0.982421,
+all_fitted,Other,B2,P90,296,,296,15561.3,20536.6,0.757733,0.804395,
+base_without_b0,loma campana,A_local,P10,258,,52,99549.7,99549.7,1,1.02669,
+base_without_b0,loma campana,A_local,P50,258,,52,62786.8,62786.8,1,1.0157,
+base_without_b0,loma campana,A_local,P90,258,,52,40408.9,40408.9,1,1.01414,
+base_without_b0,loma campana,A,P10,258,,258,99549.7,99549.7,1,1.02669,
+base_without_b0,loma campana,A,P50,258,,258,62786.8,62786.8,1,1.0157,
+base_without_b0,loma campana,A,P90,258,,258,40408.9,40408.9,1,1.01414,
+base_without_b0,loma campana,B1,P10,258,,,82343.3,99549.7,0.827158,0.849236,B1 volume covers only the bins observed in at least one well
+base_without_b0,loma campana,B1,P50,258,,,48153.4,62786.8,0.766935,0.778975,B1 volume covers only the bins observed in at least one well
+base_without_b0,loma campana,B1,P90,258,,,26884.4,40408.9,0.665308,0.674714,B1 volume covers only the bins observed in at least one well
+base_without_b0,loma campana,B2,P10,258,,258,102407,99549.7,1.02871,1.05616,
+base_without_b0,loma campana,B2,P50,258,,258,62408.9,62786.8,0.993982,1.00959,
+base_without_b0,loma campana,B2,P90,258,,258,30154.7,40408.9,0.746239,0.756789,
+base_without_b0,la amarga chica,A_local,P10,141,,28,109702,109702,1,1.01429,
+base_without_b0,la amarga chica,A_local,P50,141,,29,63686,63686,1,1.0126,
+base_without_b0,la amarga chica,A_local,P90,141,,28,35002.2,35002.2,1,1.03883,
+base_without_b0,la amarga chica,A,P10,141,,141,109702,109702,1,1.01429,
+base_without_b0,la amarga chica,A,P50,141,,141,63686,63686,1,1.0126,
+base_without_b0,la amarga chica,A,P90,141,,141,35002.2,35002.2,1,1.03883,
+base_without_b0,la amarga chica,B1,P10,141,,,93932.8,109702,0.856253,0.868485,B1 volume covers only the bins observed in at least one well
+base_without_b0,la amarga chica,B1,P50,141,,,55637,63686,0.873614,0.884621,B1 volume covers only the bins observed in at least one well
+base_without_b0,la amarga chica,B1,P90,141,,,30336,35002.2,0.866688,0.900346,B1 volume covers only the bins observed in at least one well
+base_without_b0,la amarga chica,B2,P10,141,,141,114491,109702,1.04365,1.05856,
+base_without_b0,la amarga chica,B2,P50,141,,141,61837.7,63686,0.970978,0.983212,
+base_without_b0,la amarga chica,B2,P90,141,,141,28583.8,35002.2,0.816628,0.848342,
+base_without_b0,bajada del palo oeste,A_local,P10,120,164941,24,99956.4,99956.4,1,1.00534,
+base_without_b0,bajada del palo oeste,A_local,P50,120,164941,24,63537.1,63537.1,1,1.00217,
+base_without_b0,bajada del palo oeste,A_local,P90,120,164941,24,44771.8,44771.8,1,1.01263,
+base_without_b0,bajada del palo oeste,A,P10,120,164941,120,99956.4,99956.4,1,1.00534,
+base_without_b0,bajada del palo oeste,A,P50,120,164941,120,63537.1,63537.1,1,1.00217,
+base_without_b0,bajada del palo oeste,A,P90,120,164941,120,44771.8,44771.8,1,1.01263,
+base_without_b0,bajada del palo oeste,B1,P10,120,164941,,72872.4,99956.4,0.729041,0.732937,B1 volume covers only the bins observed in at least one well
+base_without_b0,bajada del palo oeste,B1,P50,120,164941,,46050.3,63537.1,0.724777,0.726353,B1 volume covers only the bins observed in at least one well
+base_without_b0,bajada del palo oeste,B1,P90,120,164941,,29401.5,44771.8,0.656696,0.664991,B1 volume covers only the bins observed in at least one well
+base_without_b0,bajada del palo oeste,B2,P10,120,164941,120,103681,99956.4,1.03727,1.04281,
+base_without_b0,bajada del palo oeste,B2,P50,120,164941,120,64087.4,63537.1,1.00866,1.01085,
+base_without_b0,bajada del palo oeste,B2,P90,120,164941,120,38874,44771.8,0.86827,0.879238,
+base_without_b0,bandurria sur,A_local,P10,81,,16,100950,100950,1,1.00513,
+base_without_b0,bandurria sur,A_local,P50,81,,17,62586.8,62586.8,1,1.00446,
+base_without_b0,bandurria sur,A_local,P90,81,,16,42273.4,42273.4,1,1.01815,
+base_without_b0,bandurria sur,A,P10,81,,81,100950,100950,1,1.00513,
+base_without_b0,bandurria sur,A,P50,81,,81,62586.8,62586.8,1,1.00446,
+base_without_b0,bandurria sur,A,P90,81,,81,42273.4,42273.4,1,1.01815,
+base_without_b0,bandurria sur,B1,P10,81,,,70720.9,100950,0.700555,0.704147,B1 volume covers only the bins observed in at least one well
+base_without_b0,bandurria sur,B1,P50,81,,,45708,62586.8,0.730313,0.733573,B1 volume covers only the bins observed in at least one well
+base_without_b0,bandurria sur,B1,P90,81,,,25604.4,42273.4,0.605686,0.61668,B1 volume covers only the bins observed in at least one well
+base_without_b0,bandurria sur,B2,P10,81,,81,106629,100950,1.05626,1.06167,
+base_without_b0,bandurria sur,B2,P50,81,,81,62590.4,62586.8,1.00006,1.00452,
+base_without_b0,bandurria sur,B2,P90,81,,81,33369.3,42273.4,0.789368,0.803696,
+base_without_b0,cruz de lorena,A_local,P10,55,,11,77035.8,77035.8,1,1.01827,
+base_without_b0,cruz de lorena,A_local,P50,55,,11,56513.9,56513.9,1,1.01004,
+base_without_b0,cruz de lorena,A_local,P90,55,,11,41197,41197,1,1.01177,
+base_without_b0,cruz de lorena,A,P10,55,,55,77035.8,77035.8,1,1.01827,
+base_without_b0,cruz de lorena,A,P50,55,,55,56513.9,56513.9,1,1.01004,
+base_without_b0,cruz de lorena,A,P90,55,,55,41197,41197,1,1.01177,
+base_without_b0,cruz de lorena,B1,P10,55,,,74693.8,77035.8,0.969599,0.987314,B1 volume covers only the bins observed in at least one well
+base_without_b0,cruz de lorena,B1,P50,55,,,50055.1,56513.9,0.885713,0.894605,B1 volume covers only the bins observed in at least one well
+base_without_b0,cruz de lorena,B1,P90,55,,,34014,41197,0.825642,0.835356,B1 volume covers only the bins observed in at least one well
+base_without_b0,cruz de lorena,B2,P10,55,,55,84478.9,77035.8,1.09662,1.11666,
+base_without_b0,cruz de lorena,B2,P50,55,,55,58632.6,56513.9,1.03749,1.04791,
+base_without_b0,cruz de lorena,B2,P90,55,,55,33000.9,41197,0.801051,0.810476,
+base_without_b0,lindero atravesado,A_local,P10,52,,10,68075.1,68075.1,1,1.00808,
+base_without_b0,lindero atravesado,A_local,P50,52,,10,44459.2,44459.2,1,1.00313,
+base_without_b0,lindero atravesado,A_local,P90,52,,10,28212.4,28212.4,1,0.984706,
+base_without_b0,lindero atravesado,A,P10,52,,52,68075.1,68075.1,1,1.00808,
+base_without_b0,lindero atravesado,A,P50,52,,52,44459.2,44459.2,1,1.00313,
+base_without_b0,lindero atravesado,A,P90,52,,52,28212.4,28212.4,1,0.984706,
+base_without_b0,lindero atravesado,B1,P10,52,,,47391.2,68075.1,0.69616,0.701785,B1 volume covers only the bins observed in at least one well
+base_without_b0,lindero atravesado,B1,P50,52,,,33089,44459.2,0.744257,0.746586,B1 volume covers only the bins observed in at least one well
+base_without_b0,lindero atravesado,B1,P90,52,,,21777.7,28212.4,0.77192,0.760115,B1 volume covers only the bins observed in at least one well
+base_without_b0,lindero atravesado,B2,P10,52,,52,70195,68075.1,1.03114,1.03947,
+base_without_b0,lindero atravesado,B2,P50,52,,52,45121.4,44459.2,1.0149,1.01807,
+base_without_b0,lindero atravesado,B2,P90,52,,52,25471.5,28212.4,0.902848,0.88904,
+base_without_b0,coiron amargo sur oeste,A_local,P10,38,,8,53806.6,53806.6,1,1.01975,
+base_without_b0,coiron amargo sur oeste,A_local,P50,38,,8,42279.9,42279.9,1,1.02033,
+base_without_b0,coiron amargo sur oeste,A_local,P90,38,,8,27232.6,27232.6,1,1.00707,
+base_without_b0,coiron amargo sur oeste,A,P10,38,,38,53806.6,53806.6,1,1.01975,
+base_without_b0,coiron amargo sur oeste,A,P50,38,,38,42279.9,42279.9,1,1.02033,
+base_without_b0,coiron amargo sur oeste,A,P90,38,,38,27232.6,27232.6,1,1.00707,
+base_without_b0,coiron amargo sur oeste,B1,P10,38,,,44991.6,53806.6,0.836172,0.852684,B1 volume covers only the bins observed in at least one well
+base_without_b0,coiron amargo sur oeste,B1,P50,38,,,33248.2,42279.9,0.786383,0.802374,B1 volume covers only the bins observed in at least one well
+base_without_b0,coiron amargo sur oeste,B1,P90,38,,,23496.7,27232.6,0.862813,0.868916,B1 volume covers only the bins observed in at least one well
+base_without_b0,coiron amargo sur oeste,B2,P10,38,,38,57041.4,53806.6,1.06012,1.08105,
+base_without_b0,coiron amargo sur oeste,B2,P50,38,,38,42141.2,42279.9,0.99672,1.01699,
+base_without_b0,coiron amargo sur oeste,B2,P90,38,,38,23921.6,27232.6,0.878417,0.884631,
+base_without_b0,sierras blancas,A_local,P10,38,,8,70785.6,70785.6,1,1.00897,
+base_without_b0,sierras blancas,A_local,P50,38,,8,58960,58960,1,1.0214,
+base_without_b0,sierras blancas,A_local,P90,38,,8,31290.4,31290.4,1,1.02025,
+base_without_b0,sierras blancas,A,P10,38,,38,70785.6,70785.6,1,1.00897,
+base_without_b0,sierras blancas,A,P50,38,,38,58960,58960,1,1.0214,
+base_without_b0,sierras blancas,A,P90,38,,38,31290.4,31290.4,1,1.02025,
+base_without_b0,sierras blancas,B1,P10,38,,,57196.6,70785.6,0.808025,0.815276,B1 volume covers only the bins observed in at least one well
+base_without_b0,sierras blancas,B1,P50,38,,,39433.4,58960,0.668817,0.683133,B1 volume covers only the bins observed in at least one well
+base_without_b0,sierras blancas,B1,P90,38,,,26005.1,31290.4,0.831087,0.84792,B1 volume covers only the bins observed in at least one well
+base_without_b0,sierras blancas,B2,P10,38,,38,74548.7,70785.6,1.05316,1.06261,
+base_without_b0,sierras blancas,B2,P50,38,,38,54170.9,58960,0.918774,0.93844,
+base_without_b0,sierras blancas,B2,P90,38,,38,29494.8,31290.4,0.942614,0.961706,
+base_without_b0,mata mora norte,A_local,P10,35,,7,83488,83488,1,1.00827,
+base_without_b0,mata mora norte,A_local,P50,35,,7,44416.7,44416.7,1,1.0073,
+base_without_b0,mata mora norte,A_local,P90,35,,7,32212.1,32212.1,1,0.996828,
+base_without_b0,mata mora norte,A,P10,35,,35,83488,83488,1,1.00827,
+base_without_b0,mata mora norte,A,P50,35,,35,44416.7,44416.7,1,1.0073,
+base_without_b0,mata mora norte,A,P90,35,,35,32212.1,32212.1,1,0.996828,
+base_without_b0,mata mora norte,B1,P10,35,,,53161.2,83488,0.636753,0.642021,B1 volume covers only the bins observed in at least one well
+base_without_b0,mata mora norte,B1,P50,35,,,33104.8,44416.7,0.745322,0.750766,B1 volume covers only the bins observed in at least one well
+base_without_b0,mata mora norte,B1,P90,35,,,22354,32212.1,0.693962,0.691761,B1 volume covers only the bins observed in at least one well
+base_without_b0,mata mora norte,B2,P10,35,,35,86236.8,83488,1.03292,1.04147,
+base_without_b0,mata mora norte,B2,P50,35,,35,46390.3,44416.7,1.04443,1.05206,
+base_without_b0,mata mora norte,B2,P90,35,,35,28875.5,32212.1,0.896415,0.893572,
+base_without_b0,Other,A_local,P10,219,,44,100709,100709,1,1.00181,
+base_without_b0,Other,A_local,P50,219,,43,45458.3,45458.3,1,0.998574,
+base_without_b0,Other,A_local,P90,219,,44,18616.1,18616.1,1,1.00187,
+base_without_b0,Other,A,P10,219,,219,100709,100709,1,1.00181,
+base_without_b0,Other,A,P50,219,,219,45458.3,45458.3,1,0.998574,
+base_without_b0,Other,A,P90,219,,219,18616.1,18616.1,1,1.00187,
+base_without_b0,Other,B1,P10,219,,,70394.3,100709,0.698985,0.700249,B1 volume covers only the bins observed in at least one well
+base_without_b0,Other,B1,P50,219,,,31020.4,45458.3,0.682392,0.681419,B1 volume covers only the bins observed in at least one well
+base_without_b0,Other,B1,P90,219,,,12995.3,18616.1,0.698068,0.69937,B1 volume covers only the bins observed in at least one well
+base_without_b0,Other,B2,P10,219,,219,102158,100709,1.01438,1.01622,
+base_without_b0,Other,B2,P50,219,,219,45128.5,45458.3,0.992744,0.991329,
+base_without_b0,Other,B2,P90,219,,219,16275.2,18616.1,0.874257,0.875888,
+base_without_lateral_flag,loma campana,A_local,P10,288,,58,98841.8,98841.8,1,1.024,
+base_without_lateral_flag,loma campana,A_local,P50,288,,58,62167.8,62167.8,1,1.02093,
+base_without_lateral_flag,loma campana,A_local,P90,288,,58,37815.9,37815.9,1,1.01043,
+base_without_lateral_flag,loma campana,A,P10,288,,288,98841.8,98841.8,1,1.024,
+base_without_lateral_flag,loma campana,A,P50,288,,288,62167.8,62167.8,1,1.02093,
+base_without_lateral_flag,loma campana,A,P90,288,,288,37815.9,37815.9,1,1.01043,
+base_without_lateral_flag,loma campana,B1,P10,288,,,85229.6,98841.8,0.862283,0.88298,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,loma campana,B1,P50,288,,,49133.3,62167.8,0.790333,0.806878,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,loma campana,B1,P90,288,,,26336.6,37815.9,0.696444,0.70371,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,loma campana,B2,P10,288,,288,102893,98841.8,1.04099,1.06597,
+base_without_lateral_flag,loma campana,B2,P50,288,,288,61589.4,62167.8,0.990696,1.01144,
+base_without_lateral_flag,loma campana,B2,P90,288,,288,25003.8,37815.9,0.6612,0.668097,
+base_without_lateral_flag,la amarga chica,A_local,P10,154,,31,108040,108040,1,0.999934,
+base_without_lateral_flag,la amarga chica,A_local,P50,154,,30,61472.2,61472.2,1,1.00124,
+base_without_lateral_flag,la amarga chica,A_local,P90,154,,31,32377.9,32377.9,1,1.00503,
+base_without_lateral_flag,la amarga chica,A,P10,154,,154,108040,108040,1,0.999934,
+base_without_lateral_flag,la amarga chica,A,P50,154,,154,61472.2,61472.2,1,1.00124,
+base_without_lateral_flag,la amarga chica,A,P90,154,,154,32377.9,32377.9,1,1.00503,
+base_without_lateral_flag,la amarga chica,B1,P10,154,,,94044.6,108040,0.870463,0.870405,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,la amarga chica,B1,P50,154,,,54852.7,61472.2,0.892317,0.893423,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,la amarga chica,B1,P90,154,,,28722,32377.9,0.887086,0.891551,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,la amarga chica,B2,P10,154,,154,114970,108040,1.06414,1.06407,
+base_without_lateral_flag,la amarga chica,B2,P50,154,,154,60362.9,61472.2,0.981954,0.983171,
+base_without_lateral_flag,la amarga chica,B2,P90,154,,154,24356,32377.9,0.752242,0.756029,
+base_without_lateral_flag,bajada del palo oeste,A_local,P10,121,,24,99939.4,99939.4,1,1.00604,
+base_without_lateral_flag,bajada del palo oeste,A_local,P50,121,,25,63408.5,63408.5,1,1.00228,
+base_without_lateral_flag,bajada del palo oeste,A_local,P90,121,,24,44803.2,44803.2,1,1.01325,
+base_without_lateral_flag,bajada del palo oeste,A,P10,121,,121,99939.4,99939.4,1,1.00604,
+base_without_lateral_flag,bajada del palo oeste,A,P50,121,,121,63408.5,63408.5,1,1.00228,
+base_without_lateral_flag,bajada del palo oeste,A,P90,121,,121,44803.2,44803.2,1,1.01325,
+base_without_lateral_flag,bajada del palo oeste,B1,P10,121,,,72814.5,99939.4,0.728586,0.732988,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,bajada del palo oeste,B1,P50,121,,,46156.2,63408.5,0.727918,0.729578,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,bajada del palo oeste,B1,P90,121,,,29163,44803.2,0.650912,0.659539,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,bajada del palo oeste,B2,P10,121,,121,103639,99939.4,1.03702,1.04328,
+base_without_lateral_flag,bajada del palo oeste,B2,P50,121,,121,64031.5,63408.5,1.00983,1.01213,
+base_without_lateral_flag,bajada del palo oeste,B2,P90,121,,121,38433.5,44803.2,0.857828,0.869198,
+base_without_lateral_flag,bandurria sur,A_local,P10,86,,17,99595.3,99595.3,1,0.991885,
+base_without_lateral_flag,bandurria sur,A_local,P50,86,,18,61098.8,61098.8,1,0.998593,
+base_without_lateral_flag,bandurria sur,A_local,P90,86,,17,34354.1,34354.1,1,1.02066,
+base_without_lateral_flag,bandurria sur,A,P10,86,,86,99595.3,99595.3,1,0.991885,
+base_without_lateral_flag,bandurria sur,A,P50,86,,86,61098.8,61098.8,1,0.998593,
+base_without_lateral_flag,bandurria sur,A,P90,86,,86,34354.1,34354.1,1,1.02066,
+base_without_lateral_flag,bandurria sur,B1,P10,86,,,69944.5,99595.3,0.702287,0.696587,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,bandurria sur,B1,P50,86,,,44805.5,61098.8,0.733328,0.732296,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,bandurria sur,B1,P90,86,,,24169.6,34354.1,0.703543,0.718077,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,bandurria sur,B2,P10,86,,86,106203,99595.3,1.06635,1.05769,
+base_without_lateral_flag,bandurria sur,B2,P50,86,,86,61479.7,61098.8,1.00623,1.00482,
+base_without_lateral_flag,bandurria sur,B2,P90,86,,86,28326,34354.1,0.824531,0.841564,
+base_without_lateral_flag,cruz de lorena,A_local,P10,56,,11,76758.7,76758.7,1,1.01667,
+base_without_lateral_flag,cruz de lorena,A_local,P50,56,,12,56328.2,56328.2,1,1.0094,
+base_without_lateral_flag,cruz de lorena,A_local,P90,56,,11,39402.2,39402.2,1,1.00286,
+base_without_lateral_flag,cruz de lorena,A,P10,56,,56,76758.7,76758.7,1,1.01667,
+base_without_lateral_flag,cruz de lorena,A,P50,56,,56,56328.2,56328.2,1,1.0094,
+base_without_lateral_flag,cruz de lorena,A,P90,56,,56,39402.2,39402.2,1,1.00286,
+base_without_lateral_flag,cruz de lorena,B1,P10,56,,,74609,76758.7,0.971994,0.988195,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,cruz de lorena,B1,P50,56,,,50106.9,56328.2,0.889553,0.897915,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,cruz de lorena,B1,P90,56,,,34020.8,39402.2,0.863424,0.865891,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,cruz de lorena,B2,P10,56,,56,84242.3,76758.7,1.09749,1.11579,
+base_without_lateral_flag,cruz de lorena,B2,P50,56,,56,58431.6,56328.2,1.03734,1.04709,
+base_without_lateral_flag,cruz de lorena,B2,P90,56,,56,31569.6,39402.2,0.801215,0.803505,
+base_without_lateral_flag,lindero atravesado,A_local,P10,54,,11,66658.3,66658.3,1,1.00736,
+base_without_lateral_flag,lindero atravesado,A_local,P50,54,,10,44022.1,44022.1,1,1.00099,
+base_without_lateral_flag,lindero atravesado,A_local,P90,54,,11,26268.3,26268.3,1,1.01211,
+base_without_lateral_flag,lindero atravesado,A,P10,54,,54,66658.3,66658.3,1,1.00736,
+base_without_lateral_flag,lindero atravesado,A,P50,54,,54,44022.1,44022.1,1,1.00099,
+base_without_lateral_flag,lindero atravesado,A,P90,54,,54,26268.3,26268.3,1,1.01211,
+base_without_lateral_flag,lindero atravesado,B1,P10,54,,,47083.8,66658.3,0.706346,0.711548,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,lindero atravesado,B1,P50,54,,,32437.3,44022.1,0.736841,0.737568,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,lindero atravesado,B1,P90,54,,,20873.6,26268.3,0.794631,0.804258,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,lindero atravesado,B2,P10,54,,54,69611.6,66658.3,1.04431,1.052,
+base_without_lateral_flag,lindero atravesado,B2,P50,54,,54,43900.3,44022.1,0.997233,0.998217,
+base_without_lateral_flag,lindero atravesado,B2,P90,54,,54,24575.5,26268.3,0.935559,0.946892,
+base_without_lateral_flag,coiron amargo sur oeste,A_local,P10,38,,8,53806.6,53806.6,1,1.01975,
+base_without_lateral_flag,coiron amargo sur oeste,A_local,P50,38,,8,42279.9,42279.9,1,1.02033,
+base_without_lateral_flag,coiron amargo sur oeste,A_local,P90,38,,8,27232.6,27232.6,1,1.00707,
+base_without_lateral_flag,coiron amargo sur oeste,A,P10,38,,38,53806.6,53806.6,1,1.01975,
+base_without_lateral_flag,coiron amargo sur oeste,A,P50,38,,38,42279.9,42279.9,1,1.02033,
+base_without_lateral_flag,coiron amargo sur oeste,A,P90,38,,38,27232.6,27232.6,1,1.00707,
+base_without_lateral_flag,coiron amargo sur oeste,B1,P10,38,,,44991.6,53806.6,0.836172,0.852684,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,coiron amargo sur oeste,B1,P50,38,,,33248.2,42279.9,0.786383,0.802374,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,coiron amargo sur oeste,B1,P90,38,,,23496.7,27232.6,0.862813,0.868916,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,coiron amargo sur oeste,B2,P10,38,,38,57041.4,53806.6,1.06012,1.08105,
+base_without_lateral_flag,coiron amargo sur oeste,B2,P50,38,,38,42141.2,42279.9,0.99672,1.01699,
+base_without_lateral_flag,coiron amargo sur oeste,B2,P90,38,,38,23921.6,27232.6,0.878417,0.884631,
+base_without_lateral_flag,sierras blancas,A_local,P10,38,,8,70785.6,70785.6,1,1.00897,
+base_without_lateral_flag,sierras blancas,A_local,P50,38,,8,58960,58960,1,1.0214,
+base_without_lateral_flag,sierras blancas,A_local,P90,38,,8,31290.4,31290.4,1,1.02025,
+base_without_lateral_flag,sierras blancas,A,P10,38,,38,70785.6,70785.6,1,1.00897,
+base_without_lateral_flag,sierras blancas,A,P50,38,,38,58960,58960,1,1.0214,
+base_without_lateral_flag,sierras blancas,A,P90,38,,38,31290.4,31290.4,1,1.02025,
+base_without_lateral_flag,sierras blancas,B1,P10,38,,,57196.6,70785.6,0.808025,0.815276,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,sierras blancas,B1,P50,38,,,39433.4,58960,0.668817,0.683133,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,sierras blancas,B1,P90,38,,,26005.1,31290.4,0.831087,0.84792,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,sierras blancas,B2,P10,38,,38,74548.7,70785.6,1.05316,1.06261,
+base_without_lateral_flag,sierras blancas,B2,P50,38,,38,54170.9,58960,0.918774,0.93844,
+base_without_lateral_flag,sierras blancas,B2,P90,38,,38,29494.8,31290.4,0.942614,0.961706,
+base_without_lateral_flag,mata mora norte,A_local,P10,35,,7,83488,83488,1,1.00827,
+base_without_lateral_flag,mata mora norte,A_local,P50,35,,7,44416.7,44416.7,1,1.0073,
+base_without_lateral_flag,mata mora norte,A_local,P90,35,,7,32212.1,32212.1,1,0.996828,
+base_without_lateral_flag,mata mora norte,A,P10,35,,35,83488,83488,1,1.00827,
+base_without_lateral_flag,mata mora norte,A,P50,35,,35,44416.7,44416.7,1,1.0073,
+base_without_lateral_flag,mata mora norte,A,P90,35,,35,32212.1,32212.1,1,0.996828,
+base_without_lateral_flag,mata mora norte,B1,P10,35,,,53161.2,83488,0.636753,0.642021,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,mata mora norte,B1,P50,35,,,33104.8,44416.7,0.745322,0.750766,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,mata mora norte,B1,P90,35,,,22354,32212.1,0.693962,0.691761,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,mata mora norte,B2,P10,35,,35,86236.8,83488,1.03292,1.04147,
+base_without_lateral_flag,mata mora norte,B2,P50,35,,35,46390.3,44416.7,1.04443,1.05206,
+base_without_lateral_flag,mata mora norte,B2,P90,35,,35,28875.5,32212.1,0.896415,0.893572,
+base_without_lateral_flag,Other,A_local,P10,224,,45,100065,100065,1,1.00293,
+base_without_lateral_flag,Other,A_local,P50,224,,44,45338.1,45338.1,1,0.999819,
+base_without_lateral_flag,Other,A_local,P90,224,,45,18647.7,18647.7,1,1.00215,
+base_without_lateral_flag,Other,A,P10,224,,224,100065,100065,1,1.00293,
+base_without_lateral_flag,Other,A,P50,224,,224,45338.1,45338.1,1,0.999819,
+base_without_lateral_flag,Other,A,P90,224,,224,18647.7,18647.7,1,1.00215,
+base_without_lateral_flag,Other,B1,P10,224,,,70625.6,100065,0.705796,0.707867,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,Other,B1,P50,224,,,31511.8,45338.1,0.69504,0.694914,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,Other,B1,P90,224,,,13116,18647.7,0.703355,0.704865,B1 volume covers only the bins observed in at least one well
+base_without_lateral_flag,Other,B2,P10,224,,224,101632,100065,1.01566,1.01864,
+base_without_lateral_flag,Other,B2,P50,224,,224,44840.6,45338.1,0.989026,0.988847,
+base_without_lateral_flag,Other,B2,P90,224,,224,15880,18647.7,0.851576,0.853404,

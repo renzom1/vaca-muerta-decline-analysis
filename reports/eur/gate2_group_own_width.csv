@@ -1,0 +1,34 @@
+area,accepted_wells,percentile,rel_half_width_95
+loma campana,288,P10,0.0693913
+loma campana,288,P50,0.0528047
+loma campana,288,P90,0.0988648
+la amarga chica,154,P10,0.089076
+la amarga chica,154,P50,0.0728383
+la amarga chica,154,P90,0.143255
+bajada del palo oeste,122,P10,0.119296
+bajada del palo oeste,122,P50,0.0638706
+bajada del palo oeste,122,P90,0.0833886
+bandurria sur,86,P10,0.144634
+bandurria sur,86,P50,0.0840323
+bandurria sur,86,P90,0.291861
+cruz de lorena,56,P10,0.206115
+cruz de lorena,56,P50,0.0858547
+cruz de lorena,56,P90,0.20148
+lindero atravesado,54,P10,0.186261
+lindero atravesado,54,P50,0.124833
+lindero atravesado,54,P90,0.227824
+coiron amargo sur oeste,38,P10,0.168949
+coiron amargo sur oeste,38,P50,0.124697
+coiron amargo sur oeste,38,P90,0.279402
+sierras blancas,38,P10,0.153867
+sierras blancas,38,P50,0.144399
+sierras blancas,38,P90,0.142252
+mata mora norte,35,P10,0.24537
+mata mora norte,35,P50,0.130274
+mata mora norte,35,P90,0.14334
+bajada del palo este,21,P10,0.328693
+bajada del palo este,21,P50,0.200651
+bajada del palo este,21,P90,0.300002
+bandurria centro,21,P10,0.394786
+bandurria centro,21,P50,0.263734
+bandurria centro,21,P90,0.326242

@@ -1,0 +1,16 @@
+universe,step_number,step_name,wells_in,wells_excluded,wells_out,reasons
+base,0,fit universe (stage 3 rules),1471,0,1471,oil-window exclusions at this GOR: 690
+base,1,accepted fit (5.14) = base population,1471,376,1095,poor fit: 201; unstable forecast: 144; systematic misfit: 28; non-physical qi: 3
+base,2,without the b = 0 flag = base without flagged,1095,57,1038,flag_b0_no_terminal_decline: 57
+base,3,base wells in an own group (rest pooled as Other),1095,224,871,"pooled as Other (kept, not dropped): 224"
+base,4,"base wells in per-1,000 m statistics and type curves (lateral verified, 5.19)",1095,1,1094,lateral unverified (kept in per-well results): 164941
+gor356,0,fit universe (stage 3 rules),1416,0,1416,oil-window exclusions at this GOR: 763
+gor356,1,accepted fit (5.14) = base population,1416,357,1059,poor fit: 189; unstable forecast: 137; systematic misfit: 28; non-physical qi: 3
+gor356,2,without the b = 0 flag = base without flagged,1059,57,1002,flag_b0_no_terminal_decline: 57
+gor356,3,base wells in an own group (rest pooled as Other),1059,193,866,"pooled as Other (kept, not dropped): 193"
+gor356,4,"base wells in per-1,000 m statistics and type curves (lateral verified, 5.19)",1059,1,1058,lateral unverified (kept in per-well results): 164941
+gor900,0,fit universe (stage 3 rules),1486,0,1486,oil-window exclusions at this GOR: 672
+gor900,1,accepted fit (5.14) = base population,1486,378,1108,poor fit: 202; unstable forecast: 144; systematic misfit: 29; non-physical qi: 3
+gor900,2,without the b = 0 flag = base without flagged,1108,57,1051,flag_b0_no_terminal_decline: 57
+gor900,3,base wells in an own group (rest pooled as Other),1108,237,871,"pooled as Other (kept, not dropped): 237"
+gor900,4,"base wells in per-1,000 m statistics and type curves (lateral verified, 5.19)",1108,1,1107,lateral unverified (kept in per-well results): 164941

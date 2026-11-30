@@ -21,7 +21,8 @@ Steps:
    b. run sql/NN_*.sql in name order: raw tables (00-01), typed views and
       stage 2 diagnostics (02-08), stage 3 evidence views (09-12), and the
       stage 3 rule tables and views: usable history, fit-usable months,
-      well universe and exclusion funnel (13-16);
+      well universe and exclusion funnel (13-16); the lateral-unverified flag
+      used after the fit (17, decision 5.19);
 4. check control totals and fail loudly on any mismatch: raw rows against
    the manifest, typed views against raw tables, no fan-out in joins, volume
    sums against the Decimal sums, and the grain and reconciliation of the
@@ -402,6 +403,18 @@ def print_diagnostics(rows: list[tuple]) -> None:
 # --------------------------------------------------------------------------- main
 
 
+def check_lateral_flag(con: duckdb.DuckDBPyConnection) -> None:
+    """Grain of well_lateral_flag: one row per idpozo passing funnel steps 1-4."""
+    n, n_distinct, n_flag = con.execute("""SELECT count(*), count(DISTINCT idpozo),
+                                                  count(*) FILTER (WHERE flag_lateral_unverified)
+                                           FROM well_lateral_flag""").fetchone()
+    n_expected = scalar(con, """SELECT count(*) FROM well_universe
+                                WHERE pass_formation AND pass_shale AND pass_start AND pass_lateral""")
+    check(n == n_distinct == n_expected,
+          f"well_lateral_flag: {n:,} rows, one per well passing steps 1-4; {n_flag} flagged",
+          f"well_lateral_flag: {n:,} rows, {n_distinct:,} distinct, {n_expected:,} expected")
+
+
 def build(snapshot: str | None) -> None:
     print("Snapshot (manifest row per source, file verified against size and SHA-256):")
     snapshots = prepare_snapshots(snapshot)
@@ -440,6 +453,9 @@ def build(snapshot: str | None) -> None:
         print("\nWell universe (stage 3 funnel; first failing step counts):")
         check_universe(con)
         print_funnel(con)
+
+        print("\nLateral-unverified flag (5.19; used only after the fit):")
+        check_lateral_flag(con)
 
         print("\nCast failures (non-NULL raw value that became NULL):")
         print_cast_failures(con)

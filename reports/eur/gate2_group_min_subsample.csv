@@ -1,0 +1,49 @@
+area,accepted_wells,n,percentile,rel_half_width_95
+loma campana,288,20,P10,0.250763
+loma campana,288,20,P50,0.187479
+loma campana,288,20,P90,0.312973
+loma campana,288,25,P10,0.217581
+loma campana,288,25,P50,0.172222
+loma campana,288,25,P90,0.273714
+loma campana,288,30,P10,0.197609
+loma campana,288,30,P50,0.156812
+loma campana,288,30,P90,0.24083
+loma campana,288,40,P10,0.183492
+loma campana,288,40,P50,0.132137
+loma campana,288,40,P90,0.219394
+la amarga chica,154,20,P10,0.274872
+la amarga chica,154,20,P50,0.24602
+la amarga chica,154,20,P90,0.401531
+la amarga chica,154,25,P10,0.24748
+la amarga chica,154,25,P50,0.213769
+la amarga chica,154,25,P90,0.323919
+la amarga chica,154,30,P10,0.248586
+la amarga chica,154,30,P50,0.202841
+la amarga chica,154,30,P90,0.314251
+la amarga chica,154,40,P10,0.220462
+la amarga chica,154,40,P50,0.169363
+la amarga chica,154,40,P90,0.285955
+bajada del palo oeste,122,20,P10,0.277324
+bajada del palo oeste,122,20,P50,0.156416
+bajada del palo oeste,122,20,P90,0.257877
+bajada del palo oeste,122,25,P10,0.24778
+bajada del palo oeste,122,25,P50,0.142572
+bajada del palo oeste,122,25,P90,0.236307
+bajada del palo oeste,122,30,P10,0.230029
+bajada del palo oeste,122,30,P50,0.121846
+bajada del palo oeste,122,30,P90,0.208808
+bajada del palo oeste,122,40,P10,0.204919
+bajada del palo oeste,122,40,P50,0.110132
+bajada del palo oeste,122,40,P90,0.16259
+bandurria sur,86,20,P10,0.250462
+bandurria sur,86,20,P50,0.218856
+bandurria sur,86,20,P90,0.456648
+bandurria sur,86,25,P10,0.211607
+bandurria sur,86,25,P50,0.212828
+bandurria sur,86,25,P90,0.411224
+bandurria sur,86,30,P10,0.209052
+bandurria sur,86,30,P50,0.174413
+bandurria sur,86,30,P90,0.38928
+bandurria sur,86,40,P10,0.198309
+bandurria sur,86,40,P50,0.147314
+bandurria sur,86,40,P90,0.366184

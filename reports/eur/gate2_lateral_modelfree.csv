@@ -1,0 +1,43 @@
+metric,population,scope,wells,elasticity,lo95,hi95,interval_excludes_1,interval_below_1
+cum oil first 12 producing months (no model),base (accepted),pooled within area,913,0.876671,0.78929,0.958915,True,True
+cum oil first 12 producing months (no model),base (accepted),pooled within area x start-year band,913,0.739635,0.611849,0.851286,True,True
+cum oil first 12 producing months (no model),base (accepted),"band 2013-2016, pooled within area",81,0.97401,0.442829,1.52752,False,False
+cum oil first 12 producing months (no model),base (accepted),"band 2017-2020, pooled within area",230,1.02233,0.850115,1.20917,False,False
+cum oil first 12 producing months (no model),base (accepted),"band 2021+, pooled within area",602,0.60935,0.432431,0.7416,True,True
+cum oil first 12 producing months (no model),base (accepted),area: loma campana,288,1.06315,0.959646,1.16902,False,False
+cum oil first 12 producing months (no model),base (accepted),area: la amarga chica,154,0.694532,0.511914,0.886047,True,True
+cum oil first 12 producing months (no model),base (accepted),area: bajada del palo oeste,122,0.317262,-0.361017,0.683661,True,True
+cum oil first 12 producing months (no model),base (accepted),area: bandurria sur,86,1.00299,0.635988,1.30221,False,False
+cum oil first 12 producing months (no model),base (accepted),area: cruz de lorena,56,0.80936,0.612584,1.06574,False,False
+cum oil first 12 producing months (no model),base (accepted),area: lindero atravesado,54,0.687665,0.0572679,1.21134,False,False
+cum oil first 12 producing months (no model),base (accepted),area: coiron amargo sur oeste,38,0.412337,0.0364673,1.08747,False,False
+cum oil first 12 producing months (no model),base (accepted),area: sierras blancas,38,0.735635,0.37778,1.03346,False,False
+cum oil first 12 producing months (no model),base (accepted),area: mata mora norte,35,0.701933,0.209324,1.14888,False,False
+cum oil first 12 producing months (no model),base (accepted),area: bajada del palo este,21,0.646967,-0.482495,0.88647,True,True
+cum oil first 12 producing months (no model),base (accepted),area: bandurria centro,21,1.59997,0.863416,2.31652,False,False
+cum oil first 12 producing months (no model),all fitted,pooled within area,1220,0.915739,0.83911,0.993967,True,True
+cum oil first 12 producing months (no model),all fitted,pooled within area x start-year band,1220,0.773485,0.666819,0.869926,True,True
+cum oil first 12 producing months (no model),all fitted,"band 2013-2016, pooled within area",100,1.06362,0.645492,1.60311,False,False
+cum oil first 12 producing months (no model),all fitted,"band 2017-2020, pooled within area",265,1.04661,0.878074,1.21178,False,False
+cum oil first 12 producing months (no model),all fitted,"band 2021+, pooled within area",855,0.653761,0.524614,0.767452,True,True
+EUR (model),base (accepted),pooled within area,913,0.765291,0.658896,0.881912,True,True
+EUR (model),base (accepted),pooled within area x start-year band,913,0.78751,0.644803,0.919938,True,True
+EUR (model),base (accepted),"band 2013-2016, pooled within area",81,1.15423,0.535998,2.09378,False,False
+EUR (model),base (accepted),"band 2017-2020, pooled within area",230,0.917382,0.694672,1.1493,False,False
+EUR (model),base (accepted),"band 2021+, pooled within area",602,0.702077,0.510172,0.870947,True,True
+EUR (model),base (accepted),area: loma campana,288,1.07345,0.935086,1.22775,False,False
+EUR (model),base (accepted),area: la amarga chica,154,0.278721,0.0452234,0.511402,True,True
+EUR (model),base (accepted),area: bajada del palo oeste,122,0.411351,-0.462165,0.930015,True,True
+EUR (model),base (accepted),area: bandurria sur,86,0.975769,0.501902,1.55791,False,False
+EUR (model),base (accepted),area: cruz de lorena,56,0.652285,0.331719,0.911485,True,True
+EUR (model),base (accepted),area: lindero atravesado,54,-0.170643,-0.737687,0.372521,True,True
+EUR (model),base (accepted),area: coiron amargo sur oeste,38,0.0832689,-0.364487,0.70131,True,True
+EUR (model),base (accepted),area: sierras blancas,38,0.338449,0.0187307,0.637815,True,True
+EUR (model),base (accepted),area: mata mora norte,35,0.168918,-0.504354,0.688754,True,True
+EUR (model),base (accepted),area: bajada del palo este,21,0.593541,-0.220057,0.83632,True,True
+EUR (model),base (accepted),area: bandurria centro,21,1.76322,0.99626,2.60378,False,False
+EUR (model),all fitted,pooled within area,1220,0.784547,0.676649,0.888838,True,True
+EUR (model),all fitted,pooled within area x start-year band,1220,0.829356,0.695472,0.95723,True,True
+EUR (model),all fitted,"band 2013-2016, pooled within area",100,1.26581,0.661522,2.1928,False,False
+EUR (model),all fitted,"band 2017-2020, pooled within area",265,0.903632,0.69269,1.12696,False,False
+EUR (model),all fitted,"band 2021+, pooled within area",855,0.758074,0.597075,0.90789,True,True

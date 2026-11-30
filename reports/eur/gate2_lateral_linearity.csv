@@ -1,0 +1,13 @@
+scope,wells,lateral_min_m,lateral_max_m,elasticity,lo95,hi95,interval_excludes_1
+loma campana,288,530.4,4343,1.07345,0.935323,1.2282,False
+la amarga chica,154,996,4256.8,0.278721,0.0402175,0.5062,True
+bajada del palo oeste,122,584,3557,0.411351,-0.476479,0.919082,True
+bandurria sur,86,1148,3888,0.975769,0.51244,1.56847,False
+cruz de lorena,56,753,3600,0.652285,0.34269,0.921952,True
+lindero atravesado,54,1732,3589,-0.170643,-0.77275,0.351625,True
+coiron amargo sur oeste,38,1666,3644.7,0.0832689,-0.399421,0.707867,True
+sierras blancas,38,1462,3672,0.338449,0.0161884,0.639794,True
+mata mora norte,35,1587,3154,0.168918,-0.547959,0.723142,True
+bajada del palo este,21,522,3500,0.593541,-0.198932,0.837447,True
+bandurria centro,21,1200,3046,1.76322,0.942396,2.53122,False
+pooled within-area (type-curve areas),913,522,4343,0.765291,0.650593,0.876199,True

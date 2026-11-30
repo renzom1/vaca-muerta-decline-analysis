@@ -1,0 +1,12 @@
+group,areas_pooled,areas_pooled_list,wells_all_fitted,wells_base,wells_base_without_b0,wells_base_without_lateral_flag,lateral_unverified_wells,rejected_share,median_lateral_m_base,usable_months_q25,usable_months_median,usable_months_q75,share_12_23_months,share_96plus_months,first_year_median,share_2013_2016,share_2017_2020,share_2021_plus,forecast_share_median,wells_cut_history_base,fixed_b_wells_base
+loma campana,0,,388,288,258,288,,0.257732,2107,38,66,86.25,0.121528,0.128472,2019,0.239583,0.309028,0.451389,0.387588,5,35
+la amarga chica,0,,261,154,141,154,,0.409962,2392,30.5,48.5,66.75,0.188312,0.0519481,2022,0.038961,0.292208,0.668831,0.461031,1,29
+bajada del palo oeste,0,,131,122,121,121,164941,0.0687023,2765.5,24,36,56.75,0.237705,0,2023,0,0.163934,0.836066,0.477895,3,29
+bandurria sur,0,,159,86,81,86,,0.459119,2603,21.25,33,51,0.325581,0,2023,0.0116279,0.186047,0.802326,0.560034,2,28
+cruz de lorena,0,,61,56,55,56,,0.0819672,2506.5,31.75,52,57,0.0892857,0.0357143,2021,0.0535714,0.214286,0.732143,0.465487,0,5
+lindero atravesado,0,,58,54,52,54,,0.0689655,3000,32.25,43.5,60,0.222222,0,2022,0,0.166667,0.833333,0.526442,0,12
+coiron amargo sur oeste,0,,39,38,38,38,,0.025641,2827.5,23,33,48,0.263158,0,2023,0,0.105263,0.894737,0.533844,0,10
+sierras blancas,0,,41,38,38,38,,0.0731707,2637.5,23,46.5,62,0.289474,0,2022,0.0526316,0.368421,0.578947,0.488462,0,11
+mata mora norte,0,,37,35,35,35,,0.0540541,2548,22,33,40,0.314286,0,2023,0,0.0571429,0.942857,0.556962,0,11
+Other,29,agua del cajon; aguada cánepa; aguada del chañar; aguada federal; aguila mora; al norte de la dorsal; bajada de añelo; bajada del palo este; bajo del choique - la invernada; bajo del toro norte; bandurria centro; bandurria norte; chihuido de la sierra negra; coiron amargo sur este; confluencia norte; el trapial este; la angostura sur i; la angostura sur ii; la escalonada; las manadas; loma jarillosa este; loma la lata - sierra barrosa; los toldos ii este; narambuena; paso de las bardas norte; puesto parada; rincon de aranda; rio neuquen; san roque,296,224,219,224,,0.243243,2584,16,22.5,43,0.53125,0.0491071,2023,0.00446429,0.272321,0.723214,0.578011,12,119
+All areas,0,,1471,1095,1038,1094,164941,0.255608,2509,23,41,66.5,0.263927,0.052968,2022,0.0748858,0.248402,0.676712,0.485436,23,289

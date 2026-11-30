@@ -39,9 +39,19 @@ def _params(con) -> dict[tuple[str, str], str]:
     return {(d, n): v for d, n, v in rows}
 
 
+# Decisions whose parameters are used only after the fit (stage 5: EUR, groups, type curves,
+# uncertainty, the lateral-unverified flag). They cannot change a fit, so they are left out of
+# model_version: editing them must not force a refit, and well_fit stays byte-identical to
+# stage 4. The list is explicit and recorded in docs/decisions.md (5.17, note on model_version).
+POST_FIT_DECISIONS = ("5.15", "5.16", "5.17", "5.18", "5.19")
+
+
 def params_hash(con) -> str:
-    """Short SHA-256 of every analysis parameter (decision, name, value), sorted."""
-    rows = con.execute("SELECT decision, name, value FROM analysis_params ORDER BY decision, name").fetchall()
+    """Short SHA-256 of the analysis parameters (decision, name, value), sorted, that can affect
+    a fit: every decision except the post-fit ones (POST_FIT_DECISIONS)."""
+    rows = con.execute("SELECT decision, name, value FROM analysis_params "
+                       "WHERE decision NOT IN (SELECT unnest(?)) ORDER BY decision, name",
+                       [list(POST_FIT_DECISIONS)]).fetchall()
     text = "\n".join("\t".join(r) for r in rows)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 

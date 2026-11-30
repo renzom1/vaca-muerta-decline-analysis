@@ -24,8 +24,13 @@
 -- Usable history and fit-usable months come from 13_well_history.sql and
 -- 14_well_month_fit.sql. Materialized as a table: later stages and the funnel
 -- cite it, and src/load.py checks its counts.
+--
+-- Written as a TABLE MACRO of the oil-window GOR threshold (5.2), as 13-14 are
+-- of their thresholds: the table well_universe uses the approved threshold;
+-- the stage 5 (and 6) GOR sensitivities call well_universe_for() with the
+-- sensitivity values, so one copy of the universe rules serves every variant.
 
-CREATE OR REPLACE TABLE well_universe AS
+CREATE OR REPLACE MACRO well_universe_for(gor_threshold_arg) AS TABLE
 WITH
 params AS (
     SELECT
@@ -33,7 +38,7 @@ params AS (
         param_text('1', 'sub_tipo_recurso_norm')                   AS sub_tipo_norm,
         CAST(param_text('1', 'first_producing_month_min') AS DATE) AS first_month_min,
         param_num('5.1', 'lateral_min_m')                          AS lateral_min_m,
-        param_num('5.2', 'gor_threshold_m3_per_m3')                AS gor_threshold,
+        CAST(gor_threshold_arg AS DOUBLE)                          AS gor_threshold,
         CAST(param_num('5.2', 'gor_window_producing_months') AS INTEGER) AS gor_window,
         CAST(param_num('1', 'min_usable_months_fit') AS INTEGER)   AS min_fit_months,
         CAST(param_num('5.9', 'hindcast_min_usable_months_before_holdout') AS INTEGER) AS min_hindcast_months
@@ -135,3 +140,6 @@ SELECT
     (c.pass_formation AND c.pass_shale AND c.pass_start AND c.pass_lateral
      AND c.pass_oil_window AND c.pass_fit_minimum AND c.pass_hindcast) AS in_hindcast
 FROM criteria AS c;
+
+CREATE OR REPLACE TABLE well_universe AS
+SELECT * FROM well_universe_for(param_num('5.2', 'gor_threshold_m3_per_m3'));

@@ -56,12 +56,12 @@ def check(condition: bool, ok: str, fail: str) -> None:
 # --------------------------------------------------------------------------- inputs
 
 
-def read_points(con, history_table: str) -> pd.DataFrame:
-    """Fit-usable months of fit-universe wells, from the given usable-history table."""
+def read_points(con, history_table: str, universe_table: str = "well_universe") -> pd.DataFrame:
+    """Fit-usable months of fit-universe wells, from the given usable-history and universe tables."""
     pts = con.execute(f"""
         SELECT f.idpozo, f.period_month, f.t_eff_months, f.oil_rate_m3_per_day, f.in_usable_history
         FROM well_month_fit_for('{history_table}') AS f
-        JOIN well_universe AS u USING (idpozo)
+        JOIN {universe_table} AS u USING (idpozo)
         WHERE u.in_fit_universe AND f.is_fit_usable
         ORDER BY f.idpozo, f.period_month""").df()
     t0 = pts.groupby("idpozo").t_eff_months.transform("min")
@@ -69,7 +69,7 @@ def read_points(con, history_table: str) -> pd.DataFrame:
     return pts
 
 
-def read_wells(con, history_table: str) -> pd.DataFrame:
+def read_wells(con, history_table: str, universe_table: str = "well_universe") -> pd.DataFrame:
     """Per-well context stage 5 needs alongside the parameters (no EUR here)."""
     return con.execute(f"""
         WITH m AS (
@@ -90,7 +90,7 @@ def read_wells(con, history_table: str) -> pd.DataFrame:
                h.usable_history_end_month, h.usable_history_end_reason, h.has_long_shutin, h.refrac_cut,
                m.n_fit_usable_months, m.fit_window_first_month, m.fit_window_last_month,
                m.t_eff_fit_start_months, m.t_eff_end_usable_months, m.cum_oil_usable_m3
-        FROM well_universe AS u
+        FROM {universe_table} AS u
         JOIN query_table('{history_table}') AS h USING (idpozo)
         JOIN m USING (idpozo)
         WHERE u.in_fit_universe

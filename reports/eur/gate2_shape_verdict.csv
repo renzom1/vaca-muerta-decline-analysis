@@ -1,0 +1,2 @@
+type_curve_areas,areas_spread_exceeds,areas_dependence_exceeds,majority_spread,majority_dependence,criterion_outcome
+11,5,8,False,True,A-local

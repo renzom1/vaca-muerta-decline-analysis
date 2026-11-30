@@ -1,0 +1,4 @@
+candidate,wells,q05,q10,q25,q50,q75,q90,q95,share_at_upper_bound,share_at_lower_bound,iqr_covers_bin_medians,bin_medians_range
+"accepted free-b, 24-47 usable months (proposed)",339,3.73529e-07,0.432068,0.912909,1.35563,1.75915,2,2,0.156342,0.0707965,True,1.206-1.486
+"accepted free-b, all history bins",806,2.97483e-07,0.236314,0.844527,1.28183,1.71126,2,2,0.143921,0.0707196,True,1.206-1.486
+"normal around 1.06, sd 0.39 (well-identified spread)",,0.418507,0.560195,0.796949,1.06,1.32305,1.55981,1.70149,,,False,1.206-1.486

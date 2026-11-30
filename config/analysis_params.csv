@@ -46,3 +46,20 @@ decision,name,value,unit,status,description
 5.14,reject_drop3_change,0.25,fraction,approved 2026-11-25,Reject if refitting without the last N usable months changes the forecast volume by more than this
 5.14,stability_drop_months,3,months,approved 2026-11-25,N: usable months dropped for the stability refit
 5.14,stability_forecast_years,5,effective years,approved 2026-11-25,Forecast window (from the end of the fit window) compared in the stability test
+5.16,type_curve_min_accepted_wells_per_group,25,wells,approved 2026-11-27,Stage 5 groups: areas with fewer base-population (accepted) wells are pooled as Other; membership fixed from the base and used in every variant (5.6 stays the stage 3-4 reporting threshold)
+5.17,type_curve_definition,a_local,,approved 2026-11-27,Published type curve: A-local (median unit shape of wells near each EUR percentile; volume = EUR percentile); A / B1 / B2 shown alongside
+5.17,a_local_half_window,0.10,quantile,approved 2026-11-27,A-local: wells whose EUR per 1000 m lies within this many quantile points of the percentile
+5.18,percentile_method,linear,,approved 2026-11-27,numpy.quantile method (Hyndman-Fan type 7); P10 = 0.90 quantile (high case); P90 = 0.10 quantile (low case)
+5.18,bootstrap_draws,5000,draws,approved 2026-11-27,Bootstrap replicates (wells resampled with replacement within each group)
+5.18,bootstrap_seed,20261127,,approved 2026-11-27,Seed of every stage 5 random stream (combined with population / sensitivity / group indices)
+5.18,bootstrap_interval_level,0.95,fraction,approved 2026-11-27,Percentile interval of the bootstrap replicates
+5.18,fixed_b_grid_min,0.0,,approved 2026-11-27,Fixed-b propagation: lowest b of the refit grid
+5.18,fixed_b_grid_max,2.0,,approved 2026-11-27,Fixed-b propagation: highest b of the refit grid
+5.18,fixed_b_grid_step,0.1,,approved 2026-11-27,Fixed-b propagation: step of the refit grid (common-b values are added to it)
+5.18,fixed_b_common_values,0.8 1.06 1.36 1.6,,approved 2026-11-27,Scenario 2: every fixed-b well takes the same b (space-separated)
+5.18,fixed_b_dist_min_usable_months,24,months,approved 2026-11-27,Scenario 1 draws b from accepted free-b fits with at least this many usable months
+5.18,fixed_b_dist_max_usable_months,47,months,approved 2026-11-27,Scenario 1 draws b from accepted free-b fits with at most this many usable months
+5.19,lateral_flag_robust_sd,3,robust SD (log scale),approved 2026-11-30 (set from one observed case),Lateral unverified: first-window oil per 1000 m more than this many robust SD (1.4826 x MAD of ln) above the fit-universe median
+5.19,lateral_flag_pad_fraction,0.6,fraction,approved 2026-11-30 (set from one observed case),Lateral unverified: lateral below this fraction of the median valid lateral of its pad
+5.19,lateral_flag_pad_radius_m,100,m,approved 2026-11-30 (set from one observed case),Pad: other Vaca Muerta wells with a valid lateral whose wellheads lie within this distance
+5.19,lateral_flag_oil_window_producing_months,12,months,approved 2026-11-30,Oil window of the flag: first N producing months of usable history (model-free)
