@@ -18,7 +18,7 @@ Scope decisions are in [decision 1](docs/decisions.md#1-analytical-question-and-
 
 Update this section at the end of every task, so the next session starts from here. Detail per stage (what was built, checks, numbers) is in [`docs/status.md`](docs/status.md).
 
-- **Stages 1–5 are done** (ingest, load, profile, fit, type curves) on the **2026-10-31 snapshot**. Decisions 5.1–5.19 are recorded and every threshold is in [`config/analysis_params.csv`](config/analysis_params.csv). Results: [`reports/findings.md`](reports/findings.md).
+- **Stages 1–6 are done** (ingest, load, profile, fit, type curves, hindcast) on the **2026-10-31 snapshot**. Decisions 5.1–5.24 are recorded and every threshold is in [`config/analysis_params.csv`](config/analysis_params.csv). Results: [`reports/findings.md`](reports/findings.md).
 - **Well universe** (table `well_universe`): **1,471 wells to fit**, **811** of them in the hindcast set.
 - **Fits** (table `well_fit`, written by `src/fit.py`; re-run after every `load.py`):
   - **1,095 accepted, 376 rejected** (25.6%); rejected wells are kept with their reason;
@@ -33,8 +33,15 @@ Update this section at the end of every task, so the next session starts from he
 - **Committed sensitivities:**
   - stage 5 is done: `b` ≤ 1.5, `Dmin` 5% / 10%, a 20-year horizon, economic limits 0.5 / 2 m³/d, GOR 356 / 900, and the fixed-`b` propagation;
   - the 12-month long shut-in sensitivity (stage 4) is done;
-  - **still to run, stage 6:** a hindcast minimum of 18 usable months; GOR thresholds of 356 and 900 (reuse `well_universe_for()`). Report results with and without rejected wells and the `b` = 0 flag.
-- **Next: stage 6 (hindcast).** Present a plan first. Acceptance comes from the **truncated** fit (5.9 rule 5, 5.14), never from `well_fit.accepted`.
+  - stage 6 is done: an 18-month hindcast minimum, GOR 356 / 900, with and without rejected wells and the `b` = 0 flag.
+- **Hindcast** (tables `well_hindcast`, `hindcast_summary`, …, written by `src/run_hindcast.py`; re-run after `type_curves.py`):
+  - 811 wells; **633 accepted on the truncated fit** (the headline, 5.24);
+  - **E** (actual holdout effective days) is primary, and **V** (full uptime) is always alongside (5.20);
+  - pad bootstrap (5.22);
+  - model E median ln(F/A) −0.046, i.e. a slight under-forecast concentrated in 24–47 months; V over-forecasts because of downtime;
+  - the model beats the flat benchmark on bias, not on per-well scatter. Nothing was tuned on these errors;
+  - **EUR revision** (5.25, tables `eur_revision_*`): with 12 more months the median EUR moves +0.6% (tail +1.3%), below the stage 5 horizon and `Dmin` effects. It moves more for 24–47 month wells and much more in the fixed-`b` 18–23 stratum. This is stability, not accuracy.
+- **Next: stage 7 (report).** README summary and final figures. Present a plan first. Any model change suggested by the hindcast would be a new, labelled model version proposed to the author, never applied silently.
 
 ## Pipeline
 
@@ -102,7 +109,17 @@ py -3.13 -m venv .venv
 # Lateral vs production data-quality check (report only, ~1 min): reports/eur/quality_*.csv.
 .venv\Scripts\python src\lateral_quality.py
 
-# Unit tests (model, fitting, approved rules, EUR and type curves) on synthetic data.
+# Stage 6: hindcast (after type_curves.py; ~3 min). Decisions 5.9, 5.20-5.24. Refits the frozen model on
+# history up to T-12 (well_history_asof), forecasts the 12 hidden months (E and V, model and flat benchmark),
+# writes well_hindcast, hindcast_monthly, hindcast_summary, hindcast_funnel, hindcast_vs_eur_spread, the EUR
+# revision tables eur_revision_wells / _summary / _vs_eur_spread / _yardsticks (5.25),
+# reports/hindcast/*.csv and figures stage6_*.png. Never writes a stage 4-5 table.
+.venv\Scripts\python src\run_hindcast.py
+
+# Stage 6 gate 2 evidence (already run; holdout data quality and truncated-fit behaviour only, ~1 min).
+.venv\Scripts\python src\hindcast_evidence.py
+
+# Unit tests (model, fitting, approved rules, EUR, type curves, hindcast) on synthetic data.
 .venv\Scripts\python -m unittest discover -s tests -v
 ```
 
@@ -209,6 +226,15 @@ Traps that still apply. Resolved questions live in the decision that settled the
 - **First-year share vs EUR is mechanically coupled** (shared total volume). Don't read the `F12` correlation as evidence of shape differences; use the observed rate ratio check (5.17).
 - **P90 type curves can end abruptly** where most of their local wells reach the economic limit; their volume is still exact.
 - **Group membership is fixed from the base population.** Never recompute groups inside a variant, or variants stop comparing like with like (5.16).
+
+**Hindcast**
+- **E uses holdout information** (actual `tef` in the hidden months), so it isolates decline error but is not a forecast that could have been made at T − 12. Always show V next to it (5.20).
+- **Mean relative errors explode** on wells with tiny holdout oil (V mean +530% against a median of +5%). Use the median log ratio and the aggregate bias (5.22).
+- **Pads correlate errors:** 95% of hindcast wells share a pad. Bootstrap pads, not wells, and show pad counts. An area with 50 wells may have only 15 pads (5.22, 5.23).
+- **The truncated fit is a new fit:** acceptance, `b` mode and the `b` = 0 flag are recomputed on history up to T − 12. Never join `well_fit.accepted` into stage 6 (5.9 rule 5).
+- **Compare methods on the same wells.** The model and benchmark log ratios are defined for different wells (a model forecast can be zero past the economic limit). Use the "model-benchmark common set" rows of `hindcast_summary` for model-vs-benchmark statements.
+- **EUR revision is stability, not accuracy.** Both fits share data up to T − 12, and wells with no holdout oil get an identical fit (revision exactly 0). Read medians against the yardsticks of 5.25, never as a stable/unstable label.
+- **Never tune on the hindcast.** It is a test of the frozen stage 4 model; a different model is a new, labelled version.
 
 **Interpretation**
 - Young wells have short histories and very uncertain forecasts; type curves dominated by young wells inherit that uncertainty. Report the history-length distribution of each group. The hindcast set has no wells from 2024–2025, so its accuracy cannot be assumed for them.

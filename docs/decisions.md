@@ -64,6 +64,17 @@ The baseline conventions are listed in [CLAUDE.md](../CLAUDE.md#analytical-conve
 | 5.18 | Uncertainty: percentile method, bootstrap, fixed-`b` propagation |
 | 5.19 | Lateral unverified: laterals that production contradicts (2026-11-30) |
 
+**Decided in stage 6 (2026-11-30), all before any hindcast error was computed:**
+
+| Decision | Topic |
+|---|---|
+| 5.20 | Hindcast comparison: effective time (E) primary, calendar (V) alongside; naive benchmark |
+| 5.21 | Shut-ins in the holdout; wells with no holdout oil |
+| 5.22 | Error summaries and the pad bootstrap |
+| 5.23 | Minimum cell size to interpret |
+| 5.24 | Headline population: wells accepted on the truncated fit |
+| 5.25 | EUR revision when 12 months are added (stability, not accuracy) |
+
 Thresholds live once in [`config/analysis_params.csv`](../config/analysis_params.csv), keyed by decision number. SQL reads them through `param_num` / `param_text`, and never hardcodes a rule value.
 
 All stage 3 evidence refers to the 2026-10-31 snapshot. The evidence population is the 3,116 "candidate wells" that pass decision 1 (Vaca Muerta, SHALE, first producing month from 2013). Files cited below are in `reports/profile/` and `reports/figures/`. The proposals and the full evidence are in [`docs/plans/stage-3-gate2-proposals.md`](plans/stage-3-gate2-proposals.md). Rules were judged on data-quality evidence only, never on fit, EUR or hindcast outcomes.
@@ -517,7 +528,10 @@ Stage 5 records: plan with the criteria written before any computation, [`plans/
   - **5.16:** `type_curve_min_accepted_wells_per_group`;
   - **5.17:** `type_curve_definition`, `a_local_half_window`;
   - **5.18:** `percentile_method`, `bootstrap_draws`, `bootstrap_seed`, `bootstrap_interval_level`, `fixed_b_grid_min`, `fixed_b_grid_max`, `fixed_b_grid_step`, `fixed_b_common_values`, `fixed_b_dist_min_usable_months`, `fixed_b_dist_max_usable_months`;
-  - **5.19:** `lateral_flag_robust_sd`, `lateral_flag_pad_fraction`, `lateral_flag_pad_radius_m`, `lateral_flag_oil_window_producing_months`.
+  - **5.19:** `lateral_flag_robust_sd`, `lateral_flag_pad_fraction`, `lateral_flag_pad_radius_m`, `lateral_flag_oil_window_producing_months`;
+  - **5.20–5.24** (stage 6, added 2026-11-30): `hindcast_primary_comparison`, `hindcast_benchmark_months`, `hindcast_shutin_rule`, `hindcast_bootstrap_draws`, `hindcast_bootstrap_seed`, `hindcast_interval_level`, `hindcast_pad_radius_m`, `hindcast_min_wells_interpreted`, `hindcast_headline_population`;
+  - **5.25:** `eur_revision_headline_population`, `eur_revision_reconcile_tol_m3`.
+  - The hindcast's truncated fits use the frozen rules, whose parameters stay in the hash, so their `model_version` equals the stage 4 one.
 - **Why:**
   - these parameters are read only after the fit (EUR, groups, type curves, uncertainty, the lateral flag) and cannot change a fitted parameter, a rejection or the fit universe;
   - including them would force a refit on every stage 5 edit and change `well_fit.csv`, which must stay byte-identical to stage 4;
@@ -567,3 +581,150 @@ Stage 5 records: plan with the criteria written before any computation, [`plans/
 **Evidence:** `reports/eur/quality_*.csv` (`src/lateral_quality.py`); [`plans/stage-5-lateral-quality-proposal.md`](plans/stage-5-lateral-quality-proposal.md).
 
 **Effect, for information only** (it was not used to set the rule; `eur_percentiles.csv`): per-well all-areas P50 is 134,636 m³ without the flagged well (`base_without_lateral_flag`) against 134,677 with it (`base`).
+
+---
+
+**Stage 6 decisions (5.20–5.24).**
+- **Records:** plan [`plans/stage-6-plan.md`](plans/stage-6-plan.md); gate 2 evidence [`plans/stage-6-gate2-proposals.md`](plans/stage-6-gate2-proposals.md), `reports/hindcast/gate2_*.csv`.
+- **Everything below was fixed before any forecast was compared with an actual.** The evidence was holdout data quality and truncated-fit behaviour only.
+- **The model and every rule of stages 3–5 are frozen.** The hindcast is a test, not a tuning set. A model change would be a new, labelled model version proposed separately.
+
+**The set-up stays as in 5.9:**
+- holdout 2025-09 … 2026-08; truncated history up to 2025-08, rebuilt by `well_history_asof(…, T − 12)` (`sql/13`). The fit start, usable months, `b` mode (5.11b on the truncated count) and acceptance (5.14) are all recomputed on it;
+- **leakage controls:** the truncated fit points equal the full-history points restricted to months up to T − 12, and a unit test checks that rewriting the holdout changes nothing.
+
+### 5.20 Hindcast comparison and naive benchmark
+
+**Date:** 2026-11-30. **Status:** approved by the author (stage 6 gate 2).
+
+**Rules:**
+1. **E (effective time) is primary** (`hindcast_primary_comparison`).
+   - The truncated model is integrated from the end of the truncated usable history over the holdout's **actual** effective days, month by month, and compared with actual holdout oil.
+   - **E uses holdout information** (the actual `tef`) on purpose, to isolate decline-model error from downtime. It is not a forecast that could have been made at T − 12.
+2. **V (calendar, full uptime) is always reported alongside:** the same model over the calendar days, as every stage 5 forecast assumes (5.3).
+3. **The forecast stops at the economic limit** (5.13), as in stage 5.
+4. **Naive benchmark, a reference and not a tuning target:**
+   - a flat rate equal to the median effective-day rate of the last **3** fit-usable months of the truncated history (`hindcast_benchmark_months`), with no fitting;
+   - it is scored under E and V with the same metrics, side by side with the model.
+
+**Criterion (written before computing):** E is primary if more than 10% of hindcast wells have holdout uptime (Σ `tef` / calendar days) below 0.9.
+
+**Evidence** (`gate2_holdout_quality.csv`, base set of 811):
+- 364 wells (**44.9%**) are below 0.9, against 43.7–45.3% in the other sets;
+- the median uptime is 0.913;
+- 82% of holdout months have `tef` below the calendar days.
+
+### 5.21 Shut-ins in the holdout; wells with no holdout oil
+
+**Date:** 2026-11-30. **Status:** approved by the author (stage 6 gate 2).
+
+**Rules:**
+1. **Shut in during the holdout:** at least one holdout month with `tef` = 0 or no oil (`hindcast_shutin_rule`). Every result is reported **with and without** these wells (5.9).
+2. **Wells with no holdout oil** (actual = 0):
+   - their relative error and log ratio are undefined, so they are **left out of the per-well log metrics**;
+   - they are **listed by name and counted** in every table;
+   - under V they enter the **aggregate bias** with their full forecast and zero actual. Under E their forecast is also zero, since they have no effective days.
+3. **Missing holdout rows count as zero oil and zero effective days.** There are none in this snapshot.
+
+**Evidence** (`gate2_holdout_quality.csv`):
+- 187 of the 811 are shut in during the holdout;
+- 25 have no holdout oil, and all 25 stopped producing before the holdout without restarting;
+- no holdout row is missing.
+
+### 5.22 Error summaries and the pad bootstrap
+
+**Date:** 2026-11-30. **Status:** approved by the author (stage 6 gate 2).
+
+**Rules:**
+1. **Per well,** with F = forecast and A = actual 12-month oil:
+   - the signed relative error (F − A) / A;
+   - the log ratio ln(F / A);
+   - **positive = over-forecast.**
+2. **Per group:**
+   - **bias:** the **median log ratio** (primary), the median relative error, and the aggregate bias ΣF / ΣA − 1;
+   - **spread:** the interquartile range, the **q10 / q90** of the log ratio, and the median absolute log ratio;
+   - **the mean relative error** is shown only next to the median, because a very low actual dominates it.
+3. **Labels and quantiles:**
+   - error quantiles are labelled **q10 / q90**; **P10 / P90 are reserved for EUR**;
+   - quantiles use numpy `method="linear"`, as in 5.18.
+4. **Bootstrap intervals (95%)** for the median log ratio and the aggregate bias:
+   - they **resample pads within each group**, B = **5,000**, with their own seed (`hindcast_bootstrap_draws`, `hindcast_bootstrap_seed`, `hindcast_interval_level`);
+   - a pad is a connected cluster of wellheads within **100 m** (`hindcast_pad_radius_m`, the stage 6 key; the same distance as 5.19);
+   - each replicate takes all the wells of the pads drawn.
+
+**Evidence:**
+- **Low actuals** (`gate2_holdout_actual_oil.csv`): 31 wells produced under 100 m³ in the holdout (25 of them zero) and 68 under 1,000.
+- **Pads** (`gate2_pads.csv`): 811 wells on **253 pads**; 95.4% of wells share a pad; median 3 wells per pad, maximum 11. A well-level bootstrap would treat correlated pad-mates as independent.
+
+### 5.23 Minimum cell size to interpret
+
+**Date:** 2026-11-30. **Status:** approved by the author (stage 6 gate 2).
+
+**Rules:**
+- Cells with at least **20 wells** (`hindcast_min_wells_interpreted`) are interpreted. Smaller cells are shown and marked "not interpreted".
+- Every cell shows its well and **pad** counts. With about 3 wells per pad, 20 wells is about 7 independent pads.
+- **The hindcast set has no wells that started in 2024–2025,** so its accuracy cannot be assumed for them.
+
+**Evidence** (`gate2_cell_sizes.csv`, base): below 20 are Coirón Amargo Sur Oeste (18), Mata Mora Norte (13) and start years 2013 (1) and 2014 (5).
+
+### 5.24 Headline population: wells accepted on the truncated fit
+
+**Date:** 2026-11-30. **Status:** approved by the author (stage 6 gate 2), **fixed before any error was computed**.
+
+**Rules:**
+- **The headline population is the wells accepted on the truncated fit** (5.14 applied to the history up to T − 12; `hindcast_headline_population`).
+- **Always reported next to it:**
+  - all hindcast wells with a truncated fit;
+  - accepted on the truncated fit without the `b` = 0 flag.
+- The funnel shows what rejection removes, counted by reason.
+
+**Reason:**
+- stage 5 EUR percentiles and type curves are built on accepted fits (5.15), so this is the population whose forecasts the hindcast is meant to test;
+- the acceptance is decided on the truncated fit, so it uses nothing from the holdout (5.9 rule 5).
+
+**Evidence** (`gate2_truncated_funnel.csv`, base): 633 accepted on the truncated fit, 178 rejected (unstable 105, poor fit 63, systematic misfit 9, non-physical `qi` 1), 578 accepted without the `b` = 0 flag.
+
+### 5.25 EUR revision when 12 months are added
+
+**Date:** 2026-11-30. **Status:** approved by the author, **written before any value was computed**. Plan: [`plans/stage-6-eur-revision-plan.md`](plans/stage-6-eur-revision-plan.md).
+
+**What it is and is not:**
+- It measures the **stability** of the EUR estimate: how much the frozen model's EUR moves when it sees 12 more months.
+- It is **not accuracy** against the true ultimate recovery, which is unknown. A method can be stable and biased.
+- Both fits share all data up to T − 12, so revisions are **correlated by construction**.
+- The 12 months reach only the early decline. The late decline (`Dmin`, `b` beyond the data, the horizon) stays an assumption in both fits.
+
+**Definitions** (5.15 EUR: 30 effective years from first production, 1 m³/d, `tef` = days in the month; τ = effective months since first production):
+1. **The two EUR values:**
+   - **EUR_trunc = O_t + F_t[τ_t → H]**, from the stage 6 truncated fit;
+   - **EUR_full = O_f + F_f[τ_f → H]**, the stage 5 `well_eur` (sensitivity "base"), read as stored. Same `model_version`.
+2. **R = ln(EUR_full / EUR_trunc)**, positive when the EUR goes up.
+3. **Decomposition on effective time,** split at τ_f = τ_t + the holdout's actual effective days:
+   - EUR_full − EUR_trunc = **(A_h − F_t[τ_t → τ_f])** + **(F_f[τ_f → H] − F_t[τ_f → H])**;
+   - the **holdout term** equals the stage 6 E hindcast in EUR units;
+   - the **tail term** compares both fits on the same effective-time window;
+   - both are reported as shares of EUR_trunc, d_hold + d_tail = EUR_full / EUR_trunc − 1, reconciled per well within `eur_revision_reconcile_tol_m3`;
+   - **tail-only log ratio:** R_tail = ln(F_f[τ_f→H] / F_t[τ_f→H]).
+4. **Summaries:**
+   - the median R (headline), the aggregate revision ΣEUR_full / ΣEUR_trunc − 1, the interquartile range, q10 / q90 and the median |R|;
+   - the same for R_tail;
+   - the median d_hold and d_tail;
+   - 95% pad-bootstrap intervals (stage 6 seed, new stream keys);
+   - cells interpreted from 20 wells (5.23).
+   - **Why the median log ratio** (as 5.22): it is symmetric, scale-free and robust to wells with tiny EUR_trunc.
+5. **Populations:**
+   - the **headline** is accepted on the truncated fit (`eur_revision_headline_population`);
+   - also all hindcast wells; **accepted on both fits** (the full-history flag is used only to define this comparison group); without the `b` = 0 flag; and with and without shut-in wells;
+   - the 18–23 stratum of the 18-month set is shown separately: `b` is fixed in its truncated fit and free in its full fit.
+6. **Breakdowns:**
+   - usable months before the holdout, area groups (5.16), start year, start band;
+   - **tertiles of the observed share O_t / EUR_trunc,** with cut points from the headline population of the base set (numpy `linear` 1/3 and 2/3 quantiles) and applied to every population. They show whether R_tail grows where more of the EUR is forecast.
+
+**Reading rule (fixed before computing; there is no pass/fail threshold):**
+- **The yardsticks:**
+  - the stage 5 effects on the all-areas P50 of EUR per 1,000 m (`eur_sensitivity.csv`, base population, ratio on its own population): **a 20-year horizon, `Dmin` 5% and `Dmin` 10%**, each taken as |ln(ratio)|, read from the saved file at run time;
+  - the **pad-bootstrap interval** of the summary itself (does it include 0?).
+- **What each summary states:** for the median R and the median R_tail, only whether |median| is **smaller or larger** than each yardstick, and whether its interval includes 0.
+- **No "stable" or "unstable" label** is attached.
+
+**Comparison with the stage 5 spread:** q90 − q10 of R per group next to ln(P10/P90) of EUR per 1,000 m, as a description only. It does not say how much of the stage 5 spread is error.

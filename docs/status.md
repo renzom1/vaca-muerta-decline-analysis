@@ -135,3 +135,45 @@ Question, scope, pipeline and deliverables agreed with the author ([decisions 1�
   - 9 own groups and "Other" (224 wells, 29 areas);
   - the largest sensitivity is the 20-year horizon (P50 × 0.923);
   - within-area elasticity of EUR with lateral 0.77; model-free first-year oil 0.88.
+
+## Stage 6: hindcast (done 2026-11-30)
+
+- **Records:** plan [`plans/stage-6-plan.md`](plans/stage-6-plan.md); gate 2 evidence [`plans/stage-6-gate2-proposals.md`](plans/stage-6-gate2-proposals.md); decisions 5.20–5.24 in [`decisions.md`](decisions.md), all fixed before any error was computed. The model and every stage 3–5 rule were frozen.
+- **Code:**
+  - `src/hindcast.py` (forecasts E and V, flat benchmark, errors, pad clusters, pad bootstrap);
+  - `src/run_hindcast.py` (runner, about 3 min);
+  - `src/hindcast_evidence.py` (gate 2: holdout data quality and truncated-fit behaviour only);
+  - `tests/test_hindcast.py` (13 tests; 52 in total).
+- **SQL refactor:** `sql/13` gained `well_history_asof(long_shutin_months, end_month)`, and `well_history_for(x)` = `well_history_asof(x, T)`. All 128 stage 2–5 report files stayed byte-identical.
+- **Parameters:** new rows for 5.20–5.24, all post-fit (in `fit_rules.POST_FIT_DECISIONS`), so the `model_version` is unchanged (`5ac2c6f083ef`).
+- **Outputs:**
+  - tables `well_hindcast`, `hindcast_monthly`, `hindcast_summary`, `hindcast_funnel`, `hindcast_vs_eur_spread`, plus working tables `well_history_t12` and `well_universe_gor356` / `_gor900`;
+  - [`reports/hindcast/`](../reports/hindcast/) CSVs;
+  - figures `reports/figures/stage6_*.png`.
+- **Checks, all passed:**
+  - **leakage:** the 45,460 truncated fit points equal the full-history points up to T − 12, and no fit start changes;
+  - fitted + not fitted = each set (811 / 949 / 792 / 817);
+  - 12 holdout months compared per well;
+  - row counts unchanged by joins;
+  - **all 128 stage 2–5 files are byte-identical after the full rebuild;**
+  - two runs gave byte-identical stage 6 CSVs.
+- **Key numbers** (base set, 633 wells accepted on the truncated fit):
+  - **model, E:** median ln(F/A) −0.046 [−0.077, −0.008], aggregate bias −4.3%;
+  - **model, V:** +0.051, aggregate +8.8%; without shut-in wells, V is −0.001;
+  - **flat benchmark, E:** +0.108. On the 612 wells where both log ratios are defined (common set, added after review), the median absolute error of model and benchmark is the same (0.211 vs 0.210). Two headline wells with holdout oil have a zero model forecast (146887, 157537; funnel steps 6–7);
+  - the under-forecast sits in 24–47 months of history.
+- **Addendum, EUR revision (5.25, 2026-11-30):** how much the EUR estimate moves when 12 months are added. This is stability, not accuracy.
+  - **Plan:** [`plans/stage-6-eur-revision-plan.md`](plans/stage-6-eur-revision-plan.md). Decision and reading rule written before computing.
+  - **Code:** `hindcast.eur_revision` and a step in `run_hindcast.py` that writes new tables and files only: `eur_revision_wells`, `eur_revision_summary`, `eur_revision_vs_eur_spread`, `eur_revision_yardsticks`, and `stage6_eur_revision.png`.
+  - **Tests:** 2 new (15 in `test_hindcast.py`, 54 in total).
+  - **Checks:**
+    - O_full − O_trunc = holdout oil;
+    - the holdout term = the stored E forecast;
+    - the decomposition reconciles within 0.01 m³ for all 949 wells;
+    - well counts per population;
+    - all 144 existing stage 2–6 files byte-identical; re-runs identical.
+  - **Key numbers (headline 633):**
+    - median R +0.006 [0.000, +0.016], aggregate −2.4%;
+    - median R_tail +0.013, aggregate −6.2%;
+    - both medians smaller than the stage 5 horizon and `Dmin` yardsticks;
+    - in 24–47 months, R_tail +0.049, larger than the `Dmin` yardsticks; in the 18–23 stratum, R +0.089, larger than all three.

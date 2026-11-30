@@ -3,7 +3,7 @@
 Each section: Observations / Inferences / Hypotheses / Uncertainty / Needs additional data. Every number comes from a saved output, named in brackets, or is derived from one with the arithmetic shown.
 
 - **Snapshot:** 2026-10-31 (`data/manifest.csv`). Production file last modified 2026-10-22; Adjunto IV 2026-10-31.
-- **Saved outputs** are in `reports/profile/` and `reports/fit/` (CSV) and `reports/figures/` (PNG).
+- **Saved outputs** are in `reports/profile/`, `reports/fit/`, `reports/eur/` and `reports/hindcast/` (CSV) and `reports/figures/` (PNG).
 - **Percentile convention:** P10 = high case (90th percentile), P90 = low case (10th percentile).
 - **Normalization:** figures per 1,000 m of lateral assume that oil scales linearly with lateral length.
 - **Attribution:** source data from the Secretaría de Energía, datos.energia.gob.ar, CC-BY 4.0.
@@ -354,3 +354,238 @@ Peak rate is the highest oil rate within the first 12 producing months of usable
 - **Completion design per well** (stages, proppant per metre, spacing), to explain the lateral sub-linearity instead of normalizing it away.
 - **Longer histories** for 2021+ wells, to replace the fixed `b` with fitted values.
 
+---
+
+## Stage 6: hindcast
+
+**Records:** plan [`docs/plans/stage-6-plan.md`](../docs/plans/stage-6-plan.md); gate 2 evidence [`docs/plans/stage-6-gate2-proposals.md`](../docs/plans/stage-6-gate2-proposals.md); decisions 5.9 and 5.20–5.24.
+
+**Saved outputs:** `reports/hindcast/` (`hindcast_summary.csv`, `hindcast_funnel.csv`, `well_hindcast.csv`, `hindcast_monthly.csv`, `hindcast_vs_eur_spread.csv`, `gate2_*.csv`) and `reports/figures/stage6_*.png`.
+
+**How to read every number here:**
+- **The test:** the frozen model is refitted on history up to 2025-08 and forecasts 2025-09 … 2026-08. Nothing was tuned on these errors.
+- **Error** = forecast − actual over the 12 months. The log ratio ln(F/A) is positive for an over-forecast; a log ratio of −0.046 means the forecast is exp(−0.046) = 0.955 of actual.
+- **Comparisons:**
+  - **E** (primary) integrates the model over the holdout's **actual** effective days. It uses holdout information to isolate decline error from downtime;
+  - **V** assumes full uptime, as every stage 5 forecast does.
+- **Intervals** in brackets are 95% **pad** bootstrap intervals (5,000 draws; 100 m pads).
+- **Error quantiles are q10 / q90;** P10 / P90 refer to EUR only.
+- **Headline population** (5.24): wells **accepted on the truncated fit**.
+
+### Observations
+
+**Funnel** [`hindcast_funnel.csv`]:
+- **Base hindcast set:** 811 wells, all with a converged truncated fit.
+- **Accepted on the truncated fit: 633**, the headline. The 178 rejected are unstable forecast 105, poor fit 63, systematic misfit 9 and non-physical `qi` 1. Without the `b` = 0 flag: 578.
+- **Shut in during the holdout:** 187 of 811.
+- **No holdout oil:** 25 wells, listed in the funnel. They are kept out of the log metrics (5.21).
+- **The headline:** 633 wells on 237 pads. 497 of them were not shut in, so 633 − 497 = 136 were (`hindcast_summary.csv`).
+
+**Headline accuracy, all areas** [`hindcast_summary.csv`, set base, population `accepted_truncated`, breakdown overall]:
+
+| Forecast | Median ln(F/A) | Aggregate bias ΣF/ΣA − 1 | q10 / q90 of ln(F/A) | Median \|ln(F/A)\| |
+|---|---|---|---|---|
+| **Model, E** | **−0.046 [−0.077, −0.008]** | **−4.3% [−7.4%, −1.2%]** | −0.500 / +0.405 | 0.211 |
+| Model, V | +0.051 [+0.018, +0.085] | +8.8% [+4.6%, +13.4%] | −0.406 / +0.661 | 0.235 |
+| Flat benchmark, E | +0.108 [+0.082, +0.141] | +14.8% [+11.1%, +18.6%] | −0.327 / +0.558 | 0.210 |
+| Flat benchmark, V | +0.219 [+0.182, +0.254] | +31.5% [+26.8%, +36.7%] | −0.188 / +0.854 | 0.271 |
+
+Same file, same population:
+- **The relative error, median vs mean** (model, E): median −4.6%, mean +11.6%. Under V the mean relative error is +530% against a median of +5.2%, pulled up by wells with very low actual oil, which is why the median log ratio is the summary (5.22).
+- **Without the 136 shut-in wells** (497 wells): model E −0.051 [−0.086, −0.014]; **model V −0.001 [−0.031, +0.046]**, with an aggregate bias of +2.9%.
+- **All hindcast wells** (811, rejected included): model E −0.062 [−0.094, −0.029], aggregate −7.5%.
+- **Accepted without the `b` = 0 flag** (578): model E **−0.031 [−0.064, +0.011]**, aggregate −2.5%.
+
+**By usable months before the holdout** (model, E, headline) [`hindcast_summary.csv`; `stage6_error_by_history.png`]:
+- **24–47 months** (304 wells, 112 pads): −0.069 [−0.103, −0.025];
+- **48–95** (299, 131): −0.010 [−0.065, +0.048];
+- **96+** (30, 20): −0.038 [−0.247, +0.365], with q10 / q90 of −0.885 / +1.046;
+- **18–23**, from the 18-month sensitivity, with `b` fixed at 1.06 (102 wells, 40 pads): −0.084 [−0.129, −0.007].
+
+**By area group** (5.16; model, E, headline) [`stage6_error_by_group.png`]:
+- **Loma Campana** (219 wells, 74 pads): −0.025 [−0.093, +0.058];
+- **La Amarga Chica** (104, 38): −0.085 [−0.166, +0.073];
+- **Bajada del Palo Oeste** (59, 16): −0.009 [−0.095, +0.058];
+- **Bandurria Sur** (54, 18): **+0.154** [−0.058, +0.289];
+- **Cruz de Lorena** (33, 11): **−0.198 [−0.332, −0.087]**;
+- **Lindero Atravesado** (33, 16): +0.052 [−0.058, +0.095];
+- **Sierras Blancas** (24, 7): −0.119 [−0.342, +0.020];
+- **"Other"** (79, 47): −0.053 [−0.088, −0.005];
+- **not interpreted** (fewer than 20 wells, 5.23): Coirón Amargo Sur Oeste (17) and Mata Mora Norte (11).
+
+**By start year** (model, E, headline):
+- **bands:** 2013–2016 (77 wells) −0.062 [−0.188, +0.163]; 2017–2020 (252) −0.043 [−0.088, +0.020]; 2021+ (304) −0.047 [−0.093, −0.005];
+- 2013 has no headline well and 2014 has 4, so neither is interpreted;
+- **no hindcast well started in 2024–2025.**
+
+**Model vs flat benchmark on the same wells** [`hindcast_summary.csv`, breakdowns "model-benchmark common set"; `hindcast_funnel.csv`, steps 6–7]:
+- **Why a common set:** in the full-population rows above, the model has a defined log ratio for 612 headline wells and the benchmark for 614. The model forecast is zero for 2 headline wells with holdout oil (`idpozo` 146887 and 157537, whose fits reach the economic limit before the holdout). The comparison below therefore uses the **612 headline wells (232 pads) where all four log ratios are defined.**
+- **All wells:**
+  - median ln(F/A): model E −0.046 [−0.077, −0.009] vs benchmark E +0.108 [+0.087, +0.141];
+  - **median absolute log ratio: 0.211 vs 0.210,** with q10 / q90 of −0.500 / +0.405 vs −0.326 / +0.559.
+- **By history bin** (E, median ln(F/A) and median absolute log ratio, model vs benchmark):
+  - **24–47** (295 wells): −0.069 vs +0.154, absolute 0.188 vs 0.219;
+  - **48–95** (289): −0.010 vs +0.071, absolute 0.221 vs 0.207;
+  - **96+** (28): −0.038 vs +0.024, absolute 0.388 vs 0.159.
+- **The benchmark over-forecasts in every bin,** as a flat rate must for declining wells. The model's median is closer to zero in 24–47 and 48–95 months, while in 96+ the benchmark's is as close and its scatter is smaller.
+- **By start band** (full-population rows): the model's median is closer to zero in 2017–2020 and 2021+. In 2013–2016 the two are about equally close (−0.062 vs +0.057).
+
+**Sensitivities** (model, E, headline, all wells):
+- **18-month minimum** (735 wells): −0.051 [−0.086, −0.016]. On the 633 wells common with the base it equals the base, −0.046.
+- **GOR 356** (620 wells): −0.045 [−0.077, −0.008].
+- **GOR 900** (638 wells): −0.047 [−0.078, −0.009].
+- On the common sets every variant reproduces the base, because the truncated fits do not depend on the GOR threshold.
+
+**Spread of 12-month errors next to the stage 5 EUR spread** (description only) [`hindcast_vs_eur_spread.csv`]:
+- **All areas:** q90 − q10 of ln(F/A) = 0.905 against ln(P10/P90) of EUR per 1,000 m = 1.176.
+- **Loma Campana:** 1.069 vs 0.961.
+- **La Amarga Chica:** 1.098 vs 1.205.
+- **Bandurria Sur:** 1.103 vs 1.064.
+- **Lindero Atravesado:** 0.289 vs 0.931.
+
+### Inferences
+
+- **At 12 months, on the effective-time axis, the frozen model slightly under-forecasts accepted wells:** about 4–5% for the median well and 4.3% in aggregate (−0.046 and −4.3%, both intervals excluding 0).
+  - The bias sits in 24–47 months of history (and 18–23, where `b` is fixed); wells with 48–95 months show none.
+  - **For stage 5 this suggests the early part of EUR forecasts is, if anything, conservative for young wells.** This rests on wells with 18–47 usable months; the youngest stage 5 wells (12–23 months, fixed `b`) are not in the hindcast set (see Uncertainty). Twelve months say nothing about the late decline that dominates a 30-year EUR.
+- **Downtime, not decline, drives the calendar-time over-forecast.** V over-forecasts (+0.051; aggregate +8.8%), but without the shut-in wells it is unbiased (−0.001). The full-uptime convention of 5.3 overstates calendar-time delivery by the operational downtime. **EUR is a volume convention on effective time, not a calendar promise** (5.13).
+- **The model removes most of the bias of "the last rate continues" (except in the oldest wells, where both are near zero) but not the per-well scatter.**
+  - On the 612 common wells its median absolute error equals the flat benchmark's (0.211 vs 0.210). It is smaller in 24–47 months (0.188 vs 0.219) and larger in 96+ (0.388 vs 0.159, on 28 wells).
+  - At a 12-month horizon, most per-well error comes from something neither forecast captures (operations, interference, data noise).
+- **Including rejected wells moves the errors further toward under-forecast,** but the difference is not established: the median goes from −0.046 to −0.062 and the aggregate from −4.3% to −7.5%, and the intervals overlap ([−0.077, −0.008] vs [−0.094, −0.029]).
+  - The comparison is also **partly circular:** rejection (5.14) is defined from fit quality and forecast stability on the same truncated history, so the rejected wells are by construction those whose fits extrapolate least reliably.
+- **"`b` = 0" wells push toward under-forecast.** Without them the median is −0.031 and its interval includes 0. This fits their fits declining at `di` forever (5.11).
+- **The two spreads are of comparable magnitude but measure different things.**
+  - The 12-month error spread across wells is the q90 − q10 of ln(F/A) = 0.905: an error over one year.
+  - The stage 5 EUR spread is ln(P10/P90) of EUR per 1,000 m = 1.176: a dispersion of 30-year volumes across wells.
+  - **The share of the EUR spread that is forecast error is not measured here.** The comparison only shows that a 12-month forecast error of this size exists alongside the across-well EUR spread, as the stage 5 warning about P10–P90 anticipated.
+
+### Hypotheses
+
+- **The under-forecast at 24–47 months** may come from early fits declining too fast: the `b`–`di` trade-off over short windows, or transient flow lasting longer than the window shows. Operational changes in the holdout could also add oil (artificial lift, choke opening, workovers not in Adjunto IV). None is measured here.
+- **Cruz de Lorena's under-forecast** (−0.198; 11 pads) and **Bandurria Sur's over-forecast** (+0.154; its interval includes 0) may reflect pad-level events: shared shut-ins or new neighbouring wells (parent–child) during the holdout. Neither is tested, and no area-level claim about reservoir or operator is made.
+- **Nothing was changed because of these errors.** A model with a different early-time treatment would be a new, labelled version, proposed separately.
+
+### Uncertainty
+
+- **Known leaks, stated and not fixed:**
+  - the fixed `b` = 1.06, `Dmin`, the bounds, the loss and the rejection thresholds were all set with full-history data that include the holdout. This affects the 18–23 stratum most (fixed `b`) and every stratum mildly;
+  - the 5.16 group membership comes from full-history acceptance, which affects only which areas are named;
+  - hindcast eligibility excluded re-frac and long shut-in wells using full-period information.
+- **Survivorship:**
+  - the set excludes wells whose decline was interrupted (long shut-ins, re-fracs) and has no 2024–2025 starts, so its accuracy cannot be assumed for those wells;
+  - the 25 wells that stopped before the holdout are kept, but they are out of the log metrics.
+- **E uses the holdout's actual effective days,** so it is not a forecast that could have been made at T − 12. V is the operational version.
+- **Pads:** with 11–18 pads, the area-group intervals (Cruz de Lorena, Bandurria Sur, Bajada del Palo Oeste) rest on few independent units. Sierras Blancas has 7 pads.
+- **Multiple comparisons:**
+  - The headline breakdowns (model, E) carry 23 interpreted cells with an interval: 3 history bins, 8 area groups, 9 start years and 3 bands (`hindcast_summary.csv`). At 95%, one or more may exclude zero by chance.
+  - **The area and year results are descriptive and not a basis for any area-level claim.** That includes Cruz de Lorena (−0.198) and Bandurria Sur (+0.154).
+- **The youngest stage 5 wells are not tested.**
+  - Wells with 12–23 usable months, which stage 5 forecast with `b` fixed at 1.06 (5.11b), are not in the base hindcast set (24-month minimum, 5.9).
+  - The nearest test is the 18–23 stratum of the 18-month sensitivity (102 accepted wells, −0.084 [−0.129, −0.007]), and its fixed `b` itself comes from full-history fits (a stated leak).
+  - The "conservative early forecasts" inference therefore rests on wells with 18–47 usable months, and on 24–47 months in the base set.
+- **One holdout year, one snapshot:** the errors describe 2025-09 … 2026-08 only.
+
+### EUR revision when 12 months are added (5.25)
+
+**What this measures:** how much the frozen model's EUR estimate of a well moves when the 12 hidden months are added to its history. This is **stability, not accuracy.**
+- The true ultimate recovery is unknown, and a method can be stable and biased.
+- Both fits share all data up to T − 12, so revisions are correlated by construction.
+- The late decline (`Dmin`, `b` beyond the data) stays an assumption in both.
+
+**Definitions:**
+- R = ln(EUR_full / EUR_trunc), where EUR_full is the stage 5 `well_eur` and EUR_trunc uses the 5.15 definition on the truncated fit. Positive means the EUR went up.
+- R_tail compares the two fits' forecasts over the same effective-time window after the holdout.
+
+**Reading rule (5.25):** each median is compared with three yardsticks, the |ln| of the stage 5 effects on the all-areas P50:
+- a 20-year horizon, 0.080;
+- `Dmin` 5%, 0.040;
+- `Dmin` 10%, 0.041.
+
+It is also checked against its own pad-bootstrap interval. No stability label is attached.
+
+**Saved outputs:** `reports/hindcast/eur_revision_wells.csv`, `eur_revision_summary.csv`, `eur_revision_vs_eur_spread.csv` and `eur_revision_yardsticks.csv`; figure `stage6_eur_revision.png`.
+
+#### Observations
+
+**Control totals passed:**
+- O_full − O_trunc = actual holdout oil for every well;
+- the holdout term equals the stored E hindcast forecast;
+- holdout term + tail term = EUR_full − EUR_trunc within 0.01 m³ for each of the 949 wells.
+
+**Headline** (633 wells accepted on the truncated fit, base set, 237 pads) [`eur_revision_summary.csv`]:
+- **R:** median **+0.006 [0.000, +0.016]**, so the interval includes 0. Aggregate ΣEUR_full / ΣEUR_trunc − 1 = **−2.4% [−4.7%, −0.2%]**.
+  - q10 / q90 = −0.249 / +0.192, interquartile range −0.054 … +0.082, median |R| 0.065.
+  - |median| is smaller than all three yardsticks.
+- **R_tail:** median **+0.013 [0.000, +0.033]**, aggregate −6.2% [−11.2%, −1.1%], q10 / q90 = −0.815 / +0.540, median |R_tail| 0.155. |median| is smaller than all three yardsticks.
+- **The two terms:** the median holdout term is +0.15% of EUR_trunc and the median tail term +0.5%.
+- **The 19 headline wells with no holdout oil get no new fit data,** so their revision is exactly 0 (`eur_revision_wells.csv`). Without the shut-in wells (497):
+  - R +0.015 [+0.003, +0.028], with an interval that excludes 0;
+  - R_tail +0.032 [+0.003, +0.050];
+  - both smaller than the three yardsticks.
+
+**Other populations** (overall, all wells):
+- **All hindcast** (811): R +0.012 [+0.004, +0.022], aggregate −0.3%.
+- **Accepted on both fits** (551): R +0.009 [+0.002, +0.020], with a narrower q10 / q90 of −0.115 / +0.177.
+- **Without the `b` = 0 flag** (578): R +0.004 [−0.001, +0.013], aggregate −3.6%.
+- **All of these medians are smaller than the three yardsticks.**
+
+**By usable months before the holdout** (headline):
+- **24–47 months** (304 wells, 112 pads): R +0.026 [+0.004, +0.047]; R_tail **+0.049** [+0.013, +0.093], with q10 / q90 of −1.305 / +0.933.
+  - R_tail's median is **larger** than the two `Dmin` yardsticks and smaller than the horizon one.
+- **48–95 months** (299 wells): R 0.000 [−0.007, +0.006] and R_tail 0.000.
+- **96+ months** (30 wells): about 0.
+- **The 18–23 stratum** (18-month set, 102 wells; `b` fixed in the truncated fit and free in the full fit):
+  - R **+0.089** [0.000, +0.215], with a median |R| of 0.286. This median is **larger** than all three yardsticks;
+  - R_tail +0.159 [0.000, +0.382].
+
+**By start band** (headline):
+- **2021+** (304 wells): R +0.023 [+0.002, +0.041]; R_tail +0.045 [+0.009, +0.087], larger than the `Dmin` yardsticks.
+- **2013–2016 and 2017–2020:** medians about 0, with intervals including 0.
+
+**By observed share of EUR_trunc** (headline tertiles, cut points 0.495 and 0.627):
+- **T1, lowest observed share** (most of the EUR is forecast; 211 wells): R_tail −0.047 [−0.082, −0.002], q10 −1.601, median |R_tail| 0.127.
+- **T2** (211): R_tail +0.008 [−0.015, +0.038], median |R_tail| 0.117.
+- **T3, highest observed share** (211): R_tail **+0.158 [+0.096, +0.262]**, median |R_tail| 0.326. Its R is only +0.042 [+0.017, +0.062].
+
+**By area group** (headline; descriptive only, as in the hindcast):
+- **Cruz de Lorena** (33 wells, 11 pads): R +0.079 [+0.017, +0.159]. This is larger than the `Dmin` yardsticks and smaller than the horizon one.
+- **Bandurria Sur** (54 wells, 18 pads): R −0.054 [−0.171, +0.013]; R_tail −0.163, larger than all three yardsticks, with an interval that includes 0.
+- **Loma Campana** (219): R 0.000 [−0.007, +0.009].
+- Coirón Amargo Sur Oeste and Mata Mora Norte are not interpreted (fewer than 20 wells).
+
+**Next to the stage 5 spread** (description only, `eur_revision_vs_eur_spread.csv`):
+- **All areas:** q90 − q10 of R = 0.441 against ln(P10/P90) of EUR per 1,000 m = 1.176.
+- **Loma Campana:** 0.467 vs 0.961.
+- **La Amarga Chica:** 0.618 vs 1.205.
+- **Bandurria Sur:** 0.759 vs 1.064.
+
+#### Inferences
+
+- **For the typical accepted well, adding 12 months moves the EUR estimate by less than any of the stage 5 sensitivity yardsticks.** The median revision is +0.6% and the tail revision +1.3%.
+  - In aggregate the EUR goes down by 2.4% (tail −6.2%), so the larger EUR estimates tend to be revised down.
+  - Per well the revisions are not small: q10 / q90 of −0.25 / +0.19 in R.
+- **Revisions concentrate where the history is short:**
+  - 24–47 months and 2021+ starts revise up, and their tail revisions exceed the `Dmin` yardsticks;
+  - the 18–23 stratum, where a fixed `b` is replaced by a fitted one, exceeds every yardstick;
+  - wells with 48+ months barely move.
+  - This agrees in direction with the 12-month hindcast, which under-forecast the 24–47 month wells. The two are not independent evidence, because they come from the same truncated fits.
+- **The tail revision does not grow where more of the EUR is forecast.**
+  - Where the observed share is lowest, the tail is revised slightly down.
+  - The largest relative tail revisions are in the wells where most of the EUR is already observed. There the remaining tail is small, so a modest change in volume is a large change in log terms, and the total R stays small (+0.042).
+- **The spread of revisions across wells (0.441) is well below the across-well EUR spread (1.176).** This is a description of the estimate's sensitivity to one more year of data, not of how much of the EUR spread is error.
+
+#### Uncertainty
+
+- **Stability is not accuracy.**
+  - A model that extrapolates the same wrong late decline from both histories would show small revisions.
+  - The late decline (`Dmin`, `b` beyond the data, the 30-year horizon) is untouched by 12 more months, and the stage 5 sensitivities show it moves EUR by more than these median revisions.
+- **Revisions are correlated by construction,** because both fits share the data up to T − 12. The 19 no-holdout-oil wells are revised by exactly 0, which pulls the medians toward 0; the rows without shut-in wells show the effect.
+- **The 18–23 stratum mixes two changes,** 12 more months and the switch from fixed to fitted `b`, and its fixed `b` comes from full-history fits (a stated leak).
+- **Coverage:** no 2024–2025 wells are in the set, and the youngest stage 5 wells (12–23 months in the base) are not tested.
+- **Multiple comparisons:** with many cells, some intervals will exclude zero by chance. The area results are descriptive.
+
+### Needs additional data
+
+- **Operating records** (choke, artificial lift, workovers, facility outages), to separate operational from reservoir causes of per-well error.
+- **Later snapshots:** re-running the same frozen model on data after 2026-08 is a true out-of-sample test, and a 24–36 month holdout would reach further into the decline.
