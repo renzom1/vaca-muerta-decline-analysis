@@ -207,3 +207,19 @@ Question, scope, pipeline and deliverables agreed with the author ([decisions 1�
     - `universe_funnel.csv`: same shape (8 × 8) and columns; the only differing cell is step 0 `rows_out_usable`, 395,111 → 395,056 (−55 rows, the three non-Vaca Muerta re-frac wells);
     - the author's `git status` shows no other modified file under `reports/`;
   - three runs of `run_hindcast.py` gave byte-identical stage 6 outputs (21 files); all 82 tests pass.
+
+## Stage 7: report (done 2026-12-01)
+
+- **Records:** plan, author's answers and implementation record in [`plans/stage-7-plan.md`](plans/stage-7-plan.md). No new analysis, model, fit, rule, parameter or number.
+- **README** rewritten for a public reader: question, short answer with each headline number next to its caveat, four figures with reading guides, method, limitations, verification, reproduce (measured run times; numbers tied to the 2026-10-31 snapshot in the manifest), layout, data and attribution, stack and license.
+- **`LICENSE`:** MIT for the code (copyright "renzom1"); the data stays CC-BY 4.0.
+- **Summary figure:** `src/report_figures.py` draws `reports/figures/stage7_eur_per_well_vs_per_1000m.png` from saved CSVs only (P50 per 1,000 m next to P50 per well, by group; descriptive, not a ranking). Test `tests/test_report_figures.py` (5 tests; 87 in total). Byte-identical over two runs.
+- **[`readme_numbers.md`](readme_numbers.md):** every README number or claim with its value, source file and column or filter, and the matching findings sentence; derived values with the arithmetic (barrels at 6.2898 bbl/m³, the 0.77 elasticity as +70% for a doubled lateral).
+- **Wording fixes, no number changed:**
+  - `reports/findings.md`: a Headline block at the top; the full-history 638 vs truncated 633 acceptance; "stage 6 measures the 12-month forecast error, not the EUR error" (stage 5 Uncertainty); the Loma Campana GOR hypothesis now quotes its stage 5 ratios from `eur_sensitivity.csv` (GOR 356: 4 of 288 leave, P10 1.002 / P50 1.000 / P90 0.999; GOR 900: no change); a tense fix in stage 4; "(whole stage 6)" on the last *Needs additional data*;
+  - `docs/decisions.md`: the same "12-month error" wording in 5.16, and a pointer in decision 1 to the usable-month minimums of 5.3 and 5.9;
+  - the same overstated sentence in the footers of `stage5_eur_by_group.png` and `stage5_type_curves.png` (string in `src/type_curves.py`).
+- **Full rebuild from the raw files** (`load.py --snapshot 2026-10-31`, then every stage 3–6 script, the evidence scripts, `report_figures.py` and `checks/independent_check.py`; `ingest.py` not run): about 13 min, all exit 0.
+  - **148 of the 150 baseline report files are byte-identical.** The two others are the stage 5 PNGs above, and they differ only in the footer: re-running with the old string reproduced both baseline hashes, and old vs new differ only in the rows of the second footer line.
+  - Measured run times are in the README; `fit_evidence.py` takes about 3 min, not 15.
+- **Checks:** README links all resolve and none points into a git-ignored path; 87 tests pass.

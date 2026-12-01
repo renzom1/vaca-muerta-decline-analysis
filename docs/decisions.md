@@ -10,7 +10,7 @@ Scope, method and analytical decisions, with justification. Numbered; never renu
 
 - **Fluid:** oil only, oil-window wells (classified by GOR). Gas-window wells and gas forecasts are a possible extension.
 - **Grouping:** concession area (`areapermisoconcesion`) as the main split, because location (geology) is expected to matter more than operator; operator as a secondary split within areas that have several. Grouping only by operator would confound operator with location.
-- **Wells:** Vaca Muerta, SHALE, horizontal, first production from 2013; at least 12 producing months to fit, 36 to enter the hindcast.
+- **Wells:** Vaca Muerta, SHALE, horizontal, first production from 2013; at least 12 producing months to fit, 36 to enter the hindcast. *(Superseded by 5.3 and 5.9: the minimums are counted in usable months, 12 to fit and 24 before the holdout to enter the hindcast.)*
 - **Out of scope:** reservoir modeling (no pressure data), economics, reserves classification, comparisons of completion design across start-year cohorts (possible extension; it mixes completion and location effects).
 
 ## 2. Stack
@@ -492,7 +492,7 @@ Stage 5 records: plan with the criteria written before any computation, [`plans/
 - The P50 margin is small; the criterion was applied as written.
 - **Result:** 9 areas get their own group. Bajada del Palo Este and Bandurria Centro (21 accepted each) are pooled.
 
-**The spread of EUR across wells** mixes true well-to-well variability with each well's forecast error. P10–P90 is therefore wider than the true variability by an amount stage 5 does not measure. Stage 6 quantifies the forecast error.
+**The spread of EUR across wells** mixes true well-to-well variability with each well's forecast error. P10–P90 is therefore wider than the true variability by an amount stage 5 does not measure. Stage 6 measures the 12-month forecast error, not the error of the 30-year EUR (wording corrected in stage 7, 2026-12-01; no rule changed).
 
 ### 5.17 Type curves: time axis, pre-peak months, definition
 

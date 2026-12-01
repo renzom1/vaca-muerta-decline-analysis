@@ -8,6 +8,15 @@ Each section: Observations / Inferences / Hypotheses / Uncertainty / Needs addit
 - **Normalization:** figures per 1,000 m of lateral assume that oil scales linearly with lateral length.
 - **Attribution:** source data from the Secretaría de Energía, datos.energia.gob.ar, CC-BY 4.0.
 
+## Headline
+
+The same numbers and caveats as the README summary; each points to the section that supports it.
+- **EUR per 1,000 m, all areas** (1,094 accepted wells): P10 98,658, P50 57,195 [55,467–58,639], P90 30,432 m³; per well P50 134,677 m³. A production-data forecast, not a reserves estimate; EUR scales with lateral at an elasticity of 0.77 (0.65–0.88), so per-1,000 m figures favour short laterals. *Stage 5, Observations.*
+- **By area:** P50 per 1,000 m from 42,280 (Coirón Amargo Sur Oeste) to 63,408 (Bajada del Palo Oeste); Loma Campana 62,168. Areas differ in lateral mix, start years, history length and rejected share, so this is not a ranking. *Stage 5, Observations (groups).*
+- **12-month hindcast** (633 wells accepted on the truncated fit, 237 pads): model E median ln(F/A) −0.046 [−0.077, −0.008], aggregate −4.3%, concentrated in 24–47 months of history; per-well median |ln(F/A)| 0.211, the same as the flat benchmark (0.210 on 612 common wells), which over-forecasts (+0.108). Under full uptime (V) the model over-forecasts (+0.051), and without shut-in wells V is −0.001. *Stage 6, Observations.*
+- **EUR revision with 12 more months:** median R +0.006 [0.000, +0.016], smaller than the horizon and `Dmin` yardsticks; larger in 24–47 month wells and in the 18–23 stratum (+0.089). Stability, not accuracy. *Stage 6, EUR revision.*
+- **Not tested:** the terminal decline and the 30-year horizon, any year but 2025-09 … 2026-08, and wells that started in 2024–2025. *Stage 6, Uncertainty.*
+
 ---
 
 ## Stage 3: data profile and well universe
@@ -95,7 +104,10 @@ Each section: Observations / Inferences / Hypotheses / Uncertainty / Needs addit
 
 - Restarts after a shut-in of 24 or more months behave like new wells (e.g. 160473, 157552 at about 3× the previous rate). They may be re-completions or re-fracs that Adjunto IV doesn't report. Not testable with this data.
 - The 2026-07 jump in first oil months looks like a change in how condensate is reported by gas operators, not a real start of production. An ad hoc check during profiling (not a saved output) suggested that most of these are non-Vaca Muerta gas wells that had reported zero oil for years, with their 2026-07 rows filed on a single day. It would need to be saved before it is cited as an observation.
-- Loma Campana's spread across the GOR threshold reflects its position near the oil / volatile-oil boundary of the play. Its type curve may be the most sensitive to the 588 threshold; the sensitivity runs at 356 and 900 committed in 5.2 will show it.
+- Loma Campana's spread across the GOR threshold reflects its position near the oil / volatile-oil boundary of the play. Its type curve might have been the most sensitive to the 588 threshold. **The stage 5 runs do not show it** [`reports/eur/eur_sensitivity.csv`, population base, group Loma Campana]:
+  - **GOR 356:** 4 of its 288 base wells leave, none enter. Ratios to the base on the own population: P10 99,086.5 / 98,841.8 = 1.002, P50 62,167.8 / 62,167.8 = 1.000, P90 37,760.9 / 37,815.9 = 0.999.
+  - **GOR 900:** no base well enters or leaves, so every ratio is 1.000.
+  - The hypothesis about its position near the boundary is untested; only its effect on the type curve is measured, and it is negligible.
 
 ### Uncertainty
 
@@ -180,7 +192,7 @@ Peak rate is the highest oil rate within the first 12 producing months of usable
 - 116 fits are flagged "`b` = 0 with no terminal decline", 57 of them accepted.
 - 142 fits sit at `b` = 2, 116 of them accepted.
 - 10 fits have `di` at a bound, 3 of them accepted.
-- **Hindcast set:** 638 of its 811 wells have accepted fits.
+- **Hindcast set:** 638 of its 811 wells have accepted fits on the full-history fit. Stage 6 uses acceptance on the truncated fit instead (633 wells, 5.24).
 
 **Identifiability** (gate 2 evidence, [`gate2_identifiability.csv`], [`stage4_b_identifiability.png`](figures/stage4_b_identifiability.png)):
 - The 95% profile interval of `b` is wider than 1.0 (half its allowed range) for 63% of wells with 12–23 usable months, 41% with 24–47, 21% with 48–95 and 10% with 96+.
@@ -217,7 +229,7 @@ Peak rate is the highest oil rate within the first 12 producing months of usable
 ### Uncertainty
 
 - **`Dmin` rests on published practice,** not on this data: the observed late-life decline (median 0.085 nominal on 72 wells, very dispersed; `gate2_dmin_late_decline.csv`) cannot discriminate. For the median well about half of the 30-year forecast falls on the terminal decline (`gate2_dmin_sensitivity.csv`).
-- **The fixed `b` = 1.06** comes from older, well-identified wells. Applying it to young wells assumes they share that shape; its uncertainty (spread 0.39) is not in the fitted parameters and must be propagated in stage 5.
+- **The fixed `b` = 1.06** comes from older, well-identified wells. Applying it to young wells assumes they share that shape; its uncertainty (spread 0.39) is not in the fitted parameters and is propagated in stage 5 (fixed-`b` section).
   - 1.06 is **below the median of every free-`b` bin of accepted fits**: 1.36 for 24–47 usable months, 1.21 for 48–95, 1.49 for 96+ (`fit_accepted_b_quantiles.csv`).
   - The reason: well-identified fits avoid the bounds by construction, excluding the wells whose `b` sits at 2.
   - The stage 5 propagation of `b` must cover this range, not just the spread around 1.06.
@@ -341,7 +353,7 @@ Peak rate is the highest oil rate within the first 12 producing months of usable
 
 ### Uncertainty
 
-- **The spread of EUR across wells is not pure well-to-well variability.** It mixes true differences between wells with each well's own forecast error, so the P10–P90 range of a group is wider than the true variability, by an amount this stage does not measure. Stage 6 (hindcast) quantifies the forecast error.
+- **The spread of EUR across wells is not pure well-to-well variability.** It mixes true differences between wells with each well's own forecast error, so the P10–P90 range of a group is wider than the true variability, by an amount this stage does not measure. Stage 6 (hindcast) measures the 12-month forecast error, not the error of the 30-year EUR.
 - **The forecast share is large:** a median of 0.49 of EUR over the base population (1 − 0.51). Years 20–30 of every forecast are extrapolation beyond the oldest wells.
 - **The `b` draws come from fits with estimation noise,** so the independent-draw interval is an upper bound on the dispersion from `b`. The common-`b` scenarios bound a coherent shift only within 0.8–1.6.
 - **The lateral of 164941 (and possibly its volumes) is unverified.** Its absolute first-year oil is the highest of the universe and twice that of a 3,220 m neighbour on the same pad, where two wells produce with no Adjunto IV record. Either the lateral is understated, or production of several pad wells is allocated to it; public data cannot tell which.
@@ -586,7 +598,7 @@ It is also checked against its own pad-bootstrap interval. No stability label is
 - **Coverage:** no 2024–2025 wells are in the set, and the youngest stage 5 wells (12–23 months in the base) are not tested.
 - **Multiple comparisons:** with many cells, some intervals will exclude zero by chance. The area results are descriptive.
 
-### Needs additional data
+### Needs additional data (whole stage 6)
 
 - **Operating records** (choke, artificial lift, workovers, facility outages), to separate operational from reservoir causes of per-well error.
 - **Later snapshots:** re-running the same frozen model on data after 2026-08 is a true out-of-sample test, and a 24–36 month holdout would reach further into the decline.

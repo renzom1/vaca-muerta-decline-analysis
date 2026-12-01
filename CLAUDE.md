@@ -18,7 +18,7 @@ Scope decisions are in [decision 1](docs/decisions.md#1-analytical-question-and-
 
 Update this section at the end of every task, so the next session starts from here. Detail per stage (what was built, checks, numbers) is in [`docs/status.md`](docs/status.md).
 
-- **Stages 1–6 are done** (ingest, load, profile, fit, type curves, hindcast) on the **2026-10-31 snapshot**. Decisions 5.1–5.24 are recorded and every threshold is in [`config/analysis_params.csv`](config/analysis_params.csv). Results: [`reports/findings.md`](reports/findings.md).
+- **Stages 1–7 are done** (ingest, load, profile, fit, type curves, hindcast, report) on the **2026-10-31 snapshot**. Decisions 5.1–5.24 are recorded and every threshold is in [`config/analysis_params.csv`](config/analysis_params.csv). Results: [`reports/findings.md`](reports/findings.md).
 - **Well universe** (table `well_universe`): **1,471 wells to fit**, **811** of them in the hindcast set.
 - **Fits** (table `well_fit`, written by `src/fit.py`; re-run after every `load.py`):
   - **1,095 accepted, 376 rejected** (25.6%); rejected wells are kept with their reason;
@@ -48,7 +48,13 @@ Update this section at the end of every task, so the next session starts from he
   - F7: SQL rule tests on synthetic databases built by the real `sql/` files (`tests/sql_harness.py`, `test_sql_rules.py`), a leakage test through `well_history_asof` (`test_hindcast_pipeline.py`) and stage 5 group / population tests. F8: weak checks fixed or labelled "(sanity)"; the EUR-revision decomposition is now checked against an independent recomputation through `eur.eur_well`.
   - `reconcile_residual_m3` in `eur_revision_wells.csv` is written rounded to 1e-6 m³ (it was not reproducible: DuckDB float noise).
   - **Resolved (2026-12-01, accepted by the author):** the F1 fix also changes `reports/profile/universe_funnel.csv`, step 0 `rows_out_usable` (now 395,056). The usable history of three non-Vaca Muerta wells (136630, 160770, 162702) now ends before their first re-frac job. No step from 1 on, and no stage 4–6 output, changes. See the note under 5.1 rule 4 and the addendum in the review.
-- **Next: stage 7 (report).** README summary and final figures. Present a plan first. Any model change suggested by the hindcast would be a new, labelled model version proposed to the author, never applied silently.
+- **Stage 7 (report, 2026-12-01, [plan and record](docs/plans/stage-7-plan.md)): done.**
+  - README rewritten for a public reader (answer first, caveats next to each number, four figures, limitations, verification, reproduce with measured run times); `LICENSE` (MIT, code only; data CC-BY 4.0);
+  - summary figure `stage7_eur_per_well_vs_per_1000m.png` from saved CSVs only (`src/report_figures.py`, 5 tests; 87 in total);
+  - [`docs/readme_numbers.md`](docs/readme_numbers.md) traces every README number to its file, column and findings sentence;
+  - wording fixes only in `findings.md` (Headline block, Loma Campana GOR ratios quoted), decisions 1 and 5.16, and the footer of two stage 5 figures;
+  - full rebuild from the raw files: 148 of 150 report files byte-identical, the two stage 5 PNGs differ only in the edited footer.
+- **Next:** none committed. Extensions (gas window, cohorts, a later snapshot as a true out-of-sample test) need a new plan. Any model change suggested by the hindcast would be a new, labelled model version proposed to the author, never applied silently.
 
 ## Pipeline
 
@@ -101,7 +107,7 @@ py -3.13 -m venv .venv
 # tables well_fit, fit_funnel, well_fit_shutin12 and reports/fit/*.csv, figures stage4_fit_*.png.
 .venv\Scripts\python src\fit.py
 
-# Stage 4 gate 2 evidence (already run; re-run only to reproduce reports/fit/gate2_*.csv, ~15 min).
+# Stage 4 gate 2 evidence (already run; re-run only to reproduce reports/fit/gate2_*.csv, ~3 min measured 2026-12-01).
 .venv\Scripts\python src\fit_evidence.py
 
 # Stage 5: EUR and type curves (after fit.py; ~6 min). Decisions 5.15-5.19. Writes tables well_eur,
@@ -125,6 +131,11 @@ py -3.13 -m venv .venv
 
 # Stage 6 gate 2 evidence (already run; holdout data quality and truncated-fit behaviour only, ~1 min).
 .venv\Scripts\python src\hindcast_evidence.py
+
+# Stage 7: summary figure for the README (after type_curves.py; seconds). Reads saved CSVs only
+# (reports/eur/eur_percentiles.csv, eur_groups.csv, gate2_lateral_linearity.csv, reports/fit/well_fit.csv for the
+# snapshot date, data/manifest.csv); opens no database. Writes reports/figures/stage7_eur_per_well_vs_per_1000m.png.
+.venv\Scripts\python src\report_figures.py
 
 # Unit tests (model, fitting, approved rules, EUR, type curves, hindcast, and the SQL rules on small
 # synthetic databases built by the real sql/ files) on synthetic data.
