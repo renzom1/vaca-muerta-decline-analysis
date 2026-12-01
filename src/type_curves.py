@@ -427,7 +427,7 @@ def figures(df, tcl, pct, sens, fixb, groups, cum12, attribution) -> list[str]:
     from profile_data import INK, INK_2, MUTED, SERIES, finish, setup_style
     setup_style()
     norm = normalization_note()
-    spread = "The spread mixes well-to-well variability with each well's forecast error (stage 6 measures it)."
+    spread = "The spread mixes well-to-well variability with each well's forecast error (stage 6 measures the 12-month forecast error, not the EUR error)."
     conv = "P10 = high case, P90 = low case. EUR is a production-data forecast, not a reserves estimate."
     bins = ["12-23", "24-47", "48-95", "96+"]
     out = []
