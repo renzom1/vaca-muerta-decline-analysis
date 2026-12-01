@@ -109,9 +109,16 @@ def signed_errors(forecast_m3, actual_m3) -> tuple[np.ndarray, np.ndarray]:
 
 
 def aggregate_bias(forecast_m3, actual_m3) -> float:
-    """Volume-weighted bias of a group: sum(F) / sum(A) - 1."""
-    a = float(np.nansum(actual_m3))
-    return float(np.nansum(forecast_m3)) / a - 1.0 if a > 0 else np.nan
+    """Volume-weighted bias of a group: sum(F) / sum(A) - 1.
+
+    A well whose forecast or actual is undefined (NaN, e.g. no converged fit) is dropped from BOTH
+    sums, so it cannot add its actual without its forecast (code review F2).
+    """
+    f = np.asarray(forecast_m3, dtype=float)
+    a = np.asarray(actual_m3, dtype=float)
+    ok = ~(np.isnan(f) | np.isnan(a))
+    s_a = float(np.sum(a[ok]))
+    return float(np.sum(f[ok])) / s_a - 1.0 if s_a > 0 else np.nan
 
 
 # --------------------------------------------------------------------------- pad bootstrap
@@ -144,13 +151,17 @@ def pad_bootstrap(log_ratio: np.ndarray, forecast_m3: np.ndarray, actual_m3: np.
     """Bootstrap replicates of (median log ratio, aggregate bias) resampling PADS with replacement.
 
     Every well of a drawn pad enters the replicate. Wells with an undefined log ratio (NaN) still
-    count in the aggregate bias. Returns two arrays of shape (n_boot,).
+    count in the aggregate bias; a well whose forecast or actual is NaN is left out of both sums, as in
+    aggregate_bias. Returns two arrays of shape (n_boot,).
     """
     pads, idx = np.unique(np.asarray(pad_ids), return_inverse=True)
     counts = rng.multinomial(len(pads), np.full(len(pads), 1.0 / len(pads)), size=n_boot)  # (B, P)
     w = counts[:, idx]                                                                       # (B, n)
-    f = np.nan_to_num(np.asarray(forecast_m3, float))
-    a = np.nan_to_num(np.asarray(actual_m3, float))
+    f = np.asarray(forecast_m3, float)
+    a = np.asarray(actual_m3, float)
+    undefined = np.isnan(f) | np.isnan(a)
+    f = np.where(undefined, 0.0, f)
+    a = np.where(undefined, 0.0, a)
     with np.errstate(divide="ignore", invalid="ignore"):
         agg = (w @ f) / (w @ a) - 1.0
     lr = np.asarray(log_ratio, float)

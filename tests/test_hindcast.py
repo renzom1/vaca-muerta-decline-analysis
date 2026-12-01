@@ -72,6 +72,22 @@ class TestErrors(unittest.TestCase):
         self.assertGreater(np.mean(rel), 4.0)          # one tiny well: mean +475%
         self.assertEqual(float(np.median(logr)), 0.0)  # median log ratio unaffected
 
+    def test_undefined_forecast_drops_forecast_and_actual_together(self):
+        """Code review F2: a NaN forecast (no converged fit) must not leave its actual in the sum."""
+        f = np.array([110.0, 220.0, np.nan])
+        a = np.array([100.0, 200.0, 5000.0])
+        self.assertAlmostEqual(hc.aggregate_bias(f, a), 0.1)
+        self.assertAlmostEqual(hc.aggregate_bias(f[:2], a[:2]), hc.aggregate_bias(f, a), places=15)
+
+    def test_pad_bootstrap_drops_undefined_forecast_from_both_sums(self):
+        f = np.array([110.0, 220.0, np.nan, 330.0])
+        a = np.array([100.0, 200.0, 5000.0, 300.0])
+        lr = np.log(f / a)
+        _, agg = hc.pad_bootstrap(lr, f, a, np.array([1, 2, 3, 4]), 200, np.random.default_rng(0))
+        ok = ~np.isnan(agg)  # NaN only in a replicate that drew pad 3 alone (no defined well)
+        self.assertGreater(ok.sum(), 150)
+        np.testing.assert_allclose(agg[ok], 0.1, atol=1e-12)  # every replicate: +10% on defined wells only
+
 
 class TestTruncatedFit(unittest.TestCase):
     def test_known_curve_recovered_from_truncated_history(self):

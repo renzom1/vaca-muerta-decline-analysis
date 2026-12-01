@@ -1,5 +1,5 @@
 step_number,step_name,wells_in,wells_excluded,wells_out,rows_out_all,rows_out_usable,exclusion_reasons
-0,all production idpozo,5164,0,5164,431322,395111,
+0,all production idpozo,5164,0,5164,431322,395056,
 1,Vaca Muerta,5164,1711,3453,223327,209753,not Vaca Muerta: 1711
 2,SHALE,3453,5,3448,222951,209381,not SHALE: 3; sub_tipo_recurso NULL: 2
 3,first producing month from 2013,3448,332,3116,192310,181016,never produced oil (tef > 0): 259; first producing month before 2013: 73

@@ -40,14 +40,16 @@ params AS (
         param_num('5.3', 'min_tef_fraction_fit')                         AS min_tef_fraction
 ),
 refrac AS (
+    -- 5.1 rule 4: the re-frac is the FIRST job starting more than later_job_gap_days after
+    -- the first job (fracture_per_well.later_job_start), not the last job (code review F1).
     SELECT
         w.idpozo,
         coalesce(w.has_later_job, FALSE) AS refrac_cut,
         CASE WHEN w.has_later_job
-             THEN (date_trunc('month', d.last_start) - INTERVAL 1 MONTH)::DATE
+             THEN (date_trunc('month', f.later_job_start) - INTERVAL 1 MONTH)::DATE
         END                              AS refrac_end_month
     FROM well_summary AS w
-    LEFT JOIN fracture_well_diagnostics AS d USING (idpozo)
+    LEFT JOIN fracture_per_well AS f USING (idpozo)
 ),
 before_shutin_rule AS (
     SELECT r.*, least(p.t_month, coalesce(r.refrac_end_month, p.t_month)) AS end_before_shutin_rule
@@ -89,10 +91,15 @@ ends AS (
     LEFT JOIN long_shutins AS l USING (idpozo)
 ),
 peak AS (
+    -- Ties on the peak rate go to the EARLIEST month (code review F3): the struct orders by
+    -- rate, then by the negated producing-month number. arg_max alone picks an arbitrary row
+    -- among ties. The rate is never NULL here (is_producing implies tef > 0).
     SELECT
         m.idpozo,
-        arg_max(m.period_month, m.oil_rate_m3_per_day)           AS fit_start_month,
-        arg_max(m.producing_month_number, m.oil_rate_m3_per_day) AS fit_start_producing_month_number,
+        arg_max(m.period_month,
+                {'rate': m.oil_rate_m3_per_day, 'earlier': -m.producing_month_number}) AS fit_start_month,
+        arg_max(m.producing_month_number,
+                {'rate': m.oil_rate_m3_per_day, 'earlier': -m.producing_month_number}) AS fit_start_producing_month_number,
         max(m.oil_rate_m3_per_day)                               AS peak_oil_rate_m3_per_day
     FROM well_month AS m
     JOIN ends AS e USING (idpozo)

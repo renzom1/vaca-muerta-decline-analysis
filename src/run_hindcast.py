@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import eur as eur_mod  # noqa: E402  (aliased: several functions here use a local frame named eur)
 import fit  # noqa: E402
 import hindcast as hc  # noqa: E402
 import hindcast_evidence as ev  # noqa: E402
@@ -392,6 +393,12 @@ def revision_wells(wh, fits, wf, eur_full, p, rules) -> pd.DataFrame:
           "EUR revision: a well lacks its full-history EUR")
     check(bool((d.model_version_full == d.model_version).all()), "EUR_full and EUR_trunc share the model_version",
           "model_version differs between full and truncated EUR")
+    # 5.25 defines EUR_trunc only for a converged truncated fit. Fail explicitly rather than let NaN
+    # forecasts surface later as a misleading mismatch (code review F2).
+    nc = sorted(d.loc[~d.converged.astype(bool), "idpozo"])
+    check(not nc, f"EUR revision: all {n0:,} wells have a converged truncated fit",
+          f"EUR revision (5.25): {len(nc)} wells have no converged truncated fit, so EUR_trunc is undefined "
+          f"({'; '.join(str(w) for w in nc)}). 5.25 does not define their revision: decide their treatment first.")
     rows = []
     for w in d.itertuples(index=False):
         rows.append(hc.eur_revision(w.qi_m3_per_day, w.di_per_year, w.b, w.d_min_per_year, w.t_eff_fit_start_months,
@@ -406,8 +413,33 @@ def revision_wells(wh, fits, wf, eur_full, p, rules) -> pd.DataFrame:
           "tau_f - tau_t = holdout effective days for every well", "effective-time split does not reconcile")
     check(bool(np.allclose(d.forecast_trunc_holdout_m3, d.model_E_m3, rtol=0, atol=tol)),
           "holdout term uses exactly the stored E hindcast forecast", "holdout forecast differs from model_E_m3")
+    # Sanity only: reconcile_residual_m3 equals O_full - O_trunc - A_h algebraically (EUR_trunc is built
+    # from the same two forecast pieces the terms subtract), so this repeats the observed-volume check
+    # above. Kept on the UNROUNDED value with its 5.25 tolerance (code review F8).
     check(bool((d.reconcile_residual_m3.abs() <= tol).all()),
-          f"decomposition reconciles within {tol:g} m3 for every well", "decomposition does not reconcile")
+          f"(sanity, = observed-volume check) decomposition identity within {tol:g} m3 for every well",
+          "decomposition does not reconcile")
+    # Independent checks (code review F8): recompute through the stage 5 EUR function (eur.eur_well, the
+    # 5.15 definition), not through hindcast.eur_revision's split at tau_f.
+    #   EUR_trunc = eur_well(truncated fit, from tau_t, observed O_t);
+    #   F_t[tau_f -> H] = eur_well(truncated fit, from tau_f, observed 0).forecast, so the tail term is
+    #   F_f[tau_f -> H] - that. A wrong split of F_t at tau_f would fail one of the two.
+    eur_t, tail_t = [], []
+    for w in d.itertuples(index=False):
+        args = (w.qi_m3_per_day, w.di_per_year, w.b, w.d_min_per_year, w.t_eff_fit_start_months)
+        eur_t.append(eur_mod.eur_well(*args, w.t_eff_end_usable_months, w.observed_trunc_m3,
+                                      rules.eur_horizon_years, rules.econ_limit_m3_per_day).eur_m3)
+        tail_t.append(eur_mod.eur_well(*args, w.tau_f_months, 0.0,
+                                       rules.eur_horizon_years, rules.econ_limit_m3_per_day).forecast_m3)
+    check(bool(np.allclose(d.eur_trunc_m3, eur_t, rtol=0, atol=tol)),
+          f"EUR_trunc = the 5.15 EUR of the truncated fit (eur.eur_well) within {tol:g} m3 for every well",
+          "EUR_trunc differs from the 5.15 EUR of the truncated fit")
+    check(bool(np.allclose(d.tail_term_m3, d.forecast_full_tail_m3 - np.array(tail_t), rtol=0, atol=tol)),
+          f"tail term = F_full - F_trunc[tau_f -> H] recomputed by eur.eur_well, within {tol:g} m3 for every well",
+          "tail term differs from its independent recomputation")
+    # Written rounded to 1e-6 m3: the residual is algebraically 0 and its last bits come from DuckDB's
+    # parallel float sums, which are not bit-stable between runs. + 0.0 turns -0.0 into 0.0.
+    d["reconcile_residual_m3"] = d.reconcile_residual_m3.round(6) + 0.0
     d["observed_share_trunc"] = d.observed_trunc_m3 / d.eur_trunc_m3
     return d
 

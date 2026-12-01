@@ -688,8 +688,11 @@ def main() -> int:
             check(bool(np.allclose(d.eur_m3, d.observed_m3 + d.forecast_m3, rtol=0, atol=1e-6)
                        and (d.forecast_m3 >= 0).all()),
                   f"{name}: EUR = observed + forecast, forecast >= 0", f"{name}: EUR identity fails")
+            # Sanity only (code review F8): both sides sum prod_pet over the same well_month_fit filter
+            # (fit.read_wells in DuckDB vs read_months in pandas); it guards the plumbing, not the definition.
             check(bool(np.allclose(d.observed_m3, d.observed_from_months_m3, rtol=1e-12, atol=1e-6)),
-                  f"{name}: observed volume = sum of usable-history months", f"{name}: observed volume mismatch")
+                  f"{name}: (sanity) observed volume = sum of usable-history months, DuckDB vs pandas",
+                  f"{name}: observed volume mismatch")
             for pop, m in population_masks(d).items():
                 check(int(d.loc[m].groupby("group").size().sum()) == int(m.sum()),
                       f"{name} / {pop}: groups sum to the population ({int(m.sum()):,})", "groups do not sum")
@@ -698,8 +701,10 @@ def main() -> int:
         print("\nPercentiles and bootstrap ...")
         pct = pd.concat([percentile_table(d, groups, si, name, p) for si, (name, d) in enumerate(frames.items())],
                         ignore_index=True)
-        check(bool((pct.P10 >= pct.P50).all() and (pct.P50 >= pct.P90).all()), "P10 >= P50 >= P90 everywhere",
-              "percentile order violated")
+        # Sanity only (code review F8): quantiles are monotone, so this holds by construction; it guards
+        # against a swap of the P10 / P90 labels.
+        check(bool((pct.P10 >= pct.P50).all() and (pct.P50 >= pct.P90).all()),
+              "(sanity) P10 >= P50 >= P90 everywhere: labels not swapped", "percentile order violated")
         key = ["sensitivity", "population", "group"]
         w_norm = pct.loc[pct.metric.eq(NORMALIZED)].set_index(key).wells
         w_well = pct.loc[pct.metric.eq("eur_m3")].set_index(key).wells

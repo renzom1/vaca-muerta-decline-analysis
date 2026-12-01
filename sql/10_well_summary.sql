@@ -64,15 +64,17 @@ life AS (
         sum(prod_gas) FILTER (WHERE producing_month_number <= 6)  AS gas_thousand_m3_first6,
         sum(prod_pet) FILTER (WHERE producing_month_number <= 12) AS oil_m3_first12,
         sum(prod_gas) FILTER (WHERE producing_month_number <= 12) AS gas_thousand_m3_first12,
-        -- peak oil rate (per effective day)
+        -- peak oil rate (per effective day). Ties on the rate go to the EARLIEST month (code
+        -- review F3): the arg_max key is (rate, -producing month number), NULL when the rate is
+        -- NULL so those rows are skipped exactly as arg_max(x, rate) skips them.
         max(oil_rate_m3_per_day) FILTER (WHERE is_producing)      AS peak_oil_rate_m3_per_day,
-        arg_max(producing_month_number, oil_rate_m3_per_day) FILTER (WHERE is_producing)
+        arg_max(producing_month_number, peak_key) FILTER (WHERE is_producing)
                                                                   AS peak_producing_month_number,
-        arg_max(month_on_production, oil_rate_m3_per_day) FILTER (WHERE is_producing)
+        arg_max(month_on_production, peak_key) FILTER (WHERE is_producing)
                                                                   AS peak_month_on_production,
         max(oil_rate_m3_per_day) FILTER (WHERE producing_month_number <= 12)
                                                                   AS peak12_oil_rate_m3_per_day,
-        arg_max(producing_month_number, oil_rate_m3_per_day) FILTER (WHERE producing_month_number <= 12)
+        arg_max(producing_month_number, peak_key) FILTER (WHERE producing_month_number <= 12)
                                                                   AS peak12_producing_month_number,
         -- tef in early life
         min(tef_fraction) FILTER (WHERE producing_month_number <= 12) AS min_tef_fraction_first12,
@@ -91,7 +93,10 @@ life AS (
         count(DISTINCT empresa_norm)                        AS n_operators,
         arg_min(tipopozo_norm, period_month) FILTER (WHERE is_producing) AS tipopozo_at_first_production,
         arg_max(tipopozo_norm, period_month)                AS tipopozo_last
-    FROM well_month
+    FROM (SELECT *,
+                 CASE WHEN oil_rate_m3_per_day IS NOT NULL
+                      THEN {'rate': oil_rate_m3_per_day, 'earlier': -producing_month_number} END AS peak_key
+          FROM well_month)
     GROUP BY idpozo
 )
 SELECT

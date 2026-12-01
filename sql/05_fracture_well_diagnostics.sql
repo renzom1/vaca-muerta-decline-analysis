@@ -43,6 +43,9 @@ SELECT
     bool_or(j.longitud_rama_horizontal_m = 0)                   AS has_zero_lateral,
     bool_or(j.longitud_rama_horizontal_m IS NULL)               AS has_null_lateral,
     min(j.fecha_inicio_fractura)                                AS first_start,
+    -- Descriptive only. The re-frac date of 5.1 rule 4 is NOT the last start but the first
+    -- start more than later_job_gap_days after first_start: fracture_per_well.later_job_start
+    -- (06; code review F1, 2026-11-30).
     max(j.fecha_inicio_fractura)                                AS last_start,
     date_diff('day', min(j.fecha_inicio_fractura),
                      max(j.fecha_inicio_fractura))              AS days_first_to_last_start,

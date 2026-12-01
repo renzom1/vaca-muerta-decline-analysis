@@ -384,9 +384,12 @@ def main() -> int:
         n_acc, n_rej = int(df.accepted.sum()), int((~df.accepted).sum())
         check(n_acc + n_rej == n_universe, f"accepted {n_acc:,} + rejected {n_rej:,} = {n_universe:,}",
               f"accepted {n_acc} + rejected {n_rej} != {n_universe}")
-        check(int(df.n_fit_points.sum()) == n_usable or not df.converged.all(),
-              f"fit points used = {int(df.n_fit_points.sum()):,} input months",
-              f"fit points used {int(df.n_fit_points.sum()):,} != input months {n_usable:,}")
+        # Converged fits only (code review F8): the old form passed vacuously whenever any well failed.
+        conv_ids = df.loc[df.converged, "idpozo"]
+        n_used, n_in = int(df.loc[df.converged, "n_fit_points"].sum()), int(pts.idpozo.isin(conv_ids).sum())
+        check(n_used == n_in,
+              f"converged fits ({len(conv_ids):,}) use all {n_in:,} of their input months",
+              f"converged fits use {n_used:,} points != their input months {n_in:,}")
         check(bool(((df.b_mode == "fixed") == (df.n_fit_usable_months <= rules.short_history_max_usable_months)).all()),
               "b fixed exactly for wells with at most "
               f"{rules.short_history_max_usable_months} usable months (5.11b)", "b_mode does not follow 5.11b")

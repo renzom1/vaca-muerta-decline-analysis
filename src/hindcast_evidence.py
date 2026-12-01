@@ -55,6 +55,25 @@ def q(s, p):
     return float(np.quantile(s, p, method="linear")) if len(s) else np.nan
 
 
+def truncated_inputs(con, cut, universes=("well_universe",)) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Truncated usable history and fit inputs (5.9, 5.20): the same rules on data up to `cut` (T - 12).
+
+    Writes the table well_history_t12 = well_history_asof(long_shutin_months, cut) (sql/13) and returns
+    (fit points, per-well context) read by fit.read_points / fit.read_wells from it, for the fit-universe
+    wells of each universe table (the fit universe differs by GOR variant), de-duplicated and sorted.
+    Used by load() and by the leakage test (tests/test_hindcast_pipeline.py).
+    """
+    con.execute(f"CREATE OR REPLACE TABLE {TRUNC_HISTORY} AS SELECT * FROM "
+                f"well_history_asof(param_num('5.3', 'long_shutin_months'), DATE '{cut}')")
+    pts, wells = [], []
+    for uni in universes:
+        pts.append(fit.read_points(con, TRUNC_HISTORY, uni))
+        wells.append(fit.read_wells(con, TRUNC_HISTORY, uni))
+    pts = pd.concat(pts).drop_duplicates(["idpozo", "period_month"]).sort_values(["idpozo", "period_month"])
+    wells = pd.concat(wells).drop_duplicates("idpozo").sort_values("idpozo")
+    return pts, wells
+
+
 def load(con):
     p = lambda d, n: con.execute("SELECT param_num(?, ?)", [d, n]).fetchone()[0]  # noqa: E731
     t_month = pd.Timestamp(con.execute("SELECT CAST(param_text('5.5', 'last_complete_month') AS DATE)").fetchone()[0])
@@ -62,9 +81,6 @@ def load(con):
     cut = (t_month - pd.DateOffset(months=holdout)).date()
     first = (t_month - pd.DateOffset(months=holdout - 1)).date()
     min_sens = int(p("5.9", "hindcast_sensitivity_min_usable_months_before_holdout"))
-    # Truncated usable history: same rules, data up to T - 12 only.
-    con.execute(f"CREATE OR REPLACE TABLE {TRUNC_HISTORY} AS SELECT * FROM "
-                f"well_history_asof(param_num('5.3', 'long_shutin_months'), DATE '{cut}')")
     for tag, name in (("gor356", "gor_sensitivity_low_m3_per_m3"), ("gor900", "gor_sensitivity_high_m3_per_m3")):
         con.execute(f"CREATE OR REPLACE TABLE well_universe_{tag} AS SELECT * FROM "
                     f"well_universe_for(param_num('5.2', '{name}'))")
@@ -78,6 +94,8 @@ def load(con):
         sets[tag] = set(con.execute(f"SELECT idpozo FROM well_universe_{tag} WHERE in_hindcast").df().idpozo)
     allw = sorted(set().union(*sets.values()))
     ids_sql = ",".join(str(int(w)) for w in allw)
+    # Truncated usable history (table well_history_t12) and fit inputs: same rules, data up to T - 12 only.
+    pts, wells = truncated_inputs(con, cut, ("well_universe", "well_universe_gor900"))
     hold = con.execute(f"""
         SELECT idpozo, period_month, coalesce(prod_pet, 0) AS prod_pet, effective_days, days_in_month,
                is_producing, oil_rate_m3_per_day
@@ -91,13 +109,6 @@ def load(con):
         FROM well_universe AS u JOIN well_summary AS s USING (idpozo)
         JOIN well_history AS h USING (idpozo) JOIN {TRUNC_HISTORY} AS t USING (idpozo)
         WHERE u.idpozo IN ({ids_sql}) ORDER BY u.idpozo""").df()
-    # Truncated fit inputs. The fit universe differs by GOR variant, so read from each universe table.
-    pts, wells = [], []
-    for uni in ("well_universe", "well_universe_gor900"):
-        pts.append(fit.read_points(con, TRUNC_HISTORY, uni))
-        wells.append(fit.read_wells(con, TRUNC_HISTORY, uni))
-    pts = pd.concat(pts).drop_duplicates(["idpozo", "period_month"]).sort_values(["idpozo", "period_month"])
-    wells = pd.concat(wells).drop_duplicates("idpozo").sort_values("idpozo")
     pts = pts.loc[pts.idpozo.isin(allw)].reset_index(drop=True)
     wells = wells.loc[wells.idpozo.isin(allw)].reset_index(drop=True)
     fit.check(bool((pd.to_datetime(pts.period_month) <= pd.Timestamp(cut)).all()),
