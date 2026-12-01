@@ -41,6 +41,13 @@ Update this section at the end of every task, so the next session starts from he
   - model E median ln(F/A) −0.046, i.e. a slight under-forecast concentrated in 24–47 months; V over-forecasts because of downtime;
   - the model beats the flat benchmark on bias, not on per-well scatter. Nothing was tuned on these errors;
   - **EUR revision** (5.25, tables `eur_revision_*`): with 12 more months the median EUR moves +0.6% (tail +1.3%), below the stage 5 horizon and `Dmin` effects. It moves more for 24–47 month wells and much more in the fixed-`b` 18–23 stratum. This is stability, not accuracy.
+- **Independent code review (2026-11-30, [`docs/reviews/code-review.md`](docs/reviews/code-review.md)): addressed, no rule or result changed.**
+  - F1: the re-frac cut is now the first job more than 180 days after the first one (`fracture_per_well.later_job_start`), as 5.1 says; it was the last job. No fit-universe well differs.
+  - F3: earliest-month tie-breaker on the peak `arg_max` (`sql/13`, `sql/10`). F2: an explicit failure for non-converged truncated fits in the EUR revision; `aggregate_bias` / `pad_bootstrap` drop F and A together when F is NaN.
+  - F4–F6: clarifications of existing behaviour, approved by the author, in 5.14, 5.18, 5.20/5.21 and 5.22.
+  - F7: SQL rule tests on synthetic databases built by the real `sql/` files (`tests/sql_harness.py`, `test_sql_rules.py`), a leakage test through `well_history_asof` (`test_hindcast_pipeline.py`) and stage 5 group / population tests. F8: weak checks fixed or labelled "(sanity)"; the EUR-revision decomposition is now checked against an independent recomputation through `eur.eur_well`.
+  - `reconcile_residual_m3` in `eur_revision_wells.csv` is written rounded to 1e-6 m³ (it was not reproducible: DuckDB float noise).
+  - **Resolved (2026-12-01, accepted by the author):** the F1 fix also changes `reports/profile/universe_funnel.csv`, step 0 `rows_out_usable` (now 395,056). The usable history of three non-Vaca Muerta wells (136630, 160770, 162702) now ends before their first re-frac job. No step from 1 on, and no stage 4–6 output, changes. See the note under 5.1 rule 4 and the addendum in the review.
 - **Next: stage 7 (report).** README summary and final figures. Present a plan first. Any model change suggested by the hindcast would be a new, labelled model version proposed to the author, never applied silently.
 
 ## Pipeline
@@ -119,7 +126,8 @@ py -3.13 -m venv .venv
 # Stage 6 gate 2 evidence (already run; holdout data quality and truncated-fit behaviour only, ~1 min).
 .venv\Scripts\python src\hindcast_evidence.py
 
-# Unit tests (model, fitting, approved rules, EUR, type curves, hindcast) on synthetic data.
+# Unit tests (model, fitting, approved rules, EUR, type curves, hindcast, and the SQL rules on small
+# synthetic databases built by the real sql/ files) on synthetic data.
 .venv\Scripts\python -m unittest discover -s tests -v
 ```
 
@@ -194,12 +202,15 @@ Traps that still apply. Resolved questions live in the decision that settled the
 - `TRY_CAST('17.85' AS INTEGER)` in DuckDB returns 18: it **rounds** instead of failing. Integer casts must check that the value is integral first; `sql/00_macros.sql` (`strict_int`) does.
 - DuckDB returns rows in **no guaranteed order** without `ORDER BY`, even from the same view twice. Seeded sampling, line plots and exported CSVs must sort explicitly, with a tie-breaker.
 - **Floating-point aggregates are not bit-stable in DuckDB.** Parallel `sum()` of doubles (e.g. the GOR window) can differ in the last bits between two evaluations of the same query. An `EXCEPT ALL` check on whole rows failed one run in three in stage 5. Compare rule outcomes exactly and floats with a tolerance.
+- **Never write an algebraically-zero control residual raw to an output file.** Its value is pure last-bit noise from those sums, so the file changes bytes between identical runs (`eur_revision_wells.reconcile_residual_m3` did, found 2026-11-30). Round it (that column: 1e-6 m³, plus `0.0` to avoid `-0`) or write a pass/fail flag, and run the check on the unrounded value.
+- **`arg_max` / `arg_min` pick an arbitrary row among ties.** Give them a tie-breaker, e.g. a struct key `{'rate': r, 'earlier': -n}`, wrapped in `CASE WHEN r IS NOT NULL` so NULL rates stay skipped (a struct with a NULL field is not NULL and would win). `sql/13` and `sql/10` do this for the peak month.
 - Text case differs by column (`formacion` = `vaca muerta`, `sub_tipo_recurso` = `SHALE`): filter with normalized, case-insensitive comparisons. `areapermisoconcesion` has trailing spaces; group and filter on `areapermisoconcesion_norm`.
 - `idpozo` is one id per well **and producing formation**, not per wellbore (`sigla`). One `sigla` can have several `idpozo`.
 - The production file starts at **2006-01**: a well already producing then shows 2006-01 as its first month (left-censored). "First production from 2013" means "first producing month from 2013" (5.4).
 
 **Fracture data (Adjunto IV)**
 - It can have several rows per well and lateral lengths of 0. Collapse to one row per `idpozo` before joining (`fracture_per_well`, rule C in 5.1), or the join fans out production rows.
+- **The re-frac date is the first job starting more than 180 days after the well's first job** (`fracture_per_well.later_job_start`, 5.1), **not the last job**: with three or more jobs they differ. `fracture_well_diagnostics.last_start` is descriptive only. `tests/test_sql_rules.py` covers it.
 - A fracture job can postdate a well's first production (e.g. `idpozo` 136085 has produced since 2011; its only job is from 2017): old wells re-stimulated later appear with the later job.
 - Dates contain typos (a job ending before it starts, some with day and month swapped, a few after the snapshot). Use them only as flags, never to include or exclude a well, unless a decision says otherwise.
 - There is **no published field dictionary**. Measured: `anio`/`mes` = the month the fracture **started**, `anio_ff`/`mes_ff` = the month it ended, `fecha_data` = a **load timestamp**. Production's `fecha_data` is the last day of the reported month; the two columns share a name, so never compare them.
@@ -233,7 +244,7 @@ Traps that still apply. Resolved questions live in the decision that settled the
 - **Pads correlate errors:** 95% of hindcast wells share a pad. Bootstrap pads, not wells, and show pad counts. An area with 50 wells may have only 15 pads (5.22, 5.23).
 - **The truncated fit is a new fit:** acceptance, `b` mode and the `b` = 0 flag are recomputed on history up to T − 12. Never join `well_fit.accepted` into stage 6 (5.9 rule 5).
 - **Compare methods on the same wells.** The model and benchmark log ratios are defined for different wells (a model forecast can be zero past the economic limit). Use the "model-benchmark common set" rows of `hindcast_summary` for model-vs-benchmark statements.
-- **EUR revision is stability, not accuracy.** Both fits share data up to T − 12, and wells with no holdout oil get an identical fit (revision exactly 0). Read medians against the yardsticks of 5.25, never as a stable/unstable label.
+- **EUR revision is stability, not accuracy.** Both fits share data up to T − 12, and wells with no holdout oil get an identical fit (revision 0 to floating-point precision). Read medians against the yardsticks of 5.25, never as a stable/unstable label.
 - **Never tune on the hindcast.** It is a test of the frozen stage 4 model; a different model is a new, labelled version.
 
 **Interpretation**
@@ -241,6 +252,8 @@ Traps that still apply. Resolved questions live in the decision that settled the
 - Survivorship: wells with long histories are older and may differ systematically from new ones (completion design changed a lot after 2016).
 
 **Infrastructure**
+- **SQL rules have their own tests.** `tests/sql_harness.py` writes synthetic rows to CSVs with the published headers and builds an in-memory database through the real `sql/` files, as `load.py` does. A new or changed SQL rule gets an edge-case test there (`test_sql_rules.py`); stage 6 leakage is tested through `well_history_asof` (`test_hindcast_pipeline.py`), not through `fit_well(cutoff_months=…)`.
+- **Each pipeline script imports `src/` when it starts.** Editing `src/` while a multi-script run is in progress changes the code of the scripts not yet started, so a "baseline" run is no longer a baseline. Edit only before or after the run.
 - **Never edit tracked text with bulk PowerShell `.Replace()` loops.** In Windows PowerShell a one-element array of pairs flattens into a string, so `$pair[0]` becomes a single character. On 2026-11-30 that replaced every `d` in `findings.md` and every `(` in `type_curves.py`. Both were rebuilt from the session's own Edit history and checked byte for byte. Use the Edit tool, one edit per change.
 - Files are hosted on **datos.energia.gob.ar**; datos.gob.ar only mirrors the metadata. Cite the primary source in attribution.
 - The server does not always send `Content-Length`, so the truncation check in ingest only fires sometimes; the SHA-256 and row count in the manifest are the reliable integrity record.

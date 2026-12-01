@@ -177,3 +177,33 @@ Question, scope, pipeline and deliverables agreed with the author ([decisions 1�
     - median R_tail +0.013, aggregate −6.2%;
     - both medians smaller than the stage 5 horizon and `Dmin` yardsticks;
     - in 24–47 months, R_tail +0.049, larger than the `Dmin` yardsticks; in the 18–23 stratum, R +0.089, larger than all three.
+
+## Independent code review addressed (2026-11-30 to 2026-12-01)
+
+- **Review:** [`reviews/code-review.md`](reviews/code-review.md), 10 findings (F1–F10), none changing a published result; addendum of 2026-12-01 corrects F1's effect (one column). No rule or result changed; `model_version` is still `5ac2c6f083ef`.
+- **Code:**
+  - **F1:** the re-frac cut follows 5.1 rule 4 as written: the first job more than 180 days after the first job (`fracture_per_well.later_job_start`, `sql/06`; used in `sql/13`). Before, it was the last job. `has_later_job` is unchanged in meaning. Note under 5.1 rule 4.
+  - **F3:** earliest-month tie-breaker on the peak `arg_max` (`sql/13` fit start, `sql/10` evidence). No well has a tied peak in this snapshot.
+  - **F2:** the EUR revision fails explicitly if a truncated fit did not converge; `hindcast.aggregate_bias` and `pad_bootstrap` drop F and A together when either is NaN.
+  - **F8:**
+    - the fit-points check in `fit.py` covers converged wells only;
+    - the two sanity-only checks in `type_curves.py` are labelled "(sanity)";
+    - the 5.25 decomposition is now also checked against an independent recomputation through `eur.eur_well`: EUR_trunc and the tail term, within 0.01 m³ for all 949 wells.
+  - **`reconcile_residual_m3`** (`eur_revision_wells.csv`) is written rounded to 1e-6 m³, normalized so `-0` is written as `0`. It is algebraically 0, and its raw value came from DuckDB float noise: two identical runs differed in it. The check runs on the unrounded value. A CLAUDE.md pitfall records the rule.
+  - `hindcast_evidence.truncated_inputs()` holds the truncated-input reading used by stage 6 and by the leakage test (no change in logic).
+- **Decisions:** clarifications of existing behaviour, approved by the author, in 5.14 (F4), 5.18 and 5.22 (F5), and 5.20/5.21 (F6), each with its measured impact.
+- **Tests (F7), 82 in total:**
+  - `tests/sql_harness.py` builds small synthetic databases through the real `sql/` files;
+  - `test_sql_rules.py` (14): a 23- vs 24-month gap, `tef` at exactly half the days, a tied peak, three fracture jobs, the GOR window and GOR undetermined, the lateral flag, the first-failing reason, funnel reconciliation. Against the old SQL it failed exactly on F1 and F3;
+  - `test_hindcast_pipeline.py` (4): leakage through `well_history_asof` and the truncated inputs, with every holdout month rewritten;
+  - `test_stage5_groups.py` (8): `group_map`, fixed membership, `population_masks`, own-population and common-set ratios of `sensitivity_ratios`;
+  - 2 new tests in `test_hindcast.py` for NaN handling.
+- **Findings:** F9 note on the common-set rows of `hindcast_summary.csv`; F10 wording ("0 to floating-point precision").
+- **Rebuild from the new SQL** (load, profile, fit, fit_evidence, type_curves, eur_evidence, lateral_quality, hindcast_evidence, run_hindcast):
+  - 148 of the 150 report CSV / PNG files are byte-identical to their versions before the review fixes;
+  - the two that changed are the accepted ones: `reports/profile/universe_funnel.csv` (step 0 `rows_out_usable`, now 395,056: three non-Vaca Muerta wells, 136630, 160770, 162702) and `reports/hindcast/eur_revision_wells.csv` (`reconcile_residual_m3`, rounded);
+  - **column-by-column comparison against the committed copies (HEAD, exported by the author; their SHA-256 equals the pre-change hashes):**
+    - `eur_revision_wells.csv`: same shape (949 × 32) and columns; 31 of 32 columns identical. Only `reconcile_residual_m3` differs, in 826 rows: committed values up to 1.2e-10 m³, now all `0`. The committed column rounded to 1e-6 m³ equals the current one exactly;
+    - `universe_funnel.csv`: same shape (8 × 8) and columns; the only differing cell is step 0 `rows_out_usable`, 395,111 → 395,056 (−55 rows, the three non-Vaca Muerta re-frac wells);
+    - the author's `git status` shows no other modified file under `reports/`;
+  - three runs of `run_hindcast.py` gave byte-identical stage 6 outputs (21 files); all 82 tests pass.

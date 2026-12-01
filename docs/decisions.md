@@ -88,6 +88,7 @@ All stage 3 evidence refers to the 2026-10-31 snapshot. The evidence population 
 2. **One fracture record per `idpozo`: rule C, confirmed.** The earliest job wins: lowest `fecha_inicio_fractura` with NULLs last, then lowest `id_base_fractura_adjiv`. Exact duplicates and split campaigns are absorbed by it.
 3. **Fracture dates are flags only.** They never include or exclude a well.
 4. **Re-frac:** a job starting more than 180 days after the first (`later_job_gap_days`, `has_later_job`) ends the well's usable history at the month before that job. Such wells stay in fits on their pre-re-frac history and are **excluded from the hindcast**. In this snapshot: 4 candidate wells (161998–162001, Bajada del Palo Oeste, second job January 2026).
+   - *Implementation note (2026-12-01, code review F1, accepted by the author):* until 2026-11-30 the code cut usable history before the **last** job, not before the first job more than 180 days after the first one. It now cuts as written above (`fracture_per_well.later_job_start`, `sql/06`, `sql/13`; tested in `tests/test_sql_rules.py`). On the 2026-10-31 snapshot this moved only one published number: `reports/profile/universe_funnel.csv`, step 0 `rows_out_usable` (now 395,056). That number covers three non-Vaca Muerta wells with three or more jobs: 136630, 160770 and 162702. No other funnel step and no stage 4–6 output changed; the 4 candidate wells above have two jobs each, so their cut is the same.
 
 **Evidence:** `ev_lateral_by_suffix.csv`, `ev_lateral_group_profile.csv`, `lateral_quantiles_by_suffix.csv`, `lateral_threshold_options.csv`, `ev_fracture_issue_wells.csv`, `ev_frac_timing.csv`, `stage3_lateral_by_suffix.png`.
 - Wells with lateral 0 are almost all directional or vertical: 335 of 336 `(d)` wells report 0; they have a median start year of 2014 and a median peak of 25 m³/d.
@@ -419,6 +420,11 @@ Implemented in `sql/13_well_history.sql` and `sql/14_well_month_fit.sql`.
 
 **Rejected wells are kept** in `well_fit` with their reason and counted in the fit funnel. They are **never dropped silently**.
 
+**Clarification of existing behaviour (2026-11-30, approved by the author; code review F4, [`reviews/code-review.md`](reviews/code-review.md)).** The rule above did not state three details. They are recorded as implemented; no code or result changed.
+- **"Observed peak"** in the `qi` rule is the **maximum rate among the well's fit points** (`src/decline_fit.py`, `qi_over_observed_peak`), not the 5.3 peak (highest rate in the first 12 producing months). They differ for 30 fit-universe wells, whose later fit point exceeds the 5.3 peak; using the 5.3 peak would change the "non-physical `qi`" outcome of **0** wells.
+- **A failed drop-3 refit skips the stability test** (the change is undefined, so reason 5 cannot fire; `src/fit_rules.py`). In this snapshot **0** wells are affected, in `well_fit` and in the stage 6 truncated fits.
+- **"Last third of the window"** is the **last n // 3 fit points** (at least one), counted in points, not in effective time. The 5-year stability window starts at the middle of the last fit month.
+
 **In the stage 6 hindcast** (added 2026-11-25): the rule is applied to each well's **truncated** fit, never through the full-history `accepted` flag, which used the holdout months. 173 of the 811 hindcast-set wells are rejected on full history. Results are reported for all hindcast wells and for those accepted on the truncated fit (5.9, rule 5).
 
 **They are a selection, not noise.**
@@ -545,6 +551,7 @@ Stage 5 records: plan with the criteria written before any computation, [`plans/
 **Rules:**
 1. **Percentiles:** `numpy.quantile(..., method="linear")` (Hyndman–Fan type 7). P10 = 0.90 quantile (high case), P50 = 0.50, P90 = 0.10 quantile (low case).
 2. **Bootstrap:** resample wells with replacement within each group, with **5,000 draws** and a fixed seed (`bootstrap_draws`, `bootstrap_seed`). Each population, sensitivity and group has its own reproducible stream. 95% percentile intervals are given for P10, P50 and P90, and P90 is stated as the least certain end.
+   - *Clarification (2026-11-30, approved by the author):* the "All areas" row resamples wells across all groups, not stratified by group. See the clarification under 5.22.
 3. **Fixed-`b` propagation** (the 5.11b wells):
    - **Refit grid:** each fixed-`b` well is refitted at every `b` in the grid **0.0–2.0 step 0.1**, plus the common-`b` values. The code and rules are the same; only `qi` and `di` are free. The well keeps its EUR and its 5.14 outcome at each `b`.
    - The grid starts at 0 rather than the planned 0.2, so it covers the whole support of the chosen distribution (7% of which is at `b` = 0).
@@ -626,6 +633,8 @@ Stage 5 records: plan with the criteria written before any computation, [`plans/
    - under V they enter the **aggregate bias** with their full forecast and zero actual. Under E their forecast is also zero, since they have no effective days.
 3. **Missing holdout rows count as zero oil and zero effective days.** There are none in this snapshot.
 
+**Clarification of existing behaviour, 5.20 and 5.21 (2026-11-30, approved by the author; code review F6, [`reviews/code-review.md`](reviews/code-review.md)).** "Actual effective days" in E are the holdout's `tef` capped at the days in the month, **including months with `tef` > 0 and no oil**, consistent with the 5.3 time axis, where those days also advance `t_eff`. E therefore forecasts oil over those days while the actual is 0. In the base set this is **19 months on 12 wells** (293.8 effective days). All 12 wells are "shut in during the holdout" under rule 1, so the "without shut-in wells" results are unaffected. No code or result changed.
+
 **Evidence** (`gate2_holdout_quality.csv`):
 - 187 of the 811 are shut in during the holdout;
 - 25 have no holdout oil, and all 25 stopped producing before the holdout without restarting;
@@ -651,6 +660,10 @@ Stage 5 records: plan with the criteria written before any computation, [`plans/
    - they **resample pads within each group**, B = **5,000**, with their own seed (`hindcast_bootstrap_draws`, `hindcast_bootstrap_seed`, `hindcast_interval_level`);
    - a pad is a connected cluster of wellheads within **100 m** (`hindcast_pad_radius_m`, the stage 6 key; the same distance as 5.19);
    - each replicate takes all the wells of the pads drawn.
+
+**Clarification of existing behaviour, 5.22 and 5.18 (2026-11-30, approved by the author; code review F5, [`reviews/code-review.md`](reviews/code-review.md)).** No code or result changed.
+- **Pads are clustered among the wells of each hindcast set** (base, 18-month, GOR 356, GOR 900), not among all wellheads: a well outside the set that would bridge two set wells within 100 m is ignored. Base set: **253 pads** this way (published) against 252 when clustering over all Vaca Muerta wellheads; headline population 237 against 236.
+- **Pooled rows are resampled over all wells or pads, not stratified by group.** The stage 5 "All areas" row (5.18) resamples wells across all groups, and the stage 6 "overall" cell (5.22) resamples pads across all groups. "Within each group" applies to the group rows; a pooled row is treated as one group.
 
 **Evidence:**
 - **Low actuals** (`gate2_holdout_actual_oil.csv`): 31 wells produced under 100 m³ in the holdout (25 of them zero) and 68 under 1,000.

@@ -435,6 +435,7 @@ Same file, same population:
 - **GOR 356** (620 wells): −0.045 [−0.077, −0.008].
 - **GOR 900** (638 wells): −0.047 [−0.078, −0.009].
 - On the common sets every variant reproduces the base, because the truncated fits do not depend on the GOR threshold.
+- **Reading the "common set: base and …" rows of `hindcast_summary.csv`:** each pair (one row labelled with the variant, one labelled "base") covers the same wells with the same forecasts, so the point estimates repeat by construction. The two rows differ only in pad ids (pads are clustered within each set, 5.22) and in the bootstrap stream, so their intervals differ by resampling noise only, not by any real difference.
 
 **Spread of 12-month errors next to the stage 5 EUR spread** (description only) [`hindcast_vs_eur_spread.csv`]:
 - **All areas:** q90 − q10 of ln(F/A) = 0.905 against ln(P10/P90) of EUR per 1,000 m = 1.176.
@@ -519,7 +520,7 @@ It is also checked against its own pad-bootstrap interval. No stability label is
   - |median| is smaller than all three yardsticks.
 - **R_tail:** median **+0.013 [0.000, +0.033]**, aggregate −6.2% [−11.2%, −1.1%], q10 / q90 = −0.815 / +0.540, median |R_tail| 0.155. |median| is smaller than all three yardsticks.
 - **The two terms:** the median holdout term is +0.15% of EUR_trunc and the median tail term +0.5%.
-- **The 19 headline wells with no holdout oil get no new fit data,** so their revision is exactly 0 (`eur_revision_wells.csv`). Without the shut-in wells (497):
+- **The 19 headline wells with no holdout oil get no new fit data,** so their revision is 0 to floating-point precision (`eur_revision_wells.csv`; 18 are exactly 0 and one is −1.1e-16). Without the shut-in wells (497):
   - R +0.015 [+0.003, +0.028], with an interval that excludes 0;
   - R_tail +0.032 [+0.003, +0.050];
   - both smaller than the three yardsticks.
@@ -580,7 +581,7 @@ It is also checked against its own pad-bootstrap interval. No stability label is
 - **Stability is not accuracy.**
   - A model that extrapolates the same wrong late decline from both histories would show small revisions.
   - The late decline (`Dmin`, `b` beyond the data, the 30-year horizon) is untouched by 12 more months, and the stage 5 sensitivities show it moves EUR by more than these median revisions.
-- **Revisions are correlated by construction,** because both fits share the data up to T − 12. The 19 no-holdout-oil wells are revised by exactly 0, which pulls the medians toward 0; the rows without shut-in wells show the effect.
+- **Revisions are correlated by construction,** because both fits share the data up to T − 12. The 19 no-holdout-oil wells are revised by 0 (to floating-point precision), which pulls the medians toward 0; the rows without shut-in wells show the effect.
 - **The 18–23 stratum mixes two changes,** 12 more months and the switch from fixed to fitted `b`, and its fixed `b` comes from full-history fits (a stated leak).
 - **Coverage:** no 2024–2025 wells are in the set, and the youngest stage 5 wells (12–23 months in the base) are not tested.
 - **Multiple comparisons:** with many cells, some intervals will exclude zero by chance. The area results are descriptive.
